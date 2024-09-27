@@ -4,8 +4,14 @@ import { Button } from "primereact/button";
 export default function page() {
 
   return (
-    <div className="flex justify-center items-center">
-      <Button label="Submit" />
-    </div>
+    <div className="card flex flex-wrap justify-center gap-3">
+            <Button label="Primary" />
+            <Button label="Secondary" severity="secondary" />
+            <Button label="Success" severity="success" />
+            <Button label="Info" severity="info" />
+            <Button label="Warning" severity="warning" />
+            <Button label="Help" severity="help" />
+            <Button label="Danger" severity="danger" />
+        </div>
   )
 }
