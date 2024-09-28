@@ -11,7 +11,8 @@ import {
   SignedIn,
   SignedOut,
   UserButton
-} from '@clerk/nextjs'
+} from '@clerk/nextjs';
+import { dark, neobrutalism, shadesOfPurple } from '@clerk/themes'
 
 const roboto = Roboto({
   weight: '400',
@@ -30,14 +31,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <PrimeReactProvider>
-      <html lang="pt-br">
-        <body>
-          <ClerkProvider>
+    <ClerkProvider
+      appearance={{
+        baseTheme: [neobrutalism],
+        variables: { colorPrimary: '#10b981' },
+        signIn: {
+          variables: { colorPrimary: '#10b981' },
+        },
+      }}
+    >
+      <PrimeReactProvider>
+        <html lang="pt-br">
+          <body>
             {children}
-          </ClerkProvider>
-        </body>
-      </html>
-    </PrimeReactProvider>
+          </body>
+        </html>
+      </PrimeReactProvider>
+    </ClerkProvider>
   );
 }
