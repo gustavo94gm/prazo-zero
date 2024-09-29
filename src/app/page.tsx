@@ -7,16 +7,13 @@ import {
   SignedOut,
   UserButton
 } from '@clerk/nextjs'
+import Home from "./home/page";
 
 export default function page() {
 
   return (
-    <div className="flex">
-      <Button label="Submit" />
-      <h1>jd8iqwhjf8qwhf8qwhf8qhfqwhf8</h1>
-      <div className="ml-auto p-4">
-        <UserButton />
-      </div>
+    <div>
+      <Home />
     </div>
   )
 }
