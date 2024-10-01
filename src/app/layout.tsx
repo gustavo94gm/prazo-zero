@@ -2,17 +2,13 @@ import "./globals.css";
 import 'primereact/resources/themes/lara-light-green/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
+import 'primeflex/primeflex.css';
 import { PrimeReactProvider } from 'primereact/api';
 import type { Metadata } from "next";
 import { Roboto } from 'next/font/google'
 import {
   ClerkProvider,
-  SignInButton,
-  SignedIn,
-  SignedOut,
-  UserButton
 } from '@clerk/nextjs';
-import { dark, neobrutalism, shadesOfPurple } from '@clerk/themes'
 
 const roboto = Roboto({
   weight: '400',
@@ -31,15 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider
-      appearance={{
-        baseTheme: [neobrutalism],
-        variables: { colorPrimary: '#10b981' },
-        signIn: {
-          variables: { colorPrimary: '#10b981' },
-        },
-      }}
-    >
+    <ClerkProvider>
       <PrimeReactProvider>
         <html lang="pt-br">
           <body>
