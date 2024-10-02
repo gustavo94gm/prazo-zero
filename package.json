@@ -12,6 +12,7 @@
     "@clerk/elements": "^0.15.7",
     "@clerk/nextjs": "^5.6.3",
     "@clerk/themes": "^2.1.33",
+    "framer-motion": "^11.9.0",
     "next": "14.2.13",
     "primeflex": "^3.3.1",
     "primeicons": "^7.0.0",

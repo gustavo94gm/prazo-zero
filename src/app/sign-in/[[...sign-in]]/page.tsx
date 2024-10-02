@@ -25,78 +25,91 @@ export default function Page() {
       <div className='h-screen w-[50%] flex justify-center items-center content-center'>
         <div className="flex items-center bg-white px-4 sm:justify-center">
           <SignIn.Root>
-            <SignIn.Step
-              name="start"
-              className="space-y-6 rounded-2xl sm:w-96 sm:px-8"
-            >
-              <header className="text-center">
-                <h1 className="mt-4 text-xl font-medium tracking-tight text-neutral-950">
-                  Faça seu login
-                </h1>
-              </header>
+            <SignIn.Step name="start">
+              <h1>Sign in to your account</h1>
+
+              <Clerk.Connection name="google">Sign in with Google</Clerk.Connection>
+
               <Clerk.Field name="identifier">
-                <Clerk.Label className="sr-only">Email</Clerk.Label>
-                <Clerk.Input
-                  type="email"
-                  required
-                  placeholder="Email"
-                  className="w-full border-b border-neutral-200 bg-white pb-2 text-sm/6 text-neutral-950 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-neutral-600 data-[invalid]:border-red-600 data-[invalid]:text-red-600"
-                />
+                <Clerk.Label>Email</Clerk.Label>
+                <Clerk.Input />
+                <Clerk.FieldError />
               </Clerk.Field>
-              <SignIn.Action
-                submit
-                className="relative w-full rounded-md bg-[#10b981] bg-gradient-to-b py-1.5 text-sm font-medium text-white shadow-[0_1px_1px_0_theme(colors.white/10%)_inset,0_1px_2.5px_0_theme(colors.black/36%)] outline-none before:absolute before:inset-0 before:rounded-md before:bg-white/10 before:opacity-0 hover:before:opacity-100 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 active:text-white/60 active:before:opacity-0"
-              >
-                Continuar
-              </SignIn.Action>
+
+              <SignIn.Action submit>Continue</SignIn.Action>
             </SignIn.Step>
-            <SignIn.Step name="verifications" className='flex flex-col'>
-              <SignIn.Strategy name="password">
-                <Clerk.Field name="password">
-                  <Clerk.Label>Senha</Clerk.Label>
-                  <Clerk.Input
-                    required
-                    type="password"
-                    placeholder="Senha"
-                    className='w-full border-b border-neutral-200 bg-white pb-2 text-sm/6 text-neutral-950 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-neutral-600 data-[invalid]:border-red-600 data-[invalid]:text-red-600'
-                  />
+
+            <SignIn.Step name="verifications">
+              <SignIn.Strategy name="email_code">
+                <h1>Check your email</h1>
+                <p>
+                  We sent a code to <SignIn.SafeIdentifier />.
+                </p>
+
+                <Clerk.Field name="code">
+                  <Clerk.Label>Email code</Clerk.Label>
+                  <Clerk.Input />
                   <Clerk.FieldError />
                 </Clerk.Field>
-                <SignIn.Action submit>Entrar</SignIn.Action>
-                <SignIn.Action navigate="forgot-password">Esqueceu a senha?</SignIn.Action>
-                <SignIn.Action navigate="choose-strategy">Ou use outro método</SignIn.Action>
+
+                <SignIn.Action submit>Continue</SignIn.Action>
+              </SignIn.Strategy>
+
+              <SignIn.Strategy name="password">
+                <h1>Enter your password</h1>
+
+                <Clerk.Field name="password">
+                  <Clerk.Label>Password</Clerk.Label>
+                  <Clerk.Input />
+                  <Clerk.FieldError />
+                </Clerk.Field>
+
+                <SignIn.Action submit>Continue</SignIn.Action>
+                <SignIn.Action navigate="forgot-password">Forgot password?</SignIn.Action>
+              </SignIn.Strategy>
+
+              <SignIn.Strategy name="reset_password_email_code">
+                <h1>Check your email</h1>
+                <p>
+                  We sent a code to <SignIn.SafeIdentifier />.
+                </p>
+
+                <Clerk.Field name="code">
+                  <Clerk.Label>Email code</Clerk.Label>
+                  <Clerk.Input />
+                  <Clerk.FieldError />
+                </Clerk.Field>
+
+                <SignIn.Action submit>Continue</SignIn.Action>
               </SignIn.Strategy>
             </SignIn.Step>
-            <SignIn.Step name="choose-strategy">
-              <SignIn.SupportedStrategy name="email_code">Enviar um código para seu e-mail</SignIn.SupportedStrategy>
-            </SignIn.Step>
+
             <SignIn.Step name="forgot-password">
+              <h1>Forgot your password?</h1>
+
               <SignIn.SupportedStrategy name="reset_password_email_code">
-                Redefinir senha via e-mail
+                Reset password
               </SignIn.SupportedStrategy>
+
+              <SignIn.Action navigate="previous">Go back</SignIn.Action>
             </SignIn.Step>
+
             <SignIn.Step name="reset-password">
+              <h1>Reset your password</h1>
+
               <Clerk.Field name="password">
-                <Clerk.Label>Nova senha</Clerk.Label>
-                <Clerk.Input
-                  type="password"
-                  required
-                  placeholder="Nova senha"
-                  className='w-full border-b border-neutral-200 bg-white pb-2 text-sm/6 text-neutral-950 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-neutral-600 data-[invalid]:border-red-600 data-[invalid]:text-red-600'
-                />
+                <Clerk.Label>New password</Clerk.Label>
+                <Clerk.Input />
                 <Clerk.FieldError />
               </Clerk.Field>
+
               <Clerk.Field name="confirmPassword">
-                <Clerk.Label>Confirmar senha</Clerk.Label>
-                <Clerk.Input
-                  type="password"
-                  required
-                  placeholder="Confirmar senha"
-                  className='w-full border-b border-neutral-200 bg-white pb-2 text-sm/6 text-neutral-950 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-neutral-600 data-[invalid]:border-red-600 data-[invalid]:text-red-600'
-                />
+                <Clerk.Label>Confirm password</Clerk.Label>
+                <Clerk.Input />
                 <Clerk.FieldError />
               </Clerk.Field>
-              <SignIn.Action submit>Atualizar senha</SignIn.Action>
+
+              <SignIn.Action submit>Reset password</SignIn.Action>
             </SignIn.Step>
           </SignIn.Root>
         </div>
