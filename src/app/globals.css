@@ -8,3 +8,23 @@
   @tailwind components;
   @tailwind utilities;
 }
+
+@-moz-document url-prefix() {
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3D3D3D rgb(88, 88, 88);
+  }
+}
+
+/* Scroll WebKit  */
+
+::-webkit-scrollbar {
+  width: 9px !important;
+  height: 10px !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #3D3D3D !important;
+  border-radius: 0.2rem !important;
+}
