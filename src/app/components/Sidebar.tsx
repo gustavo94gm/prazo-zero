@@ -12,7 +12,7 @@ const menuItems = [
     { icon: 'pi pi-calendar-clock', label: 'Controle de Validade', href: '/controle' },
     { icon: 'pi pi-desktop', label: 'Dashboard', href: '/dashboard' },
     { icon: 'pi pi-question-circle', label: 'Suporte', href: '/suporte' },
-    { icon: 'pi pi-exclamation-circle', label: 'Produtos com Maior Vencimento', href: '/vencimentos' },
+    { icon: 'pi pi-exclamation-circle', label: 'Produtos com Maior Taxa de Vencimento', href: '/vencimentos' },
 ];
 
 export default function Menu() {

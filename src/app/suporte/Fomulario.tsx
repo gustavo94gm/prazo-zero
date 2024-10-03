@@ -22,9 +22,9 @@ export default function Formulario(): React.JSX.Element {
     });
 
     return (
-        <div className="card flex flex-col justify-content-center gap-10">
+        <div className="w-screen flex items-center justify-center flex-col gap-10">
             <FloatLabel>
-                <InputText id="username" value={nomeDeUsuario} onChange={(e) => setnomeDeUsuario(e.target.value)} />
+                <InputText className='w-[30rem]' id="username" value={nomeDeUsuario} onChange={(e) => setnomeDeUsuario(e.target.value)} tooltipOptions={{ position: 'right', mouseTrack: true, mouseTrackTop: 15 }} tooltip="Naturalmente, o Nome de Usuário é colocado automaticamente com base em seu Login, esse nome pode ser editável" />
                 <label htmlFor="username">Nome de Usuário</label>
             </FloatLabel>
             <FloatLabel>
