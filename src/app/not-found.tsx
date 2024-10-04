@@ -17,9 +17,11 @@ export default function NotFound(): JSX.Element {
               Volte Para a Página Inicial
             </Button>
           </Link>
-          <a href="/suporte" className="text-sm font-semibold text-gray-900">
-            Contate o suporte <span aria-hidden="true">&rarr;</span>
-          </a>
+          <Link legacyBehavior href='/suporte'>
+            <a className="text-sm font-semibold text-gray-900">
+              Contate o suporte <span aria-hidden="true">&rarr;</span>
+            </a>
+          </Link>
         </div>
       </div>
     </main>
