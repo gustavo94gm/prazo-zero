@@ -26,5 +26,5 @@ export const P: React.FC<TypographyProps> = ({ children, className = '' }) => (
 );
 
 export const Blockquote: React.FC<TypographyProps> = ({ children, className = '' }) => (
-  <blockquote className={`mt-6 border-l-2 pl-6 italic ${className}`}>{children}</blockquote>
+  <blockquote className={`mt-2 border-l-2 pl-2 italic ${className}`}>{children}</blockquote>
 );
