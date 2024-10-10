@@ -5,13 +5,13 @@ import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import { PrimeReactProvider } from 'primereact/api';
 import type { Metadata } from "next";
-import { Roboto } from 'next/font/google'
+import { Nunito } from 'next/font/google'
 import {
   ClerkProvider,
 } from '@clerk/nextjs';
 
-const roboto = Roboto({
-  weight: '400',
+const nunito = Nunito({
+  weight: '500',
   subsets: ['latin'],
   display: 'swap',
 })
@@ -29,7 +29,7 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <PrimeReactProvider>
-        <html lang="pt-br">
+        <html lang="pt-br" className={nunito.className}>
           <body>
             {children}
           </body>
