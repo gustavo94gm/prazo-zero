@@ -8,7 +8,7 @@ import * as Typography from '@/app/components/Typography';
 export default function Page() {
   return (
     <div className='flex'>
-      <div className='w-[50%] items-center flex justify-center shadow-gray-600 shadow-2xl'>
+      <div className='w-[50%] items-center flex justify-center shadow-gray-600 shadow-xl'>
         <Image
           className='w-[10rem] h-[10rem] object-contain'
           src='/calendario.svg'
@@ -25,20 +25,21 @@ export default function Page() {
         />
       </div>
       <div className='h-screen w-[50%] flex justify-center items-center content-center'>
-        <div className="flex items-center rounded-xl shadow-gray-600 shadow-xl px-4 sm:justify-center p-10">
+        <div className="flex items-center rounded-xl shadow-gray-600 shadow-md px-4 sm:justify-center p-10">
           <SignIn.Root>
             <SignIn.Step name="start" className='flex flex-col'>
               <Typography.H2 className='text-center mb-5'>Entre em sua conta</Typography.H2>
 
-              <Clerk.Field name="identifier" className='flex flex-col'>
-                <Clerk.Label className='pl-[0.5rem]'>Email</Clerk.Label>
-                <Clerk.Input placeholder='exemplo@gmail.com' type='email' className='shadow-[0_10px_60px_-5px_rgba(0,0,0,0.3)] px-[0.5rem] rounded-md h-[2rem] border-green-600 border-[1px] shadow-[#10b981] my-1' />
+              <Clerk.Field name="identifier" className='flex flex-col px-5'>
+                <Clerk.Label className='pl-[0.3rem]'>Email</Clerk.Label>
+                <Clerk.Input placeholder='exemplo@gmail.com' type='email' className='w-full shadow-[0_10px_60px_-5px_rgba(0,0,0,0.3)] px-[0.5rem] rounded-md h-[2rem] border-green-600 border-[1px] shadow-[#10b981] my-1' />
                 <Clerk.FieldError />
               </Clerk.Field>
-
-              <SignIn.Action submit className='mt-4 w-[10rem] rounded-md bg-[#393a41] text-white'><Typography.P>Continue</Typography.P></SignIn.Action>
+              <div className='flex items-center justify-center'>
+                <SignIn.Action submit className='mt-4 w-[84%] rounded-md bg-[#393a41] text-white'><Typography.P>Continue</Typography.P></SignIn.Action>
+              </div>
               <div className="p-5">
-                <p className="mb-4 text-center text-sm/5 text-neutral-500">
+                <p className="mb-4 pl-[0.3rem] text-center text-sm/5 text-neutral-500">
                   Caso preferir, pode fazer login com esses serviços
                 </p>
                 <div className="space-y-2">
@@ -55,7 +56,7 @@ export default function Page() {
                     className="flex w-full items-center justify-center gap-x-3 rounded-md bg-gradient-to-b from-white to-neutral-50 px-2 py-1.5 text-sm font-medium text-neutral-950 shadow outline-none ring-1 ring-black/5 hover:to-neutral-100 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 active:text-neutral-950/60"
                   >
                     <Clerk.Loading scope="provider:microsoft">
-                      {(isLoading) => (isLoading ? 'Carregando...' : <><Clerk.Icon /> Login com Microsoft</>)}
+                      {(isLoading) => (isLoading ? <><i className="pi pi-spin pi-spinner" style={{ fontSize: '1rem' }}></i>Carregando...</> : <><Clerk.Icon /> Login com Microsoft</>)}
                     </Clerk.Loading>
                   </Clerk.Connection>
                 </div>
