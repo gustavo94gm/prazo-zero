@@ -48,7 +48,7 @@ export default function Menu() {
                     </ul>
                 </div>
             </Sidebar>
-            <Button icon="pi pi-bars" onClick={() => setVisible(true)} />
+            <Button className="size-11" icon="pi pi-bars" onClick={() => setVisible(true)} />
         </div>
     );
 }

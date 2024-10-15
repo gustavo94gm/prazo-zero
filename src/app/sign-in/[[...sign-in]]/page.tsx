@@ -7,8 +7,8 @@ import * as Typography from '@/app/components/Typography';
 
 export default function Page() {
   return (
-    <div className='flex'>
-      <div className='w-[50%] items-center flex justify-center shadow-gray-600 shadow-xl'>
+    <div className='flex max-sm:flex-col'>
+      <div className='md:w-[50%] items-center flex justify-center shadow-gray-600 shadow-xl'>
         <Image
           className='w-[10rem] h-[10rem] object-contain'
           src='/calendario.svg'
@@ -24,7 +24,7 @@ export default function Page() {
           height={1080}
         />
       </div>
-      <div className='h-screen w-[50%] flex justify-center items-center content-center'>
+      <div className='h-screen md:w-[50%] flex justify-center items-center content-center'>
         <div className="flex items-center rounded-xl shadow-gray-600 shadow-md px-4 sm:justify-center p-10">
           <SignIn.Root>
             <SignIn.Step name="start" className='flex flex-col'>
