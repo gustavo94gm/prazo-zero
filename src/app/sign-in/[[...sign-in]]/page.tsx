@@ -112,16 +112,16 @@ export default function Page() {
               </SignIn.Strategy>
 
               <SignIn.Strategy name="password">
-                <h1>Enter your password</h1>
+                <Typography.H2>Insira sua senha</Typography.H2>
 
-                <Clerk.Field name="password">
-                  <Clerk.Label>Password</Clerk.Label>
-                  <Clerk.Input />
+                <Clerk.Field name="password" className='flex flex-col'>
+                  <Clerk.Label>Senha</Clerk.Label>
+                  <Clerk.Input className='' />
                   <Clerk.FieldError />
                 </Clerk.Field>
 
-                <SignIn.Action submit>Continue</SignIn.Action>
-                <SignIn.Action navigate="forgot-password">Forgot password?</SignIn.Action>
+                <SignIn.Action submit className='mt-4 w-[84%] rounded-md bg-[#393a41] text-white'>Continue</SignIn.Action>
+                <SignIn.Action navigate="forgot-password" className='mt-3'>Esqueceu a sua senha?</SignIn.Action>
               </SignIn.Strategy>
 
               <SignIn.Strategy name="reset_password_email_code">
