@@ -1,4 +1,6 @@
+"use client";
 import Header from "../components/Header";
+import TabelaProdutos from "./Tabela";
 
 export default function ControleDeValidade() {
 
@@ -7,8 +9,8 @@ export default function ControleDeValidade() {
             <Header />
             <div className="flex flex-col gap-4 px-20 py-14">
                 <h1>Controle de Validade</h1>
-                <p>Em breve...</p>
+                <TabelaProdutos />
             </div>
         </>
-    )
+    );
 }
