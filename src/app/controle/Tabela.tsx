@@ -4,8 +4,9 @@ import { DataTable, DataTableFilterMeta, DataTableSelectionMultipleChangeEvent }
 import { Column } from 'primereact/column';
 import { InputText } from 'primereact/inputtext';
 import { InputSwitch, InputSwitchChangeEvent } from 'primereact/inputswitch';
-import { getProdutos } from "../api/supabase/getProdutos/route";
+import { MultiSelect, MultiSelectChangeEvent } from 'primereact/multiselect';
 import axios from 'axios';
+import { Button } from 'primereact/button';
 
 interface Produto {
     id: string;
@@ -15,6 +16,11 @@ interface Produto {
     pesoDoProduto: number;
     quantidadeEmEstoque: number;
     dataDeValidadeDoProduto: string;
+}
+
+interface ColumnMeta {
+    field: string;
+    header: string;
 }
 
 export default function TabelaProdutos() {
@@ -32,21 +38,37 @@ export default function TabelaProdutos() {
     const [globalFilterValue, setGlobalFilterValue] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
     const [selectedProdutos, setSelectedProdutos] = useState<Produto[] | null>(null);
-    const [rowClick, setRowClick] = useState<boolean>(true);
+    const [rowClick] = useState<boolean>(false);
+
+    const columns: ColumnMeta[] = [
+        { field: 'nomeDoProduto', header: 'Nome do Produto' },
+        { field: 'ean', header: 'EAN' },
+        { field: 'loteDoProduto', header: 'Lote do Produto' },
+        { field: 'pesoDoProduto', header: 'Peso do Produto (g)' },
+        { field: 'quantidadeEmEstoque', header: 'Quantidade em Estoque' },
+        { field: 'dataDeValidadeDoProduto', header: 'Data de Validade' }
+    ];
+    const [visibleColumns, setVisibleColumns] = useState<ColumnMeta[]>(columns);
+    const paginatorLeft = <Button type="button" icon="pi pi-refresh" text />;
 
     useEffect(() => {
         const controller = new AbortController();
-        const signal = controller.signal;
 
         async function fetchData() {
             try {
-                const response = await getProdutos(signal);
-                setProdutos(response);
+                const response = await axios.get('/api/supabase/getProdutos', {
+                    signal: controller.signal,
+                });
+                setProdutos(response.data);
             } catch (error) {
-                if (axios.isCancel(error)) {
-                    console.log('Request canceled', error.message);
+                if (axios.isAxiosError(error)) {
+                    if (error.code === 'ERR_CANCELED') {
+                        console.log('Requisição cancelada');
+                    } else {
+                        setError(error.message);
+                    }
                 } else {
-                    setError((error as Error).message);
+                    setError('Ocorreu um erro desconhecido.');
                 }
             } finally {
                 setLoading(false);
@@ -72,12 +94,28 @@ export default function TabelaProdutos() {
         setGlobalFilterValue(value);
     };
 
+    const onColumnToggle = (event: MultiSelectChangeEvent) => {
+        let selectedColumns = event.value as ColumnMeta[];
+        let orderedSelectedColumns = columns.filter((col) => selectedColumns.some((sCol) => sCol.field === col.field));
+
+        setVisibleColumns(orderedSelectedColumns);
+    };
+
     const renderHeader = () => {
         return (
-            <div className="flex justify-content-end">
+            <div className="flex justify-content-between">
+                <MultiSelect
+                    value={visibleColumns}
+                    options={columns}
+                    optionLabel="header"
+                    onChange={onColumnToggle}
+                    className="w-full sm:w-20rem"
+                    display="chip"
+                    placeholder="Selecione as colunas"
+                />
                 <span className="p-input-icon-left">
                     <i className="pi pi-search" />
-                    <InputText value={globalFilterValue} onChange={onGlobalFilterChange} placeholder="Keyword Search" />
+                    <InputText value={globalFilterValue} onChange={onGlobalFilterChange} placeholder="Busque por alguma informação" />
                 </span>
             </div>
         );
@@ -88,26 +126,75 @@ export default function TabelaProdutos() {
     return (
         <>
             <div className="flex justify-content-center align-items-center mb-4 gap-2">
-                <InputSwitch inputId="input-rowclick" checked={rowClick} onChange={(e: InputSwitchChangeEvent) => setRowClick(e.value!)} />
-                <label htmlFor="input-rowclick">Row Click</label>
+                <label htmlFor="input-rowclick">Nome dos produtos selecionados:</label>
+                <p>
+                    {selectedProdutos?.map((produto) => produto.nomeDoProduto).join(', ') || 'Nenhum produto selecionado.'}
+                </p>
             </div>
             {loading && <p>Carregando...</p>}
             {error && <p>Erro: {error}</p>}
-            {
-                !loading && !error && (
-                    <DataTable removableSort sortField="dataDeValidadeDoProduto" sortOrder={1} value={memoizedProdutos} paginator rows={10} dataKey="id" filters={filters} filterDisplay="row" loading={loading}
-                        globalFilterFields={['nomeDoProduto', 'ean', 'loteDoProduto', 'pesoDoProduto', 'quantidadeEmEstoque', 'dataDeValidadeDoProduto']} header={header} emptyMessage="No products found."
-                        selectionMode={rowClick ? null : 'multiple'} selection={selectedProdutos!} onSelectionChange={(e: DataTableSelectionMultipleChangeEvent<Produto[]>) => setSelectedProdutos(e.value)}>
-                        <Column selectionMode="multiple" headerStyle={{ width: '3rem' }}></Column>
-                        <Column field="nomeDoProduto" header="Nome do Produto" filter filterPlaceholder="Pesquise pelo nome" sortable style={{ width: '25%' }}></Column>
-                        <Column field="ean" header="EAN" filter filterPlaceholder="Pesquise pelo EAN" sortable style={{ width: '25%' }}></Column>
-                        <Column field="loteDoProduto" header="Lote do Produto" filter filterPlaceholder="Pesquise pelo lote" sortable style={{ width: '25%' }}></Column>
-                        <Column field="pesoDoProduto" header="Peso do Produto (g)" filter filterPlaceholder="Pesquise pelo peso" sortable style={{ width: '25%' }}></Column>
-                        <Column field="quantidadeEmEstoque" header="Quantidade em Estoque" filter filterPlaceholder="Pesquise pela quantidade" sortable style={{ width: '25%' }}></Column>
-                        <Column field="dataDeValidadeDoProduto" header="Data de Validade" filter filterPlaceholder="Search by date" sortable style={{ width: '25%' }} body={(rowData) => new Date(rowData.dataDeValidadeDoProduto).toLocaleDateString()}></Column>
-                    </DataTable>
-                )
-            }
+            {!loading && !error && (
+                <DataTable
+                    resizableColumns
+                    showGridlines
+                    scrollable
+                    stateStorage="session"
+                    stateKey="dt-state-demo-local"
+                    scrollHeight="50%"
+                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} produtos"
+                    paginator
+                    paginatorLeft={paginatorLeft}
+                    paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+                    rows={10}
+                    rowsPerPageOptions={[10, 25, 50, 100]}
+                    stripedRows
+                    columnResizeMode="expand"
+                    removableSort
+                    sortField="dataDeValidadeDoProduto"
+                    sortOrder={1}
+                    value={memoizedProdutos}
+                    dataKey="id"
+                    filters={filters}
+                    filterDisplay="row"
+                    loading={loading}
+                    globalFilterFields={['nomeDoProduto', 'ean', 'loteDoProduto', 'pesoDoProduto', 'quantidadeEmEstoque', 'dataDeValidadeDoProduto']}
+                    header={header}
+                    emptyMessage="Nenhum produto encontrado."
+                    selectionMode={rowClick ? null : 'multiple'}
+                    selection={selectedProdutos!}
+                    onSelectionChange={(e: DataTableSelectionMultipleChangeEvent<Produto[]>) => setSelectedProdutos(e.value)}
+                >
+                    {!rowClick && <Column selectionMode="multiple" headerStyle={{ width: '3rem' }}></Column>}
+                    {visibleColumns.map((col) => {
+                        if (col.field === 'dataDeValidadeDoProduto') {
+                            return (
+                                <Column
+                                    key={col.field}
+                                    field={col.field}
+                                    header={col.header}
+                                    filter
+                                    filterPlaceholder={`Pesquise por ${col.header.toLowerCase()}`}
+                                    sortable
+                                    className="min-w-96"
+                                    body={(rowData: Produto) => new Date(rowData.dataDeValidadeDoProduto).toLocaleDateString()}
+                                />
+                            );
+                        } else {
+                            return (
+                                <Column
+                                    key={col.field}
+                                    field={col.field}
+                                    header={col.header}
+                                    filter
+                                    filterPlaceholder={`Pesquise por ${col.header.toLowerCase()}`}
+                                    sortable
+                                    className="min-w-96"
+                                />
+                            );
+                        }
+                    })}
+                </DataTable>
+            )}
         </>
-    )
-};
+    );
+}

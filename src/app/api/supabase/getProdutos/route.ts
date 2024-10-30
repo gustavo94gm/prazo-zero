@@ -1,24 +1,27 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://dpivdjvetdtcnemgofod.supabase.co/rest/v1/miniMercadoEAcougueOliveira?select=*';
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = 'https://dpivdjvetdtcnemgofod.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
 
 if (!supabaseKey) {
-    console.error('SUPABASE_API_KEY is not defined');
-    throw new Error('SUPABASE_API_KEY is not defined');
+  console.error('SUPABASE_SERVICE_KEY não está definida');
+  throw new Error('SUPABASE_SERVICE_KEY não está definida');
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-export async function getProdutos(signal: AbortSignal) {
-    const { data: miniMercadoEAcougueOliveira, error } = await supabase
-        .from('miniMercadoEAcougueOliveira')
-        .select('*');
+export async function GET(_req: Request) {
+  try {
+    const { data, error } = await supabase
+      .from('miniMercadoEAcougueOliveira')
+      .select('*');
 
     if (error) {
-        throw new Error(`Error fetching miniMercadoEAcougueOliveira: ${error.message}`);
+      return new Response(JSON.stringify({ error: error.message }), { status: 500 });
     }
 
-    console.log('Response from getProdutos:', miniMercadoEAcougueOliveira);
-    return miniMercadoEAcougueOliveira;
+    return new Response(JSON.stringify(data), { status: 200 });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: (error as Error).message }), { status: 500 });
+  }
 }

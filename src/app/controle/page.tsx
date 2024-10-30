@@ -8,7 +8,6 @@ export default function ControleDeValidade() {
         <>
             <Header />
             <div className="flex flex-col gap-4 px-20 py-14">
-                <h1>Controle de Validade</h1>
                 <TabelaProdutos />
             </div>
         </>
