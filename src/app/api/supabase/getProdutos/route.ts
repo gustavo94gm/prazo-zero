@@ -10,7 +10,7 @@ if (!supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-export async function GET(_req: Request) {
+export async function GET() {
   try {
     const { data, error } = await supabase
       .from('miniMercadoEAcougueOliveira')

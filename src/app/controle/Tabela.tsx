@@ -69,14 +69,14 @@ export default function TabelaProdutos() {
 
   const onGlobalFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    let _filters = { ...filters };
-    (_filters["global"] as any).value = value;
+    const _filters = { ...filters };
+    (_filters["global"] as { value: string | null; matchMode: FilterMatchMode }).value = value;
     setFilters(_filters);
     setGlobalFilterValue(value);
   };
 
   const onColumnToggle = (event: MultiSelectChangeEvent) => {
-    let selectedColumns = event.value;
+    const selectedColumns = event.value;
     const orderedSelectedColumns: ColumnMeta[] = columns.filter(
       (col: ColumnMeta) =>
         selectedColumns.some((sCol: ColumnMeta) => sCol.field === col.field)
