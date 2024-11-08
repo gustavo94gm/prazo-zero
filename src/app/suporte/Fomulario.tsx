@@ -6,11 +6,9 @@ import { Nullable } from "primereact/ts-helpers";
 import { addLocale } from "primereact/api";
 import { InputTextarea } from "primereact/inputtextarea";
 import { useUser } from '@clerk/nextjs';
-import { Toast } from 'primereact/toast';
 import { FileUpload } from 'primereact/fileupload';
 
 export default function Formulario(): React.JSX.Element {
-    const [nomeDeUsuario, setnomeDeUsuario] = useState<string>('');
     const [dates, setDates] = useState<Nullable<(Date | null)[]>>(null);
     const [mensagem, setMensagem] = useState<string>('');
     const { user } = useUser()
