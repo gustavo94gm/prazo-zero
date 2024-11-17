@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Sidebar } from 'primereact/sidebar';
 import { Button } from 'primereact/button';
-import { UserButton } from '@clerk/nextjs';
 import { Ripple } from 'primereact/ripple';
 import Link from 'next/link';
 import { Divider } from 'primereact/divider';
@@ -20,7 +19,7 @@ export default function Menu() {
 
     const customHeader = (
         <div className="flex align-items-center gap-2">
-            <UserButton showName />
+            
         </div>
     );
 

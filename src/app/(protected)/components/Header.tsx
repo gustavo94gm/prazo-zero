@@ -1,4 +1,4 @@
-import Menu from "./Sidebar";
+import Menu from "@/app/(protected)/components/Sidebar";
 import { Button } from "primereact/button";
 
 export default function Header() {

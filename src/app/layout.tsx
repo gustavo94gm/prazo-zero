@@ -1,3 +1,4 @@
+import { Inter } from "next/font/google";
 import "./globals.css";
 import 'primereact/resources/themes/lara-light-green/theme.css';
 import 'primereact/resources/primereact.min.css';
@@ -5,36 +6,26 @@ import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import { PrimeReactProvider } from 'primereact/api';
 import type { Metadata } from "next";
-import { Nunito } from 'next/font/google'
-import {
-  ClerkProvider,
-} from '@clerk/nextjs';
 
-const nunito = Nunito({
-  weight: '500',
-  subsets: ['latin'],
-  display: 'swap',
-})
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Prazo-zero",
-  description: "Controle de valide de produtos em mercados.",
+  description: "Controle e gerenciamento da validade de produtos",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <ClerkProvider>
+    <html lang="pt-BR">
       <PrimeReactProvider>
-        <html lang="pt-br" className={nunito.className}>
-          <body>
-            {children}
-          </body>
-        </html>
+        <body className={inter.className}>
+          {children}
+        </body>
       </PrimeReactProvider>
-    </ClerkProvider>
+    </html>
   );
 }

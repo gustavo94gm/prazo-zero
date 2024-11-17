@@ -5,13 +5,11 @@ import { Calendar } from "primereact/calendar";
 import { Nullable } from "primereact/ts-helpers";
 import { addLocale } from "primereact/api";
 import { InputTextarea } from "primereact/inputtextarea";
-import { useUser } from '@clerk/nextjs';
 import { FileUpload } from 'primereact/fileupload';
 
 export default function Formulario(): React.JSX.Element {
     const [dates, setDates] = useState<Nullable<(Date | null)[]>>(null);
     const [mensagem, setMensagem] = useState<string>('');
-    const { user } = useUser()
 
   addLocale("pt-br", {
     firstDayOfWeek: 0,
@@ -65,7 +63,6 @@ export default function Formulario(): React.JSX.Element {
           <Typography.P className="pl-2">Nome de Usuário</Typography.P>
         </label>
         <InputText
-          value={user?.fullName}
           id="username"
         />
         <small id="nomeDeUsuario">
