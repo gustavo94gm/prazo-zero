@@ -3,7 +3,6 @@
 import { useState, useRef } from "react";
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
-import { Password } from "primereact/password";
 import { signInAction } from "@/app/actions";
 import Link from "next/link";
 import { Toast } from "primereact/toast";
@@ -16,10 +15,11 @@ interface SignInResult {
   message?: string;
 }
 
-type SupportedProvider = "google" | "microsoft";
+type SupportedProvider = "google";
 
 export default function SignInForm() {
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const toast = useRef<Toast>(null);
 
   async function handleSubmit(formData: FormData) {
@@ -110,29 +110,19 @@ export default function SignInForm() {
             className="p-button-outlined flex items-center justify-center gap-2 py-3"
             onClick={() => handleSocialLogin("google")}
             disabled={loading}
+            loading={loading}
           >
-            <i className="pi pi-google" />
+            {!loading && <i className="pi pi-google" />}
             <span>Continue com o Google</span>
-          </Button>
-
-          <Button
-            type="button"
-            severity="secondary"
-            className="p-button-outlined flex items-center justify-center gap-2 py-3"
-            onClick={() => handleSocialLogin("microsoft")}
-            disabled={loading}
-          >
-            <i className="pi pi-microsoft" />
-            <span>Continue com a Microsoft</span>
           </Button>
         </div>
 
         <div className="relative my-5">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-200" />
+            <div className="w-full border-t border-gray-400" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-white text-gray-500">OU</span>
+            <span className="px-2 bg-[#F3F4F4] text-gray-500">OU</span>
           </div>
         </div>
 
@@ -160,14 +150,24 @@ export default function SignInForm() {
             >
               Senha
             </label>
-            <Password
-              id="password"
-              name="password"
-              required
-              feedback={false}
-              className="w-full"
-              inputClassName="w-full py-3"
-            />
+            <div className="relative">
+              <InputText
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                className="w-full py-3 pr-10"
+              />
+              <button
+                type="button"
+                className="absolute pr-2 right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <i
+                  className={`pi ${showPassword ? "pi-eye-slash" : "pi-eye"}`}
+                />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -183,9 +183,11 @@ export default function SignInForm() {
         <Button
           type="submit"
           loading={loading}
-          className="w-full bg-primary-600 hover:bg-primary-700 py-3"
+          disabled={loading}
+          className="w-full flex items-center justify-center bg-primary-600 hover:bg-primary-700 py-3"
         >
-          Entrar
+          <i className="pi pi-sign-in mr-2" />
+          <span>Entrar</span>
         </Button>
       </form>
     </>

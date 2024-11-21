@@ -1,4 +1,3 @@
-
 "use client";
 
 import { TabView } from 'primereact/tabview';
@@ -14,15 +13,15 @@ export default function AuthTabsClient({ children }: AuthTabsClientProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full mx-auto rounded-xl shadow-lg shadow-[#0e9d6e] p-6"
+      className="w-full"
     >
       <TabView 
-        className="border-none"
         pt={{
           root: { className: 'border-none' },
-          nav: { className: 'justify-center ' },
+          nav: { className: 'justify-start border-none mb-1' },
           inkbar: { className: 'bg-primary h-1 rounded-full' },
-          navContent: { className: 'border-none' }
+          navContent: { className: 'border-none' },
+          tab: { className: 'text-gray-600' },
         }}
       >
         {children}
