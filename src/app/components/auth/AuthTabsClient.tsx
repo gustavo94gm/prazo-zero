@@ -14,13 +14,13 @@ export default function AuthTabsClient({ children }: AuthTabsClientProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full mx-auto bg-white rounded-xl shadow-lg p-6"
+      className="w-full mx-auto rounded-xl shadow-lg shadow-[#0e9d6e] p-6"
     >
       <TabView 
         className="border-none"
         pt={{
           root: { className: 'border-none' },
-          nav: { className: 'border-none gap-4 justify-center mb-8' },
+          nav: { className: 'justify-center ' },
           inkbar: { className: 'bg-primary h-1 rounded-full' },
           navContent: { className: 'border-none' }
         }}

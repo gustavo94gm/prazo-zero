@@ -102,8 +102,8 @@ export default function SignInForm() {
   return (
     <>
       <Toast ref={toast} />
-      <form action={handleSubmit} className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 gap-4">
+      <form action={handleSubmit} className="flex flex-col">
+        <div className="flex flex-col gap-2">
           <Button
             type="button"
             severity="secondary"
@@ -112,7 +112,7 @@ export default function SignInForm() {
             disabled={loading}
           >
             <i className="pi pi-google" />
-            <span>Sign in with Google</span>
+            <span>Continue com o Google</span>
           </Button>
 
           <Button
@@ -123,16 +123,16 @@ export default function SignInForm() {
             disabled={loading}
           >
             <i className="pi pi-microsoft" />
-            <span>Sign in with Microsoft</span>
+            <span>Continue com a Microsoft</span>
           </Button>
         </div>
 
-        <div className="relative my-6">
+        <div className="relative my-5">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-gray-200" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-white text-gray-500">OR</span>
+            <span className="px-2 bg-white text-gray-500">OU</span>
           </div>
         </div>
 
@@ -158,13 +158,12 @@ export default function SignInForm() {
               htmlFor="password"
               className="text-sm font-medium text-gray-700"
             >
-              Password
+              Senha
             </label>
             <Password
               id="password"
               name="password"
               required
-              toggleMask
               feedback={false}
               className="w-full"
               inputClassName="w-full py-3"
@@ -172,21 +171,21 @@ export default function SignInForm() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between ml-auto py-5">
           <Link
             href="/forgot-password"
             className="text-sm text-primary-600 hover:text-primary-500"
           >
-            Forgot password?
+            Esqueceu sua senha?
           </Link>
         </div>
 
         <Button
           type="submit"
           loading={loading}
-          className="w-full bg-primary-600 hover:bg-primary-700 py-3 text-base"
+          className="w-full bg-primary-600 hover:bg-primary-700 py-3"
         >
-          Sign In
+          Entrar
         </Button>
       </form>
     </>

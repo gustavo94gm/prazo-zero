@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 to-white">
+    <div className="min-h-screen flex bg-white">
       <div className="w-1/2 flex flex-col items-center justify-center p-12">
         <div className="max-w-lg">
           <div className="mb-8">
