@@ -10,14 +10,11 @@
 }
 
 @-moz-document url-prefix() {
-
   * {
     scrollbar-width: thin;
-    scrollbar-color: #3D3D3D rgb(88, 88, 88);
+    scrollbar-color: #3d3d3d rgb(88, 88, 88);
   }
 }
-
-/* Scroll WebKit  */
 
 ::-webkit-scrollbar {
   width: 9px !important;
@@ -25,6 +22,59 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #3D3D3D !important;
+  background-color: #3d3d3d !important;
   border-radius: 0.2rem !important;
+}
+
+.p-tabview .p-tabview-nav {
+  justify-content: center;
+  background: transparent;
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s;
+  font-weight: 500;
+  color: #64748b;
+  padding: 1rem 1.5rem;
+}
+
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  border-bottom: 2px solid #10b981;
+  color: #10b981;
+}
+
+.p-tabview .p-tabview-panels {
+  padding: 2rem 0;
+  background: transparent;
+}
+
+.p-inputtext,
+.p-password input {
+  @apply w-full transition-all duration-200 border border-gray-300 rounded-lg px-4
+         focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500
+         hover:border-gray-400;
+}
+
+.p-button {
+  @apply transition-all duration-200 rounded-lg font-medium
+         shadow-sm hover:shadow focus:ring-2 focus:ring-offset-2;
+}
+
+.p-button.p-button-outlined {
+  @apply border border-gray-300 text-gray-700 bg-white
+         hover:bg-gray-50 hover:border-gray-400
+         focus:ring-emerald-500;
+}
+
+.p-checkbox .p-checkbox-box {
+  @apply border-2 border-gray-300 rounded
+         transition-all duration-200
+         hover:border-emerald-500;
+}
+
+.p-checkbox .p-checkbox-box.p-highlight {
+  @apply bg-emerald-600 border-emerald-600;
 }

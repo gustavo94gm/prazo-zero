@@ -8,12 +8,13 @@ import { Toast } from "primereact/toast";
 import { useRef } from "react";
 import Link from "next/link";
 import { signUpAction } from "@/app/actions";
+import MotionWrapper from "../MotionWrapper";
 
 interface SignUpResult {
-    error?: string;
-    success?: boolean;
-    message?: string;
-  }
+  error?: string;
+  success?: boolean;
+  message?: string;
+}
 
 export default function SignUpForm() {
   const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ export default function SignUpForm() {
     setLoading(true);
     try {
       const result = (await signUpAction(formData)) as SignUpResult;
-  
+
       if (result?.error) {
         toast.current?.show({
           severity: "error",
@@ -48,72 +49,75 @@ export default function SignUpForm() {
   return (
     <>
       <Toast ref={toast} />
-      <form
-        action={handleSubmit}
-        className="flex flex-col gap-4 w-full max-w-md"
-      >
-        <div className="flex flex-col gap-2">
-          <label htmlFor="name">Nome Completo</label>
-          <InputText
-            id="name"
-            name="name"
-            required
-            className="p-inputtext-sm"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="email">Email</label>
-          <InputText
-            id="email"
-            name="email"
-            type="email"
-            required
-            className="p-inputtext-sm"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="password">Senha</label>
-          <Password
-            id="password"
-            name="password"
-            required
-            toggleMask
-            className="p-inputtext-sm"
-            promptLabel="Digite sua senha"
-            weakLabel="Fraca"
-            mediumLabel="Média"
-            strongLabel="Forte"
-            feedback
-          />
-          <small className="text-gray-500">
-            A senha deve ter pelo menos 6 caracteres
-          </small>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="confirmPassword">Confirmar Senha</label>
-          <Password
-            id="confirmPassword"
-            name="confirmPassword"
-            required
-            toggleMask
-            feedback={false}
-            className="p-inputtext-sm"
-          />
-        </div>
-
-        <Button type="submit" loading={loading} className="w-full">
-          Criar Conta
-        </Button>
-
-        <div className="text-center">
-          <span>Já tem uma conta? </span>
-          <Link href="/sign-in" className="text-primary hover:underline">
-            Faça login
-          </Link>
-        </div>
+      <form action={handleSubmit} className="flex flex-col gap-6 w-full">
+        {["name", "email", "password", "confirmPassword"].map(
+          (field, index) => (
+            <MotionWrapper
+              key={field}
+              animation="slideLeft"
+              className="flex flex-col gap-2"
+            >
+              <label
+                htmlFor={field}
+                className="text-sm font-medium text-gray-700"
+              >
+                {field === "name"
+                  ? "Nome Completo"
+                  : field === "email"
+                  ? "Email"
+                  : field === "password"
+                  ? "Senha"
+                  : "Confirmar Senha"}
+              </label>
+              {field.includes("password") ? (
+                <Password
+                  id={field}
+                  name={field}
+                  required
+                  toggleMask
+                  className="w-full"
+                  feedback={field === "password"}
+                  promptLabel="Digite sua senha"
+                  weakLabel="Fraca"
+                  mediumLabel="Média"
+                  strongLabel="Forte"
+                  inputClassName="w-full rounded-lg"
+                  pt={{
+                    root: { className: "w-full" },
+                    input: {
+                      className:
+                        "w-full border-gray-300 focus:ring-primary focus:border-primary rounded-lg",
+                    },
+                    showIcon: { className: "right-[0.75rem] text-gray-500" },
+                    hideIcon: { className: "right-[0.75rem] text-gray-500" },
+                  }}
+                />
+              ) : (
+                <InputText
+                  id={field}
+                  name={field}
+                  type={field === "email" ? "email" : "text"}
+                  required
+                  className="transition-all duration-300 border-gray-300 focus:ring-primary focus:border-primary rounded-lg"
+                />
+              )}
+              {field === "password" && (
+                <small className="text-gray-500 text-xs">
+                  A senha deve ter pelo menos 6 caracteres
+                </small>
+              )}
+            </MotionWrapper>
+          )
+        )}
+        <MotionWrapper animation="fadeIn">
+          <Button
+            type="submit"
+            loading={loading}
+            className="w-full bg-primary hover:bg-primary-600 transform transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] rounded-lg"
+          >
+            Criar Conta
+          </Button>
+        </MotionWrapper>
       </form>
     </>
   );

@@ -8,7 +8,8 @@ import { signInAction } from "@/app/actions";
 import Link from "next/link";
 import { Toast } from "primereact/toast";
 import { signInWithProviderAction } from "@/app/actions";
-import { Provider } from '@supabase/supabase-js'
+import { Provider } from "@supabase/supabase-js";
+import MotionWrapper from "../MotionWrapper";
 
 interface SignInResult {
   error?: string;
@@ -16,7 +17,7 @@ interface SignInResult {
   message?: string;
 }
 
-type SupportedProvider = 'google' | 'microsoft'
+type SupportedProvider = "google" | "microsoft";
 
 export default function SignInForm() {
   const [loading, setLoading] = useState(false);
@@ -76,7 +77,7 @@ export default function SignInForm() {
     setLoading(true);
     try {
       const result = await signInWithProviderAction(provider as Provider);
-      
+
       if (result?.error) {
         toast.current?.show({
           severity: "error",
@@ -98,72 +99,96 @@ export default function SignInForm() {
       setLoading(false);
     }
   }
-  
+
   return (
     <>
       <Toast ref={toast} />
-      <form
-        action={handleSubmit}
-        className="flex flex-col gap-4 w-full max-w-md"
-      >
-        <div className="flex flex-col gap-2">
-          <label htmlFor="email">Email</label>
-          <InputText id="email" name="email" type="email" required />
+      <form action={handleSubmit} className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-4">
+          <Button
+            type="button"
+            severity="secondary"
+            className="p-button-outlined flex items-center justify-center gap-2 py-3"
+            onClick={() => handleSocialLogin("google")}
+            disabled={loading}
+          >
+            <i className="pi pi-google" />
+            <span>Sign in with Google</span>
+          </Button>
+
+          <Button
+            type="button"
+            severity="secondary"
+            className="p-button-outlined flex items-center justify-center gap-2 py-3"
+            onClick={() => handleSocialLogin("microsoft")}
+            disabled={loading}
+          >
+            <i className="pi pi-microsoft" />
+            <span>Sign in with Microsoft</span>
+          </Button>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="password">Senha</label>
-          <Password
-            id="password"
-            name="password"
-            required
-            toggleMask
-            feedback={false}
-          />
-        </div>
-
-        <Button type="submit" loading={loading} className="w-full">
-          Entrar
-        </Button>
-
-        <div className="flex justify-between">
-          <Link href="/sign-up">Criar conta</Link>
-          <Link href="/forgot-password">Esqueceu a senha?</Link>
-        </div>
-        <div className="relative my-4">
+        <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300" />
+            <div className="w-full border-t border-gray-200" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-white text-gray-500">
-              Ou continue com
-            </span>
+            <span className="px-2 bg-white text-gray-500">OR</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Button
-            type="button"
-            severity="secondary"
-            className="p-button-outlined"
-            onClick={() => handleSocialLogin('google')}
-            disabled={loading}
-          >
-            <i className="pi pi-google mr-2" />
-            Google
-          </Button>
-          
-          <Button
-            type="button"
-            severity="secondary"
-            className="p-button-outlined"
-            onClick={() => handleSocialLogin('microsoft')}
-            disabled={loading}
-          >
-            <i className="pi pi-microsoft mr-2" />
-            Microsoft
-          </Button>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="email"
+              className="text-sm font-medium text-gray-700"
+            >
+              Email
+            </label>
+            <InputText
+              id="email"
+              name="email"
+              type="email"
+              required
+              className="w-full py-3"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="password"
+              className="text-sm font-medium text-gray-700"
+            >
+              Password
+            </label>
+            <Password
+              id="password"
+              name="password"
+              required
+              toggleMask
+              feedback={false}
+              className="w-full"
+              inputClassName="w-full py-3"
+            />
+          </div>
         </div>
+
+        <div className="flex items-center justify-between">
+          <Link
+            href="/forgot-password"
+            className="text-sm text-primary-600 hover:text-primary-500"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        <Button
+          type="submit"
+          loading={loading}
+          className="w-full bg-primary-600 hover:bg-primary-700 py-3 text-base"
+        >
+          Sign In
+        </Button>
       </form>
     </>
   );
