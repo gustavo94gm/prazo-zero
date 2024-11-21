@@ -6,7 +6,6 @@ import { Button } from "primereact/button";
 import { Password } from "primereact/password";
 import { Toast } from "primereact/toast";
 import { useRef } from "react";
-import Link from "next/link";
 import { signUpAction } from "@/app/actions";
 import MotionWrapper from "../MotionWrapper";
 
@@ -51,7 +50,7 @@ export default function SignUpForm() {
       <Toast ref={toast} />
       <form action={handleSubmit} className="flex flex-col gap-6 w-full">
         {["name", "email", "password", "confirmPassword"].map(
-          (field, index) => (
+          (field) => (
             <MotionWrapper
               key={field}
               animation="slideLeft"

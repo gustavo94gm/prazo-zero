@@ -9,7 +9,6 @@ import Link from "next/link";
 import { Toast } from "primereact/toast";
 import { signInWithProviderAction } from "@/app/actions";
 import { Provider } from "@supabase/supabase-js";
-import MotionWrapper from "../MotionWrapper";
 
 interface SignInResult {
   error?: string;
