@@ -4,26 +4,41 @@ import { createClient } from "@/app/lib/supabase/server";
 import { Provider } from '@supabase/supabase-js';
 
 export async function signUpAction(formData: FormData) {
+  const supabase = await createClient();
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const name = formData.get("name") as string;
   const phone = formData.get("phone") as string;
-  
-  const supabase = await createClient();
 
-  const { error } = await supabase.auth.signUp({
+  const { data: { user }, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: {
         name,
-        phone,
+        phone_number: phone,
       },
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     },
   });
 
   if (error) {
     return { error: error.message };
+  }
+
+  if (user) {
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .upsert({
+        id: user.id,
+        name,
+        phone_number: phone,
+        updated_at: new Date().toISOString(),
+      });
+
+    if (profileError) {
+      return { error: profileError.message };
+    }
   }
 
   return { success: true };
@@ -86,6 +101,10 @@ export async function resetPasswordAction(formData: FormData) {
 export async function signInWithProviderAction(provider: Provider) {
   const supabase = await createClient();
   
+  const redirectURL = process.env.NODE_ENV === 'production'
+    ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`
+    : 'http://localhost:3000/auth/callback';
+  
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
@@ -93,7 +112,7 @@ export async function signInWithProviderAction(provider: Provider) {
         access_type: 'offline',
         prompt: 'consent',
       },
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      redirectTo: redirectURL,
     },
   });
 

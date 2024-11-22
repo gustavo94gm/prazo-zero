@@ -14,26 +14,31 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
+        console.log('Iniciando processo de callback');
         const { data: { session }, error } = await supabase.auth.getSession();
         
         if (error) {
-          console.error("Erro na autenticação:", error);
+          console.error('Erro na autenticação:', error);
           setStatus("error");
           return;
         }
-
+  
+        console.log('Sessão obtida:', session ? 'Sim' : 'Não');
+  
         if (session) {
+          console.log('Redirecionando para /home');
           setStatus("success");
           router.push("/home");
         } else {
+          console.log('Sem sessão válida');
           setStatus("error");
         }
       } catch (error) {
-        console.error("Erro ao processar callback:", error);
+        console.error('Erro no callback:', error);
         setStatus("error");
       }
     };
-
+  
     handleCallback();
   }, [router, supabase.auth]);
 
