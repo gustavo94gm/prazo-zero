@@ -1,6 +1,5 @@
 import AuthTabs from "@/app/components/auth/AuthTabs";
 import * as Typography from "@/app/components/Typography";
-import Image from "next/image";
 
 export default function SignInPage() {
   return (
