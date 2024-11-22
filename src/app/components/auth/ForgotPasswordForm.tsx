@@ -59,7 +59,7 @@ export default function ForgotPasswordForm() {
             className="w-full"
           />
         </div>
-        <Button type="submit" loading={loading}>
+        <Button type="submit" className="flex items-center justify-center bg-[#0b825a]" loading={loading}>
           Enviar Email de Redefinição
         </Button>
       </form>
