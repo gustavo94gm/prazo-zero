@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signUpAction, signInWithProviderAction } from "@/app/actions";
 import { Provider } from "@supabase/supabase-js";
-import { EyeIcon, EyeOffIcon, Loader2, UserPlus } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import { PiEye, PiEyeClosed } from "react-icons/pi";
 import { Separator } from "@/components/ui/separator";
 import { useForm } from "react-hook-form";
