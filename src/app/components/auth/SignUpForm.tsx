@@ -1,49 +1,81 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { InputText } from "primereact/inputtext";
-import { Button } from "primereact/button";
-import { InputMask } from "primereact/inputmask";
-import { Toast } from "primereact/toast";
-import { signUpAction } from "@/app/actions";
-import { signInWithProviderAction } from "@/app/actions";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { signUpAction, signInWithProviderAction } from "@/app/actions";
 import { Provider } from "@supabase/supabase-js";
+import { EyeIcon, EyeOffIcon, Loader2, UserPlus } from "lucide-react";
+import { PiEye, PiEyeClosed } from "react-icons/pi";
+import { Separator } from "@/components/ui/separator";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { useRouter } from "next/navigation";
+import { FcGoogle } from "react-icons/fc";
+import toast from "react-hot-toast";
 
-interface SignUpResult {
-  error?: string;
-  success?: boolean;
-  message?: string;
-}
+const signUpSchema = z
+  .object({
+    name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
+    email: z.string().email("Email inválido"),
+    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "As senhas não coincidem",
+    path: ["confirmPassword"],
+  });
+
+type SignUpFormValues = z.infer<typeof signUpSchema>;
 
 type SupportedProvider = "google";
 
 export default function SignUpForm() {
   const [loading, setLoading] = useState(false);
-  const toast = useRef<Toast>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const router = useRouter();
 
-  async function handleSubmit(formData: FormData) {
+  const form = useForm<SignUpFormValues>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  async function onSubmit(values: SignUpFormValues) {
     setLoading(true);
     try {
-      const result = (await signUpAction(formData)) as SignUpResult;
+      const formData = new FormData();
+      Object.entries(values).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+
+      const result = await signUpAction(formData);
 
       if (result?.error) {
-        toast.current?.show({
-          severity: "error",
-          summary: "Erro",
-          detail: result.error,
-        });
+        toast.error(result.error);
       } else if (result?.success) {
-        const email = formData.get("email");
-        window.location.href = `/check-email?email=${email}`;
+        toast.success("Verifique seu email para ativar sua conta.");
+
+        // Usar router.push ao invés de window.location
+        router.push(`/check-email?email=${encodeURIComponent(values.email)}`);
       }
-    } catch {
-      toast.current?.show({
-        severity: "error",
-        summary: "Erro",
-        detail: "Ocorreu um erro ao criar sua conta",
-      });
+    } catch (error) {
+      console.error("Erro durante o cadastro:", error);
+      toast.error("Ocorreu um erro ao criar sua conta");
     } finally {
       setLoading(false);
     }
@@ -55,171 +87,165 @@ export default function SignUpForm() {
       const result = await signInWithProviderAction(provider as Provider);
 
       if (result?.error) {
-        toast.current?.show({
-          severity: "error",
-          summary: "Erro ao fazer login",
-          detail: result.error,
-          life: 5000,
-        });
+        toast.error(result.error);
       } else if (result?.url) {
         window.location.href = result.url;
       }
     } catch {
-      toast.current?.show({
-        severity: "error",
-        summary: "Erro",
-        detail: "Ocorreu um erro inesperado",
-        life: 5000,
-      });
+      toast.error("Ocorreu um erro inesperado");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <Toast ref={toast} />
-      <form action={handleSubmit} className="flex flex-col">
-        <div className="flex flex-col gap-2">
-          <Button
-            type="button"
-            severity="secondary"
-            className="p-button-outlined flex items-center justify-center gap-2 py-3"
-            onClick={() => handleSocialLogin("google")}
-            disabled={loading}
-            loading={loading}
-          >
-            {!loading && <i className="pi pi-google" />}
-            <span>Continue com o Google</span>
-          </Button>
-        </div>
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col space-y-6"
+      >
+        <Button
+          type="button"
+          variant="googleLoginButton"
+          className="w-full h-11"
+          onClick={() => handleSocialLogin("google")}
+          disabled={loading}
+        >
+          {loading ? (
+            <Loader2 className="mr-2 animate-spin" />
+          ) : (
+            <FcGoogle className="mr-2" />
+          )}
+          Continue com o Google
+        </Button>
 
-        <div className="relative my-5">
+        <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-200" />
+            <Separator className="w-full" />
           </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-[#F3F4F4] text-gray-500">OU</span>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-[#F3F4F4] px-2 text-muted-foreground">
+              Ou crie sua conta
+            </span>
           </div>
         </div>
 
         <div className="space-y-4">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="name" className="text-sm font-medium text-gray-700">
-              Nome Completo
-            </label>
-            <InputText
-              id="name"
-              name="name"
-              type="text"
-              required
-              className="w-full py-3"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="phone"
-              className="text-sm font-medium text-gray-700"
-            >
-              Telefone
-            </label>
-            <InputMask
-              id="phone"
-              name="phone"
-              mask="(99) 99999-9999"
-              placeholder="(XX) 9XXXX-XXXX"
-              required
-              className="w-full py-3"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="email"
-              className="text-sm font-medium text-gray-700"
-            >
-              Email
-            </label>
-            <InputText
-              id="email"
-              name="email"
-              type="email"
-              required
-              className="w-full py-3"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="password"
-              className="text-sm font-medium text-gray-700"
-            >
-              Senha
-            </label>
-            <div className="relative">
-              <InputText
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                required
-                className="w-full py-3 pr-10"
-              />
-              <button
-                type="button"
-                className="absolute pr-2 right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                <i
-                  className={`pi ${showPassword ? "pi-eye-slash" : "pi-eye"}`}
-                />
-              </button>
-            </div>
-            <small className="text-gray-500 text-xs">
-              A senha deve ter pelo menos 6 caracteres
-            </small>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="confirmPassword"
-              className="text-sm font-medium text-gray-700"
-            >
-              Confirmar Senha
-            </label>
-            <div className="relative">
-              <InputText
-                id="confirmPassword"
-                name="confirmPassword"
-                type={showConfirmPassword ? "text" : "password"}
-                required
-                className="w-full py-3 pr-10"
-              />
-              <button
-                type="button"
-                className="absolute pr-2 right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              >
-                <i
-                  className={`pi ${
-                    showConfirmPassword ? "pi-eye-slash" : "pi-eye"
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Nome Completo</FormLabel>
+                <FormControl>
+                  <Input {...field} className="h-11" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input {...field} className="h-11" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Senha</FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      type={showPassword ? "text" : "password"}
+                      className="h-11 pr-10"
+                    />
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      className="absolute right-0 top-0 h-11 w-2 flex items-center justify-center cursor-pointer hover:text-neutral-700"
+                      onClick={() => setShowPassword(!showPassword)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          setShowPassword(!showPassword);
+                        }
+                      }}
+                    >
+                      {showPassword ? (
+                        <PiEyeClosed className="h-4 w-4" />
+                      ) : (
+                        <PiEye className="h-4 w-4" />
+                      )}
+                    </div>
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirmar Senha</FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      type={showConfirmPassword ? "text" : "password"}
+                      className="h-11 pr-10"
+                    />
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      className="absolute right-0 top-0 h-11 w-2 flex items-center justify-center cursor-pointer hover:text-neutral-700"
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          setShowConfirmPassword(!showConfirmPassword);
+                        }
+                      }}
+                    >
+                      {showConfirmPassword ? (
+                        <PiEyeClosed className="h-4 w-4" />
+                      ) : (
+                        <PiEye className="h-4 w-4" />
+                      )}
+                    </div>
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full h-11" disabled={loading}>
+            {loading ? (
+              <>
+                <Loader2 className="animate-spin mr-2" />
+                Criando conta...
+              </>
+            ) : (
+              <>
+                <UserPlus className="mr-2" />
+                Criar Conta
+              </>
+            )}
+          </Button>
         </div>
-
-        <Button
-          type="submit"
-          loading={loading}
-          disabled={loading}
-          className="w-full flex items-center justify-center bg-primary hover:bg-primary-600 py-3 mt-6"
-        >
-          <i className="pi pi-user-plus mr-2" />
-          <span>Criar Conta</span>
-        </Button>
       </form>
-    </>
+    </Form>
   );
 }

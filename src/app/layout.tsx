@@ -6,6 +6,7 @@ import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import { PrimeReactProvider } from 'primereact/api';
 import type { Metadata } from "next";
+import { Toaster } from "react-hot-toast";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,6 +25,7 @@ export default async function RootLayout({
       <PrimeReactProvider>
         <body className={inter.className}>
           {children}
+          <Toaster />
         </body>
       </PrimeReactProvider>
     </html>

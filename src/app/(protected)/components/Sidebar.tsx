@@ -1,53 +1,198 @@
 "use client";
-import React, { useState } from 'react';
-import { Sidebar } from 'primereact/sidebar';
-import { Button } from 'primereact/button';
-import { Ripple } from 'primereact/ripple';
-import Link from 'next/link';
-import { Divider } from 'primereact/divider';
 
-const menuItems = [
-    { icon: 'pi pi-home', label: 'Página Inicial', href: '/' },
-    { icon: 'pi pi-calendar-clock', label: 'Controle de Validade', href: '/controle' },
-    { icon: 'pi pi-desktop', label: 'Dashboard', href: '/dashboard' },
-    { icon: 'pi pi-question-circle', label: 'Suporte', href: '/suporte' },
-    { icon: 'pi pi-exclamation-circle', label: 'Produtos com Maior Taxa de Vencimento', href: '/vencimentos' },
-];
+import {
+  BadgeCheck,
+  Bell,
+  BookOpen,
+  Bot,
+  ChevronRight,
+  ChevronsUpDown,
+  Command,
+  CreditCard,
+  Folder,
+  Frame,
+  LifeBuoy,
+  LogOut,
+  Map,
+  MoreHorizontal,
+  PieChart,
+  Send,
+  Settings2,
+  Share,
+  Sparkles,
+  SquareTerminal,
+  Trash2,
+} from "lucide-react";
 
-export default function Menu() {
-    const [visible, setVisible] = useState<boolean>(false);
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+const data = {
+  user: {
+    name: "shadcn",
+    email: "m@example.com",
+    avatar: "/avatars/shadcn.jpg",
+  },
+  navMain: [
+    {
+      title: "Playground",
+      url: "#",
+      icon: SquareTerminal,
+      isActive: true,
+      items: [
+        {
+          title: "History",
+          url: "#",
+        },
+        {
+          title: "Starred",
+          url: "#",
+        },
+        {
+          title: "Settings",
+          url: "#",
+        },
+      ],
+    },
+    {
+      title: "Models",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Genesis",
+          url: "#",
+        },
+        {
+          title: "Explorer",
+          url: "#",
+        },
+        {
+          title: "Quantum",
+          url: "#",
+        },
+      ],
+    },
+    {
+      title: "Documentation",
+      url: "#",
+      icon: BookOpen,
+      items: [
+        {
+          title: "Introduction",
+          url: "#",
+        },
+        {
+          title: "Get Started",
+          url: "#",
+        },
+        {
+          title: "Tutorials",
+          url: "#",
+        },
+        {
+          title: "Changelog",
+          url: "#",
+        },
+      ],
+    },
+    {
+      title: "Settings",
+      url: "#",
+      icon: Settings2,
+      items: [
+        {
+          title: "General",
+          url: "#",
+        },
+        {
+          title: "Team",
+          url: "#",
+        },
+        {
+          title: "Billing",
+          url: "#",
+        },
+        {
+          title: "Limits",
+          url: "#",
+        },
+      ],
+    },
+  ],
+  navSecondary: [
+    {
+      title: "Support",
+      url: "#",
+      icon: LifeBuoy,
+    },
+    {
+      title: "Feedback",
+      url: "#",
+      icon: Send,
+    },
+  ],
+  projects: [
+    {
+      name: "Design Engineering",
+      url: "#",
+      icon: Frame,
+    },
+    {
+      name: "Sales & Marketing",
+      url: "#",
+      icon: PieChart,
+    },
+    {
+      name: "Travel",
+      url: "#",
+      icon: Map,
+    },
+  ],
+};
 
-    const customHeader = (
-        <div className="flex align-items-center gap-2">
-            
-        </div>
-    );
-
-    return (
-        <div className="card flex">
-            <Sidebar header={customHeader} visible={visible} onHide={() => setVisible(false)}>
-                <div className="overflow-y-auto">
-                    <ul className="list-none m-0">
-                        <li>
-                            <ul className="list-none p-0 m-0 overflow-hidden">
-                                {menuItems.map((item, index) => (
-                                    <li key={index}>
-                                        <Link href={item.href} passHref>
-                                            <p className="p-ripple flex align-items-center cursor-pointer p-2 border-round text-700 hover:surface-100 transition-duration-150 transition-colors w-full">
-                                                <i className={`${item.icon} mr-2`}></i>
-                                                <span className="font-medium">{item.label}</span>
-                                                <Ripple />
-                                            </p>
-                                        </Link>
-                                        <Divider type='solid' />
-                                    </li>
-                                ))}
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-            </Sidebar>
-            <Button className="size-11" icon="pi pi-bars" onClick={() => setVisible(true)} />
-        </div>
-    );
+export default function Page() {
+  return (
+    <div></div>
+  );
 }

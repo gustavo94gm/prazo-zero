@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
-import Header from "./components/Header";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "./components/app-sidebar";
 
 export default async function ProtectedLayout({
   children,
@@ -16,5 +17,16 @@ export default async function ProtectedLayout({
     redirect("/sign-in");
   }
 
-  return <div className="min-h-screen"><Header />{children}</div>;
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen">
+        <AppSidebar />
+        <div className="flex-1 flex flex-col">
+          <main className="flex-1 p-6 transition-all duration-200">
+            {children}
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
 }
