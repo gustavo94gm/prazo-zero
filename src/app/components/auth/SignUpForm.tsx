@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signUpAction, signInWithProviderAction } from "@/app/actions";
 import { Provider } from "@supabase/supabase-js";
-import { Loader2, UserPlus } from "lucide-react";
-import { PiEye, PiEyeClosed } from "react-icons/pi";
+import { LuEyeOff, LuEye, LuLoader2, LuUserPlus } from "react-icons/lu"
 import { Separator } from "@/components/ui/separator";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,7 +27,7 @@ const signUpSchema = z
     name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
     email: z.string().email("Email inválido"),
     password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(6, "Esse campo deve ser preenchido"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem",
@@ -112,7 +111,7 @@ export default function SignUpForm() {
           disabled={loading}
         >
           {loading ? (
-            <Loader2 className="mr-2 animate-spin" />
+            <LuLoader2 className="mr-2 animate-spin" />
           ) : (
             <FcGoogle className="mr-2" />
           )}
@@ -162,31 +161,26 @@ export default function SignUpForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Senha</FormLabel>
+                <FormLabel htmlFor="signup-password">Senha</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Input
                       {...field}
+                      id="signup-password"
                       type={showPassword ? "text" : "password"}
                       className="h-11 pr-10"
                     />
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      className="absolute right-0 top-0 h-11 w-2 flex items-center justify-center cursor-pointer hover:text-neutral-700"
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
                       onClick={() => setShowPassword(!showPassword)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          setShowPassword(!showPassword);
-                        }
-                      }}
                     >
                       {showPassword ? (
-                        <PiEyeClosed className="h-4 w-4" />
+                        <LuEyeOff className="h-4" />
                       ) : (
-                        <PiEye className="h-4 w-4" />
+                        <LuEye className="h-4" />
                       )}
-                    </div>
+                    </button>
                   </div>
                 </FormControl>
                 <FormMessage />
@@ -198,48 +192,41 @@ export default function SignUpForm() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Confirmar Senha</FormLabel>
+                <FormLabel htmlFor="signup-confirm-password">Confirmar Senha</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Input
                       {...field}
+                      id="signup-confirm-password"
                       type={showConfirmPassword ? "text" : "password"}
                       className="h-11 pr-10"
                     />
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      className="absolute right-0 top-0 h-11 w-2 flex items-center justify-center cursor-pointer hover:text-neutral-700"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          setShowConfirmPassword(!showConfirmPassword);
-                        }
-                      }}
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
                       {showConfirmPassword ? (
-                        <PiEyeClosed className="h-4 w-4" />
+                        <LuEyeOff className="h-4" />
                       ) : (
-                        <PiEye className="h-4 w-4" />
+                        <LuEye className="h-4" />
                       )}
-                    </div>
+                    </button>
                   </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full h-11" disabled={loading}>
+          <Button type="submit" variant="entrarButton" className="w-full h-11" disabled={loading}>
             {loading ? (
               <>
-                <Loader2 className="animate-spin mr-2" />
+                <LuLoader2 className="animate-spin mr-2" />
                 Criando conta...
               </>
             ) : (
               <>
-                <UserPlus className="mr-2" />
+                <LuUserPlus className="mr-2" />
                 Criar Conta
               </>
             )}

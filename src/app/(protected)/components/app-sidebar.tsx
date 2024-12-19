@@ -3,17 +3,14 @@
 import * as React from "react"
 import {
   AudioWaveform,
-  BookOpen,
-  Bot,
   Command,
   Frame,
   GalleryVerticalEnd,
   Map,
   PieChart,
-  Settings2,
-  SquareTerminal,
 } from "lucide-react"
-
+import { TbEaseInOutControlPoints } from "react-icons/tb";
+import { LuSettings2 } from "react-icons/lu";
 import { NavMain } from "@/app/(protected)/components/nav-main"
 import { NavProjects } from "@/app/(protected)/components/nav-projects"
 import { NavUser } from "@/app/(protected)/components/nav-user"
@@ -25,6 +22,14 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
+
+type NavItem = {
+  title: string;
+  url: string;
+  icon: React.ElementType;
+  isActive?: boolean;
+  items: { title: string; url: string; }[];
+}
 
 const data = {
   user: {
@@ -51,88 +56,34 @@ const data = {
   ],
   navMain: [
     {
-      title: "Playground",
+      title: "Controle de Produtos",
       url: "#",
-      icon: SquareTerminal,
+      icon: TbEaseInOutControlPoints,
       isActive: true,
       items: [
         {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
+          title: "Tabela de Produtos",
+          url: "/controle",
         },
       ],
     },
     {
-      title: "Models",
+      title: "Configurações",
       url: "#",
-      icon: Bot,
+      icon: LuSettings2,
       items: [
         {
-          title: "Genesis",
+          title: "Geral",
           url: "#",
         },
         {
-          title: "Explorer",
+          title: "Usuários",
           url: "#",
         },
         {
-          title: "Quantum",
+          title: "Proteção de conta",
           url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
+        }
       ],
     },
   ],
