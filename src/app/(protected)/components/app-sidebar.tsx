@@ -10,7 +10,7 @@ import {
   PieChart,
 } from "lucide-react"
 import { TbEaseInOutControlPoints } from "react-icons/tb";
-import { LuSettings2 } from "react-icons/lu";
+import { LuSettings2, LuHome } from "react-icons/lu";
 import { NavMain } from "@/app/(protected)/components/nav-main"
 import { NavProjects } from "@/app/(protected)/components/nav-projects"
 import { NavUser } from "@/app/(protected)/components/nav-user"
@@ -47,6 +47,11 @@ const data = {
     },
   ],
   navMain: [
+    {
+      title: "Página Inicial",
+      url: "/home",
+      icon: LuHome,
+    },
     {
       title: "Controle de Produtos",
       url: "#",
