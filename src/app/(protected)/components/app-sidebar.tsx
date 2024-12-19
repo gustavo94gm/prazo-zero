@@ -23,14 +23,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 
-type NavItem = {
-  title: string;
-  url: string;
-  icon: React.ElementType;
-  isActive?: boolean;
-  items: { title: string; url: string; }[];
-}
-
 const data = {
   user: {
     name: "shadcn",
