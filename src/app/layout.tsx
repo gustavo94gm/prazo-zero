@@ -1,10 +1,5 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
-import 'primereact/resources/themes/lara-light-green/theme.css';
-import 'primereact/resources/primereact.min.css';
-import 'primeicons/primeicons.css';
-import 'primeflex/primeflex.css';
-import { PrimeReactProvider } from 'primereact/api';
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 
@@ -22,12 +17,10 @@ export default async function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <PrimeReactProvider>
-        <body className={inter.className}>
-          {children}
-          <Toaster />
-        </body>
-      </PrimeReactProvider>
+      <body className={inter.className}>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

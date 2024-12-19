@@ -1,95 +1,174 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import * as React from "react"
+import {
+  AudioWaveform,
+  BookOpen,
+  Bot,
+  Command,
+  Frame,
+  GalleryVerticalEnd,
+  Map,
+  PieChart,
+  Settings2,
+  SquareTerminal,
+} from "lucide-react"
+
+import { NavMain } from "@/app/(protected)/components/nav-main"
+import { NavProjects } from "@/app/(protected)/components/nav-projects"
+import { NavUser } from "@/app/(protected)/components/nav-user"
+import { TeamSwitcher } from "@/app/(protected)/components/team-switcher"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { LuPackage, LuCalendar, LuUsers, LuSettings, LuHelpCircle, LuHome, LuMenu } from "react-icons/lu";
+  SidebarRail,
+} from "@/components/ui/sidebar"
 
-const items = [
-  {
-    title: "Página Inicial",
-    url: "/home",
-    icon: LuHome,
+const data = {
+  user: {
+    name: "shadcn",
+    email: "m@example.com",
+    avatar: "/avatars/shadcn.jpg",
   },
-  {
-    title: "Controle de Validade",
-    url: "/controle",
-    icon: LuPackage,
-  },
-  {
-    title: "Calendário",
-    url: "/calendar",
-    icon: LuCalendar,
-  },
-  {
-    title: "Usuários",
-    url: "/users",
-    icon: LuUsers,
-  },
-  {
-    title: "Configurações",
-    url: "/settings",
-    icon: LuSettings,
-  },
-  {
-    title: "Suporte",
-    url: "/suporte",
-    icon: LuHelpCircle,
-  },
-];
+  teams: [
+    {
+      name: "Acme Inc",
+      logo: GalleryVerticalEnd,
+      plan: "Enterprise",
+    },
+    {
+      name: "Acme Corp.",
+      logo: AudioWaveform,
+      plan: "Startup",
+    },
+    {
+      name: "Evil Corp.",
+      logo: Command,
+      plan: "Free",
+    },
+  ],
+  navMain: [
+    {
+      title: "Playground",
+      url: "#",
+      icon: SquareTerminal,
+      isActive: true,
+      items: [
+        {
+          title: "History",
+          url: "#",
+        },
+        {
+          title: "Starred",
+          url: "#",
+        },
+        {
+          title: "Settings",
+          url: "#",
+        },
+      ],
+    },
+    {
+      title: "Models",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Genesis",
+          url: "#",
+        },
+        {
+          title: "Explorer",
+          url: "#",
+        },
+        {
+          title: "Quantum",
+          url: "#",
+        },
+      ],
+    },
+    {
+      title: "Documentation",
+      url: "#",
+      icon: BookOpen,
+      items: [
+        {
+          title: "Introduction",
+          url: "#",
+        },
+        {
+          title: "Get Started",
+          url: "#",
+        },
+        {
+          title: "Tutorials",
+          url: "#",
+        },
+        {
+          title: "Changelog",
+          url: "#",
+        },
+      ],
+    },
+    {
+      title: "Settings",
+      url: "#",
+      icon: Settings2,
+      items: [
+        {
+          title: "General",
+          url: "#",
+        },
+        {
+          title: "Team",
+          url: "#",
+        },
+        {
+          title: "Billing",
+          url: "#",
+        },
+        {
+          title: "Limits",
+          url: "#",
+        },
+      ],
+    },
+  ],
+  projects: [
+    {
+      name: "Design Engineering",
+      url: "#",
+      icon: Frame,
+    },
+    {
+      name: "Sales & Marketing",
+      url: "#",
+      icon: PieChart,
+    },
+    {
+      name: "Travel",
+      url: "#",
+      icon: Map,
+    },
+  ],
+}
 
-export function AppSidebar() {
-  const pathname = usePathname();
-
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar className="border-r">
-      <SidebarHeader className="border-b px-2 py-4">
-        <div className="flex items-center justify-between px-4">
-          <h2 className="text-lg font-semibold tracking-tight">Prazo Zero</h2>
-          <SidebarTrigger>
-            <Button variant="ghost" size="icon" className="h-6 w-6 p-0">
-              <LuMenu className="h-4 w-4" />
-              <span className="sr-only">Toggle sidebar</span>
-            </Button>
-          </SidebarTrigger>
-        </div>
+    <Sidebar collapsible="icon" {...props}>
+      <SidebarHeader>
+        <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarMenu>
-          {items.map((item) => {
-            const isActive = pathname === item.url;
-            return (
-              <SidebarMenuItem key={item.title}>
-                <Link 
-                  href={item.url} 
-                  className={cn(
-                    "flex items-center gap-3 w-full p-2 rounded-md hover:bg-accent/50 transition-colors",
-                    isActive && "bg-accent text-accent-foreground"
-                  )}
-                >
-                  <item.icon className="h-4 w-2" />
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
+        <NavMain items={data.navMain} />
+        <NavProjects projects={data.projects} />
       </SidebarContent>
-      <SidebarFooter className="border-t p-4">
-        <p className="text-sm text-muted-foreground">
-          © 2024 Prazo Zero. Todos os direitos reservados.
-        </p>
+      <SidebarFooter>
+        <NavUser user={data.user} />
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
-  );
+  )
 }
