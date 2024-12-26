@@ -6,6 +6,8 @@ import { ptBR } from "date-fns/locale"
 import { Checkbox } from "@/components/ui/checkbox"
 import { LuArrowUpDown, LuArrowDownNarrowWide, LuArrowUpNarrowWide } from "react-icons/lu"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { differenceInDays } from "date-fns"
 
 export type Produto = {
     id: number
@@ -53,11 +55,43 @@ function SortButton<TData>({ column, children }: SortButtonProps<TData>) {
     )
 }
 
+function getProductStatus(validadeDate: Date, alertDays: number) {
+  const today = new Date()
+  
+  // Normaliza as datas para comparação (remove as horas/minutos/segundos)
+  const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const normalizedValidade = new Date(validadeDate.getFullYear(), validadeDate.getMonth(), validadeDate.getDate())
+  
+  const daysUntilExpiration = differenceInDays(normalizedValidade, normalizedToday)
+
+  if (daysUntilExpiration < 0) {
+    return {
+      status: "Vencido",
+      variant: "destructive" as const,
+      daysText: `há ${Math.abs(daysUntilExpiration)} dia${Math.abs(daysUntilExpiration) === 1 ? '' : 's'}`
+    }
+  }
+
+  if (daysUntilExpiration <= alertDays) {
+    return {
+      status: "Vence em breve:",
+      variant: "warning" as const,
+      daysText: `${daysUntilExpiration} dia${daysUntilExpiration === 1 ? '' : 's'}`
+    }
+  }
+
+  return {
+    status: "OK:",
+    variant: "success" as const,
+    daysText: `faltam ${daysUntilExpiration} dia${daysUntilExpiration === 1 ? '' : 's'}`
+  }
+}
+
 export const columns: ColumnDef<Produto>[] = [
     {
         id: "select",
         header: ({ table }) => (
-            <div className="">
+            <div className="px-1">
                 <Checkbox
                     checked={
                         table.getIsAllPageRowsSelected() ||
@@ -69,7 +103,7 @@ export const columns: ColumnDef<Produto>[] = [
             </div>
         ),
         cell: ({ row }) => (
-            <div className="">
+            <div className="px-1">
                 <Checkbox
                     checked={row.getIsSelected()}
                     onCheckedChange={(value) => row.toggleSelected(!!value)}
@@ -86,7 +120,7 @@ export const columns: ColumnDef<Produto>[] = [
         accessorKey: "nomeDoProduto",
         header: ({ column }) => (
             <SortButton<Produto> column={column}>Produto</SortButton>
-          ),
+        ),
         enableHiding: false,
         size: 250,
     },
@@ -102,15 +136,37 @@ export const columns: ColumnDef<Produto>[] = [
         size: 150,
     },
     {
-        accessorKey: "loteDoProduto",
+        id: "statusProduto",
         header: ({ column }) => (
-            <SortButton column={column}>Lote</SortButton>
+            <SortButton column={column}>Estado do Produto</SortButton>
         ),
-        cell: ({ row }) => {
-            const lote = row.getValue("loteDoProduto")
-            return lote ? lote : "-"
+        accessorFn: (row) => {
+            const date = new Date(row.dataDeValidadeDoProduto)
+            const daysUntilExpiration = differenceInDays(
+                new Date(date.getFullYear(), date.getMonth(), date.getDate()),
+                new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
+            )
+            // Retorna um número para ordenação
+            return daysUntilExpiration
         },
-        size: 120,
+        cell: ({ row, table }) => {
+            const date = new Date(row.getValue("dataDeValidadeDoProduto"))
+            const alertDays = (table.options.meta as { alertDays?: number })?.alertDays || 14
+            const { status, variant, daysText } = getProductStatus(date, alertDays)
+
+            return (
+                <Badge variant={variant}>
+                    {status} {daysText}
+                </Badge>
+            )
+        },
+        filterFn: (row, id, filterValue: string) => {
+            const date = new Date(row.getValue("dataDeValidadeDoProduto"))
+            const alertDays = 14 // valor padrão para filtro
+            const { status } = getProductStatus(date, alertDays)
+            return status.toLowerCase().includes(filterValue.toLowerCase())
+        },
+        size: 150,
     },
     {
         accessorKey: "quantidadeEmEstoque",
@@ -122,6 +178,17 @@ export const columns: ColumnDef<Produto>[] = [
             return estoque ? estoque.toFixed(0) : "-"
         },
         size: 100,
+    },
+    {
+        accessorKey: "loteDoProduto",
+        header: ({ column }) => (
+            <SortButton column={column}>Lote</SortButton>
+        ),
+        cell: ({ row }) => {
+            const lote = row.getValue("loteDoProduto")
+            return lote ? lote : "-"
+        },
+        size: 120,
     },
     {
         accessorKey: "ean",

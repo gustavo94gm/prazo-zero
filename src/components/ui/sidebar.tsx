@@ -280,7 +280,7 @@ const SidebarTrigger = React.forwardRef<
     >
       <PanelLeft />
       <span className="sr-only">Toggle Sidebar</span>
-      <span>Minimizar a barra lateral</span>
+      <span className="max-sm:hidden">Minimizar a barra lateral</span>
     </Button>
   )
 })

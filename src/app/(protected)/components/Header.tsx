@@ -11,10 +11,10 @@ export default function Header() {
         </div>
         <div className="flex gap-1">
           <Button variant="outline">
-            <LuMoon /> Tema
+            <LuMoon /> <p className="max-sm:hidden">Tema</p>
           </Button>
           <Button variant="outline">
-            <LuBell /> Notificações
+            <LuBell /> <p className="max-sm:hidden">Notificações</p>
           </Button>
         </div>
       </div>

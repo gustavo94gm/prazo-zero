@@ -17,6 +17,11 @@ interface ColumnVisibilityProps<TData> {
 }
 
 export function ColumnVisibility<TData>({ table }: ColumnVisibilityProps<TData>) {
+  const resetPreferences = () => {
+    localStorage.removeItem('table-preferences-produtos')
+    window.location.reload()
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -58,6 +63,13 @@ export function ColumnVisibility<TData>({ table }: ColumnVisibilityProps<TData>)
               </DropdownMenuCheckboxItem>
             )
           })}
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem
+          onClick={resetPreferences}
+          className="text-destructive"
+        >
+          Resetar Preferências
+        </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
