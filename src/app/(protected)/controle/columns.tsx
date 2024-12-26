@@ -1,6 +1,6 @@
 "use client"
 
-import { ColumnDef } from "@tanstack/react-table"
+import { ColumnDef, Column } from "@tanstack/react-table"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -18,7 +18,12 @@ export type Produto = {
     dataDeCadastro: string
 }
 
-function SortButton({ column, children }: { column: any; children: React.ReactNode }) {
+interface SortButtonProps<TData> {
+    column: Column<TData, unknown>
+    children: React.ReactNode
+  }
+
+function SortButton<TData>({ column, children }: SortButtonProps<TData>) {
     return (
         <Button
             variant="ghost"
@@ -80,8 +85,8 @@ export const columns: ColumnDef<Produto>[] = [
     {
         accessorKey: "nomeDoProduto",
         header: ({ column }) => (
-            <SortButton column={column}>Produto</SortButton>
-        ),
+            <SortButton<Produto> column={column}>Produto</SortButton>
+          ),
         enableHiding: false,
         size: 250,
     },
