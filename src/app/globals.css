@@ -96,3 +96,22 @@
 .animate-pulse {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+.table-container {
+  overflow-x: auto;
+}
+
+.table-container table {
+  width: 100%;
+}
+
+/* Estilo para quando estiver redimensionando */
+.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* Separador de colunas */
+.table-cell-separator {
+  @apply border-r border-r-neutral-200 last:border-r-0;
+}
