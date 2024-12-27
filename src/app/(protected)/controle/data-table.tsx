@@ -35,7 +35,7 @@ import { ColumnVisibility } from "./column-visibility"
 import { useTablePreferences } from "@/hooks/useTablePreferences"
 import { useAlertDays } from "@/hooks/useAlertDays"
 
-interface DataTableProps<TData, TValue> {
+export interface DataTableProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   setData: (data: TData[]) => void
@@ -45,6 +45,7 @@ export function DataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
+  const [mounted, setMounted] = useState(false)
   const { preferences, savePreferences } = useTablePreferences("produtos")
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -57,12 +58,16 @@ export function DataTable<TData, TValue>({
   const [alertDaysInput, setAlertDaysInput] = useState(alertDays.toString())
 
   useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
     const timeoutId = setTimeout(() => {
       savePreferences({
         pageSize,
         columnVisibility,
       })
-    }, 500) // Debounce de 500ms
+    }, 500)
 
     return () => clearTimeout(timeoutId)
   }, [pageSize, columnVisibility, savePreferences])
@@ -74,7 +79,7 @@ export function DataTable<TData, TValue>({
   const handleAlertDaysChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     setAlertDaysInput(value)
-    
+
     const days = parseInt(value)
     if (!isNaN(days) && days > 0) {
       saveAlertDays(days)
@@ -120,6 +125,10 @@ export function DataTable<TData, TValue>({
     },
   })
 
+  if (!mounted) {
+    return null
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between py-4 max-sm:flex-col max-sm:space-y-2">
@@ -163,7 +172,7 @@ export function DataTable<TData, TValue>({
               className="w-20"
               placeholder="14"
             />
-            <span className="text-sm  text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               Dias de alerta
             </span>
           </div>
@@ -250,8 +259,11 @@ export function DataTable<TData, TValue>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Nenhum resultado.
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
+                  Nenhum resultado encontrado.
                 </TableCell>
               </TableRow>
             )}
@@ -282,14 +294,16 @@ export function DataTable<TData, TValue>({
           </div>
         </div>
         <div className="flex items-center space-x-2">
+          <p className="text-sm text-muted-foreground">
+            Total de produtos cadastrados: {data.length}
+          </p>
           <Button
             variant="outline"
             size="sm"
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
           >
-            <LuArrowBigLeftDash className="mr-2 h-4 w-4" />
-            <p className="max-sm:hidden">Primeira página</p>
+            <LuArrowBigLeftDash className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
@@ -297,8 +311,7 @@ export function DataTable<TData, TValue>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <LuArrowBigLeft className="mr-2 h-4 w-4" />
-            <p className="max-sm:hidden">Anterior</p>
+            <LuArrowBigLeft className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
@@ -306,8 +319,7 @@ export function DataTable<TData, TValue>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            <p className="max-sm:hidden">Próximo</p>
-            <LuArrowBigRight className="ml-2 h-4 w-4" />
+            <LuArrowBigRight className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
@@ -315,20 +327,10 @@ export function DataTable<TData, TValue>({
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
           >
-            <p className="max-sm:hidden">Última página</p>
-            <LuArrowBigRightDash className="ml-2 h-4 w-4" />
+            <LuArrowBigRightDash className="h-4 w-4" />
           </Button>
-        </div>
-        <div className="flex flex-col items-end space-y-1">
-          <p className="text-sm text-muted-foreground max-sm:hidden">
-            {table.getFilteredSelectedRowModel().rows.length} de{" "}
-            {table.getFilteredRowModel().rows.length} linha(s) selecionada(s)
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Total de produtos cadastrados: {table.getFilteredRowModel().rows.length}
-          </p>
         </div>
       </div>
     </div>
   )
-} 
+}

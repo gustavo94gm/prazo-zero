@@ -2,12 +2,22 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { getProdutos } from '@/services/produtos'
-import { DataTable } from './data-table'
-import { columns } from './columns'
+import { columns, Produto } from './columns'
 import { Skeleton } from '@/components/ui/skeleton'
 import toast from 'react-hot-toast'
 import { useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { useProductStore } from '@/store/useProductStore'
+import dynamic from 'next/dynamic'
+import { DataTableProps } from './data-table'
+
+const DataTable = dynamic<DataTableProps<Produto>>(() => 
+  import('./data-table').then((mod) => {
+    const { DataTable } = mod
+    return DataTable
+  }),
+  { ssr: false }
+)
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,10 +25,18 @@ const supabase = createClient(
 )
 
 export function ProdutosDataTable() {
+  const setProducts = useProductStore(state => state.setProducts)
   const { data: produtos, isLoading, error, refetch } = useQuery({
     queryKey: ['produtos'],
     queryFn: getProdutos,
+    staleTime: 0,
   })
+
+  useEffect(() => {
+    if (produtos) {
+      setProducts(produtos)
+    }
+  }, [produtos, setProducts])
 
   useEffect(() => {
     const channel = supabase
@@ -33,22 +51,6 @@ export function ProdutosDataTable() {
         (payload) => {
           console.log('Mudança detectada:', payload)
           refetch()
-
-          const messages = {
-            INSERT: 'Novo produto adicionado no banco de dados. Atualizando a tabela...',
-            UPDATE: 'Produto atualizado no banco de dados. Atualizando a tabela...',
-            DELETE: 'Produto removido do banco de dados. Atualizando a tabela...'
-          }
-
-          toast.custom((t) => (
-            <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-md w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5 ml-auto`}>
-              <div className="flex-1 w-0 p-4">
-                <p className="text-sm font-medium text-gray-900">
-                  {messages[payload.eventType as keyof typeof messages]}
-                </p>
-              </div>
-            </div>
-          ))
         }
       )
       .subscribe()
@@ -63,6 +65,7 @@ export function ProdutosDataTable() {
   }
 
   if (error) {
+    console.error('Erro ao carregar produtos:', error)
     toast.error("Erro ao carregar produtos")
     return null
   }

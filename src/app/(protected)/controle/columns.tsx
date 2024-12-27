@@ -23,7 +23,7 @@ export type Produto = {
 interface SortButtonProps<TData> {
     column: Column<TData, unknown>
     children: React.ReactNode
-  }
+}
 
 function SortButton<TData>({ column, children }: SortButtonProps<TData>) {
     return (
@@ -32,11 +32,11 @@ function SortButton<TData>({ column, children }: SortButtonProps<TData>) {
             onClick={() => {
                 const currentSort = column.getIsSorted()
                 if (!currentSort) {
-                    column.toggleSorting(false) // primeiro clique: ordem crescente
+                    column.toggleSorting(false)
                 } else if (currentSort === "asc") {
-                    column.toggleSorting(true) // segundo clique: ordem decrescente
+                    column.toggleSorting(true)
                 } else {
-                    column.clearSorting() // terceiro clique: remove ordenação
+                    column.clearSorting()
                 }
             }}
             className="hover:bg-transparent"
@@ -56,35 +56,43 @@ function SortButton<TData>({ column, children }: SortButtonProps<TData>) {
 }
 
 function getProductStatus(validadeDate: Date, alertDays: number) {
-  const today = new Date()
-  
-  // Normaliza as datas para comparação (remove as horas/minutos/segundos)
-  const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  const normalizedValidade = new Date(validadeDate.getFullYear(), validadeDate.getMonth(), validadeDate.getDate())
-  
-  const daysUntilExpiration = differenceInDays(normalizedValidade, normalizedToday)
+    const today = new Date()
+    
+    // Normaliza as datas para comparação (remove as horas/minutos/segundos)
+    const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+    const normalizedValidade = new Date(validadeDate.getFullYear(), validadeDate.getMonth(), validadeDate.getDate())
+    
+    const daysUntilExpiration = differenceInDays(normalizedValidade, normalizedToday)
 
-  if (daysUntilExpiration < 0) {
-    return {
-      status: "Vencido",
-      variant: "destructive" as const,
-      daysText: `há ${Math.abs(daysUntilExpiration)} dia${Math.abs(daysUntilExpiration) === 1 ? '' : 's'}`
+    if (daysUntilExpiration < 0) {
+        return {
+            status: "Vencido",
+            variant: "destructive" as const,
+            daysText: `há ${Math.abs(daysUntilExpiration)} dia${Math.abs(daysUntilExpiration) === 1 ? '' : 's'}`
+        }
     }
-  }
 
-  if (daysUntilExpiration <= alertDays) {
-    return {
-      status: "Vence em breve:",
-      variant: "warning" as const,
-      daysText: `${daysUntilExpiration} dia${daysUntilExpiration === 1 ? '' : 's'}`
+    if (daysUntilExpiration === 0) {
+        return {
+            status: "Vence hoje",
+            variant: "warning" as const,
+            daysText: ""
+        }
     }
-  }
 
-  return {
-    status: "OK:",
-    variant: "success" as const,
-    daysText: `faltam ${daysUntilExpiration} dia${daysUntilExpiration === 1 ? '' : 's'}`
-  }
+    if (daysUntilExpiration <= alertDays) {
+        return {
+            status: "Vence em breve:",
+            variant: "warning" as const,
+            daysText: `${daysUntilExpiration} dia${daysUntilExpiration === 1 ? '' : 's'}`
+        }
+    }
+
+    return {
+        status: "OK:",
+        variant: "success" as const,
+        daysText: `faltam ${daysUntilExpiration} dia${daysUntilExpiration === 1 ? '' : 's'}`
+    }
 }
 
 export const columns: ColumnDef<Produto>[] = [
@@ -119,7 +127,7 @@ export const columns: ColumnDef<Produto>[] = [
     {
         accessorKey: "nomeDoProduto",
         header: ({ column }) => (
-            <SortButton<Produto> column={column}>Produto</SortButton>
+            <SortButton column={column}>Produto</SortButton>
         ),
         enableHiding: false,
         size: 250,
@@ -130,8 +138,10 @@ export const columns: ColumnDef<Produto>[] = [
             <SortButton column={column}>Data de Validade</SortButton>
         ),
         cell: ({ row }) => {
-            const date = new Date(row.getValue("dataDeValidadeDoProduto"))
-            return format(date, "dd/MM/yyyy", { locale: ptBR })
+            const date = row.getValue("dataDeValidadeDoProduto") as string
+            const utcDate = new Date(date)
+            utcDate.setUTCHours(12)
+            return format(utcDate, "dd/MM/yyyy", { locale: ptBR })
         },
         size: 150,
     },
@@ -142,15 +152,16 @@ export const columns: ColumnDef<Produto>[] = [
         ),
         accessorFn: (row) => {
             const date = new Date(row.dataDeValidadeDoProduto)
+            date.setUTCHours(12)
             const daysUntilExpiration = differenceInDays(
                 new Date(date.getFullYear(), date.getMonth(), date.getDate()),
                 new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
             )
-            // Retorna um número para ordenação
             return daysUntilExpiration
         },
         cell: ({ row, table }) => {
             const date = new Date(row.getValue("dataDeValidadeDoProduto"))
+            date.setUTCHours(12)
             const alertDays = (table.options.meta as { alertDays?: number })?.alertDays || 14
             const { status, variant, daysText } = getProductStatus(date, alertDays)
 
@@ -162,7 +173,8 @@ export const columns: ColumnDef<Produto>[] = [
         },
         filterFn: (row, id, filterValue: string) => {
             const date = new Date(row.getValue("dataDeValidadeDoProduto"))
-            const alertDays = 14 // valor padrão para filtro
+            date.setUTCHours(12)
+            const alertDays = 14
             const { status } = getProductStatus(date, alertDays)
             return status.toLowerCase().includes(filterValue.toLowerCase())
         },
@@ -218,9 +230,11 @@ export const columns: ColumnDef<Produto>[] = [
             <SortButton column={column}>Data de Cadastro</SortButton>
         ),
         cell: ({ row }) => {
-            const date = new Date(row.getValue("dataDeCadastro"))
-            return format(date, "dd/MM/yyyy", { locale: ptBR })
+            const date = row.getValue("dataDeCadastro") as string
+            const utcDate = new Date(date)
+            utcDate.setUTCHours(12)
+            return format(utcDate, "dd/MM/yyyy", { locale: ptBR })
         },
         size: 150,
     },
-] 
+]

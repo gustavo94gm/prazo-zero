@@ -1,30 +1,10 @@
 'use server';
 
 import { createClient } from '@/app/lib/supabase/server';
+import { redirect } from 'next/navigation';
 
-interface SignUpData {
-  email: string;
-  password: string;
-  name: string;
-}
-
-export async function signUpAction(data: SignUpData) {
+export async function logout() {
   const supabase = await createClient();
-
-  const { error } = await supabase.auth.signUp({
-    email: data.email,
-    password: data.password,
-    options: {
-      data: {
-        name: data.name,
-      },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
-    },
-  });
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  return { success: true };
+  await supabase.auth.signOut();
+  redirect('/sign-in');
 }
