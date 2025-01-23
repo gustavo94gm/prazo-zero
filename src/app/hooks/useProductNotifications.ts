@@ -1,21 +1,23 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { differenceInDays } from 'date-fns'
 
 interface Product {
-  id: string
-  nome: string // campo da tabela do Supabase
-  data_vencimento: string // campo da tabela do Supabase
-  dias_alerta: number // campo da tabela do Supabase
-  quantidade: number // campo da tabela do Supabase
+  id: number
+  nomeDoProduto: string
+  dataDeValidadeDoProduto: string
+  quantidadeEmEstoque: number
+  dias_alerta?: number
 }
 
 interface ProductNotification {
-  id: string
-  name: string
-  expiration_date: string
-  quantity: number
+  id: number
+  nomeDoProduto: string
+  dataDeValidadeDoProduto: string
+  quantidadeEmEstoque: number
   status: 'near_expiration' | 'expired'
+  daysUntilExpiration?: number
 }
 
 interface UseProductNotifications {
@@ -36,41 +38,53 @@ export function useProductNotifications(products: Product[]): UseProductNotifica
 
   useEffect(() => {
     const today = new Date()
+    today.setHours(0, 0, 0, 0) // Normaliza a data para comparação
 
     const categorizedProducts = products.reduce<{
       nearExpiration: ProductNotification[]
       expired: ProductNotification[]
     }>(
       (acc, product) => {
-        // Certifica que a data está no formato correto
-        const expirationDate = new Date(product.data_vencimento)
+        // Certifica que a data está no formato correto e normaliza
+        const expirationDate = new Date(product.dataDeValidadeDoProduto)
+        expirationDate.setHours(0, 0, 0, 0)
         
-        // Calcula a data de alerta baseada nos dias configurados para o produto
-        const alertDate = new Date(expirationDate)
-        alertDate.setDate(alertDate.getDate() - (product.dias_alerta || 0))
+        // Calcula a diferença em dias
+        const daysUntilExpiration = differenceInDays(expirationDate, today)
         
         const notification = {
           id: product.id,
-          name: product.nome,
-          expiration_date: product.data_vencimento,
-          quantity: product.quantidade,
-          status: 'near_expiration' as const
+          nomeDoProduto: product.nomeDoProduto,
+          dataDeValidadeDoProduto: product.dataDeValidadeDoProduto,
+          quantidadeEmEstoque: product.quantidadeEmEstoque,
+          status: 'near_expiration' as const,
+          daysUntilExpiration
         }
 
-        if (expirationDate < today) {
+        if (daysUntilExpiration < 0) {
           // Produto vencido
           acc.expired.push({
             ...notification,
             status: 'expired'
           })
-        } else if (alertDate <= today && today <= expirationDate) {
+        } else if (daysUntilExpiration <= (product.dias_alerta || 14)) {
           // Produto próximo do vencimento (dentro do período de alerta configurado)
+          // Se dias_alerta não estiver definido, usa 14 dias como padrão
           acc.nearExpiration.push(notification)
         }
         
         return acc
       },
       { nearExpiration: [], expired: [] }
+    )
+
+    // Ordena os produtos por proximidade do vencimento
+    categorizedProducts.nearExpiration.sort((a, b) => 
+      (a.daysUntilExpiration || 0) - (b.daysUntilExpiration || 0)
+    )
+    
+    categorizedProducts.expired.sort((a, b) => 
+      (b.daysUntilExpiration || 0) - (a.daysUntilExpiration || 0)
     )
 
     setNotifications(categorizedProducts)

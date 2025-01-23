@@ -127,7 +127,9 @@ export const NotificationsDropdown = function NotificationsDropdown() {
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      Vence {formatExpirationDate(product.dataDeValidadeDoProduto)}
+                      {product.daysUntilExpiration === 1 
+                        ? 'Vence amanhã'
+                        : `Vence em ${product.daysUntilExpiration} dias`}
                     </span>
                   </DropdownMenuItem>
                 ))}

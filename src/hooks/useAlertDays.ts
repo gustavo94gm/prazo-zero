@@ -1,21 +1,27 @@
-import { useState, useCallback } from 'react'
+'use client'
+
+import { useState, useEffect } from 'react'
+
+const ALERT_DAYS_KEY = 'alert-days-config'
+const DEFAULT_ALERT_DAYS = 14
 
 export function useAlertDays() {
-  const [alertDays, setAlertDays] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('product-alert-days')
-      return stored ? parseInt(stored) : 14
-    }
-    return 14
-  })
+  const [alertDays, setAlertDays] = useState(DEFAULT_ALERT_DAYS)
 
-  const saveAlertDays = useCallback((days: number) => {
-    setAlertDays(days)
-    localStorage.setItem('product-alert-days', days.toString())
+  useEffect(() => {
+    const savedDays = localStorage.getItem(ALERT_DAYS_KEY)
+    if (savedDays) {
+      setAlertDays(Number(savedDays))
+    }
   }, [])
+
+  const saveAlertDays = (days: number) => {
+    localStorage.setItem(ALERT_DAYS_KEY, days.toString())
+    setAlertDays(days)
+  }
 
   return {
     alertDays,
-    saveAlertDays,
+    saveAlertDays
   }
 } 

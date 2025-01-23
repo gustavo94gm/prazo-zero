@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useState, useEffect } from "react"
+import { useState, useEffect, memo } from "react"
 import { LuArrowBigLeft, LuArrowBigRight, LuArrowBigRightDash, LuArrowBigLeftDash } from "react-icons/lu"
 import {
   Select,
@@ -40,6 +40,118 @@ export interface DataTableProps<TData, TValue = unknown> {
   data: TData[]
   setData: (data: TData[]) => void
 }
+
+// Componente memoizado para os controles de paginação
+const PaginationControls = memo(({ 
+  table, 
+  pageIndex, 
+  setPageIndex 
+}: { 
+  table: any, 
+  pageIndex: number, 
+  setPageIndex: (index: number) => void 
+}) => (
+  <div className="flex items-center space-x-2">
+    <p className="text-sm text-muted-foreground">
+      Total de produtos cadastrados: {table.getFilteredRowModel().rows.length}
+    </p>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => table.setPageIndex(0)}
+      disabled={!table.getCanPreviousPage()}
+    >
+      <LuArrowBigLeftDash className="h-4 w-4" />
+    </Button>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => table.previousPage()}
+      disabled={!table.getCanPreviousPage()}
+    >
+      <LuArrowBigLeft className="h-4 w-4" />
+    </Button>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => table.nextPage()}
+      disabled={!table.getCanNextPage()}
+    >
+      <LuArrowBigRight className="h-4 w-4" />
+    </Button>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+      disabled={!table.getCanNextPage()}
+    >
+      <LuArrowBigRightDash className="h-4 w-4" />
+    </Button>
+  </div>
+))
+
+PaginationControls.displayName = 'PaginationControls'
+
+// Componente memoizado para os controles de filtro
+const FilterControls = memo(({ 
+  table, 
+  alertDaysInput, 
+  handleAlertDaysChange, 
+  saveAlertDays 
+}: { 
+  table: any, 
+  alertDaysInput: string, 
+  handleAlertDaysChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
+  saveAlertDays: (days: number) => void
+}) => (
+  <div className="flex items-center gap-2">
+    <Input
+      placeholder="Filtrar produtos..."
+      value={(table.getColumn("nomeDoProduto")?.getFilterValue() as string) ?? ""}
+      onChange={(event) =>
+        table.getColumn("nomeDoProduto")?.setFilterValue(event.target.value)
+      }
+      className="max-w-sm"
+    />
+    <Select
+      value={(table.getColumn("statusProduto")?.getFilterValue() as string) ?? "todos"}
+      onValueChange={(value) => {
+        table.getColumn("statusProduto")?.setFilterValue(value === "todos" ? "" : value)
+      }}
+    >
+      <SelectTrigger>
+        <SelectValue placeholder="Filtrar por estado" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="todos">Todos os estados</SelectItem>
+        <SelectItem value="vencido">Vencidos</SelectItem>
+        <SelectItem value="vence em breve">Vence em breve</SelectItem>
+        <SelectItem value="ok">OK</SelectItem>
+      </SelectContent>
+    </Select>
+    <ColumnVisibility table={table} />
+    <div className="flex items-center gap-2 w-full">
+      <Input
+        type="number"
+        min={1}
+        value={alertDaysInput}
+        onChange={handleAlertDaysChange}
+        onBlur={() => {
+          if (!alertDaysInput || parseInt(alertDaysInput) <= 0) {
+            saveAlertDays(14)
+          }
+        }}
+        className="w-20"
+        placeholder="14"
+      />
+      <span className="text-sm text-muted-foreground">
+        Dias de alerta
+      </span>
+    </div>
+  </div>
+))
+
+FilterControls.displayName = 'FilterControls'
 
 export function DataTable<TData, TValue>({
   columns,
@@ -132,51 +244,12 @@ export function DataTable<TData, TValue>({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between py-4 max-sm:flex-col max-sm:space-y-2">
-        <div className="flex items-center gap-2">
-          <Input
-            placeholder="Filtrar produtos..."
-            value={(table.getColumn("nomeDoProduto")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-              table.getColumn("nomeDoProduto")?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-          />
-          <Select
-            value={(table.getColumn("statusProduto")?.getFilterValue() as string) ?? "todos"}
-            onValueChange={(value) => {
-              table.getColumn("statusProduto")?.setFilterValue(value === "todos" ? "" : value)
-            }}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Filtrar por estado" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Todos os estados</SelectItem>
-              <SelectItem value="vencido">Vencidos</SelectItem>
-              <SelectItem value="vence em breve">Vence em breve</SelectItem>
-              <SelectItem value="ok">OK</SelectItem>
-            </SelectContent>
-          </Select>
-          <ColumnVisibility table={table} />
-          <div className="flex items-center gap-2 w-full">
-            <Input
-              type="number"
-              min={1}
-              value={alertDaysInput}
-              onChange={handleAlertDaysChange}
-              onBlur={() => {
-                if (!alertDaysInput || parseInt(alertDaysInput) <= 0) {
-                  saveAlertDays(14)
-                }
-              }}
-              className="w-20"
-              placeholder="14"
-            />
-            <span className="text-sm text-muted-foreground">
-              Dias de alerta
-            </span>
-          </div>
-        </div>
+        <FilterControls 
+          table={table}
+          alertDaysInput={alertDaysInput}
+          handleAlertDaysChange={handleAlertDaysChange}
+          saveAlertDays={saveAlertDays}
+        />
         <div className="flex items-center space-x-2">
           <p className="text-sm text-muted-foreground">
             Produtos por página
@@ -293,43 +366,11 @@ export function DataTable<TData, TValue>({
             <p className="text-sm text-muted-foreground">de {table.getPageCount()}</p>
           </div>
         </div>
-        <div className="flex items-center space-x-2">
-          <p className="text-sm text-muted-foreground">
-            Total de produtos cadastrados: {data.length}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.setPageIndex(0)}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <LuArrowBigLeftDash className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <LuArrowBigLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            <LuArrowBigRight className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
-          >
-            <LuArrowBigRightDash className="h-4 w-4" />
-          </Button>
-        </div>
+        <PaginationControls 
+          table={table}
+          pageIndex={pageIndex}
+          setPageIndex={setPageIndex}
+        />
       </div>
     </div>
   )
