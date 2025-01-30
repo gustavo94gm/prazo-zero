@@ -8,12 +8,13 @@ import {
 } from "@/components/ui/table"
 import { flexRender } from "@tanstack/react-table"
 import type { Table } from "@tanstack/react-table"
+import type { Product } from "@/types/product"
 
-interface DataTableContentProps {
-  table: Table<any>
+interface TableContentProps<TData> {
+  table: Table<TData>
 }
 
-export function TableContent({ table }: DataTableContentProps) {
+export function TableContent<TData>({ table }: TableContentProps<TData>) {
   return (
     <div className="rounded-md border">
       <UITable>
@@ -84,4 +85,4 @@ export function TableContent({ table }: DataTableContentProps) {
       </UITable>
     </div>
   )
-} 
+}

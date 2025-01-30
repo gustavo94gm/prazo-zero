@@ -18,17 +18,16 @@ import { FilterControls } from "./filter-controls"
 import { PaginationControls } from "./pagination-controls"
 import { PageSizeControl } from "./page-size-control"
 import { TableContent } from "./table"
+import { Product } from '@/types/product'
 
 interface DataTableProviderProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
-  setData: (data: TData[]) => void
 }
 
-export function DataTableProvider<TData, TValue>({
+export function DataTableProvider<TData extends Product, TValue>({
   columns,
   data,
-  setData,
 }: DataTableProviderProps<TData, TValue>) {
   const [mounted, setMounted] = useState(false)
   const { preferences, savePreferences } = useTablePreferences("produtos")
@@ -117,7 +116,7 @@ export function DataTableProvider<TData, TValue>({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between py-4 max-sm:flex-col max-sm:space-y-2">
-        <FilterControls 
+        <FilterControls<TData>
           table={table}
           alertDaysInput={alertDaysInput}
           handleAlertDaysChange={handleAlertDaysChange}
@@ -132,8 +131,8 @@ export function DataTableProvider<TData, TValue>({
           totalItems={data.length}
         />
       </div>
-      <TableContent table={table} />
-      <PaginationControls 
+      <TableContent<TData> table={table} />
+      <PaginationControls<TData>
         table={table}
         pageIndex={pageIndex}
         setPageIndex={setPageIndex}

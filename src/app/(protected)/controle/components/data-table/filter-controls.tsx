@@ -12,31 +12,31 @@ import {
 import { ColumnVisibility } from "../column-visibility"
 import { Table } from "@tanstack/react-table"
 import { useProductStore } from '@/store/useProductStore'
+import { Product } from '@/types/product'
 
-interface FilterControlsProps {
-  table: Table<any>
+interface FilterControlsProps<TData> {
+  table: Table<TData>
   alertDaysInput: string
   handleAlertDaysChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   saveAlertDays: (days: number) => void
 }
 
-export const FilterControls = memo(({ 
-  table, 
-  alertDaysInput, 
-  handleAlertDaysChange, 
-  saveAlertDays 
-}: FilterControlsProps) => {
+export function FilterControls<TData>({ 
+  table,
+  alertDaysInput,
+  handleAlertDaysChange,
+  saveAlertDays
+}: FilterControlsProps<TData>) {
   const { alertDays, setAlertDays } = useProductStore(state => ({
     alertDays: state.alertDays,
     setAlertDays: state.setAlertDays
   }))
 
   useEffect(() => {
-    // Sincroniza o input com o valor do store ao montar o componente
     if (alertDaysInput !== alertDays.toString()) {
       handleAlertDaysChange({ target: { value: alertDays.toString() } } as React.ChangeEvent<HTMLInputElement>)
     }
-  }, [alertDays])
+  }, [alertDays, alertDaysInput, handleAlertDaysChange])
 
   const handleAlertDaysChangeAndUpdate = (e: React.ChangeEvent<HTMLInputElement>) => {
     handleAlertDaysChange(e)
@@ -99,6 +99,6 @@ export const FilterControls = memo(({
       </div>
     </div>
   )
-})
+}
 
-FilterControls.displayName = 'FilterControls' 
+FilterControls.displayName = 'FilterControls'

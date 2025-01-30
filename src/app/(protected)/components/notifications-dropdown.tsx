@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -16,30 +16,37 @@ import { LuBell, LuBellDot } from "react-icons/lu"
 import { formatDistanceToNow, isToday } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useProductStore } from '@/store/useProductStore'
+import { normalizeDate } from '@/utils/dateUtils'
 
 export const NotificationsDropdown = function NotificationsDropdown() {
   const [open, setOpen] = useState(false)
+  const store = useProductStore()
   const notifications = useProductStore(state => state.notifications)
   const products = useProductStore(state => state.products)
+  const alertDays = useProductStore(state => state.alertDays)
   
+  useEffect(() => {
+    const cleanup = store.initializeRealtimeSubscription()
+    return () => {
+      cleanup()
+    }
+  }, [])
+
   // Filtra produtos que vencem hoje
   const expiringToday = products.filter(product => {
-    const expirationDate = new Date(product.dataDeValidadeDoProduto)
-    expirationDate.setUTCHours(12)
-    return isToday(expirationDate)
+    const normalizedDate = normalizeDate(product.dataDeValidadeDoProduto)
+    return isToday(normalizedDate)
   })
 
-  // Filtra produtos vencidos e próximos do vencimento, excluindo os que vencem hoje
+  // Filtra produtos vencidos e próximos do vencimento
   const filteredNotifications = {
     expired: notifications.expired.filter(product => {
-      const expirationDate = new Date(product.dataDeValidadeDoProduto)
-      expirationDate.setUTCHours(12)
-      return !isToday(expirationDate)
+      const normalizedDate = normalizeDate(product.dataDeValidadeDoProduto)
+      return !isToday(normalizedDate)
     }),
     nearExpiration: notifications.nearExpiration.filter(product => {
-      const expirationDate = new Date(product.dataDeValidadeDoProduto)
-      expirationDate.setUTCHours(12)
-      return !isToday(expirationDate)
+      const normalizedDate = normalizeDate(product.dataDeValidadeDoProduto)
+      return !isToday(normalizedDate)
     })
   }
 

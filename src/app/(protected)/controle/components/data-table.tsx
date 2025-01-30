@@ -11,6 +11,7 @@ import {
   getFilteredRowModel,
   ColumnFiltersState,
   ColumnResizeMode,
+  Table as TanstackTable
 } from "@tanstack/react-table"
 import {
   Table,
@@ -43,13 +44,9 @@ export interface DataTableProps<TData, TValue = unknown> {
 
 // Componente memoizado para os controles de paginação
 const PaginationControls = memo(({ 
-  table, 
-  pageIndex, 
-  setPageIndex 
+  table
 }: { 
-  table: any, 
-  pageIndex: number, 
-  setPageIndex: (index: number) => void 
+  table: TanstackTable<any>
 }) => (
   <div className="flex items-center space-x-2">
     <p className="text-sm text-muted-foreground">
@@ -99,7 +96,7 @@ const FilterControls = memo(({
   handleAlertDaysChange, 
   saveAlertDays 
 }: { 
-  table: any, 
+  table: TanstackTable<any>, 
   alertDaysInput: string, 
   handleAlertDaysChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
   saveAlertDays: (days: number) => void
@@ -366,11 +363,7 @@ export function DataTable<TData, TValue>({
             <p className="text-sm text-muted-foreground">de {table.getPageCount()}</p>
           </div>
         </div>
-        <PaginationControls 
-          table={table}
-          pageIndex={pageIndex}
-          setPageIndex={setPageIndex}
-        />
+        <PaginationControls table={table} />
       </div>
     </div>
   )

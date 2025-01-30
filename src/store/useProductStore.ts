@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { differenceInDays } from 'date-fns'
+import { createClient } from '@/app/lib/supabase/client'
+import { calculateDaysUntilExpiration } from '@/utils/dateUtils'
 
 const ALERT_DAYS_KEY = 'alert-days-config'
 const DEFAULT_ALERT_DAYS = 14
@@ -40,6 +41,7 @@ interface ProductStore {
   setProducts: (products: Product[]) => void
   updateProductStatus: () => void
   setAlertDays: (days: number) => void
+  initializeRealtimeSubscription: () => () => void
 }
 
 export const useProductStore = create<ProductStore>((set, get) => ({
@@ -55,36 +57,71 @@ export const useProductStore = create<ProductStore>((set, get) => ({
     set({ alertDays: days })
     get().updateProductStatus()
   },
+  initializeRealtimeSubscription: () => {
+    const supabase = createClient()
+    
+    // Busca inicial dos produtos uma única vez
+    const fetchInitialProducts = async () => {
+      try {
+        const { data: products, error } = await supabase
+          .from('miniMercadoEAcougueOliveira')
+          .select('*')
+        
+        if (error) throw error
+        if (products) get().setProducts(products)
+        
+      } catch (error) {
+        console.error('Erro ao carregar produtos:', error)
+      }
+    }
+
+    // Configuração do canal WebSocket
+    const channel = supabase
+      .channel('produtos-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'miniMercadoEAcougueOliveira'
+        },
+        (payload) => {
+          const currentProducts = [...get().products]
+          
+          switch (payload.eventType) {
+            case 'INSERT':
+              get().setProducts([...currentProducts, payload.new as Product])
+              break
+            case 'UPDATE':
+              get().setProducts(
+                currentProducts.map(p => p.id === payload.new.id ? payload.new as Product : p)
+              )
+              break
+            case 'DELETE':
+              get().setProducts(
+                currentProducts.filter(p => p.id !== payload.old.id)
+              )
+              break
+          }
+        }
+      )
+      .subscribe()
+
+    // Carrega dados iniciais apenas uma vez
+    fetchInitialProducts()
+
+    return () => supabase.removeChannel(channel)
+  },
   setProducts: (products) => {
     const { alertDays } = get()
-    console.log('Processando produtos com dias de alerta:', alertDays)
     
     const productsWithStatus = products.map(product => {
       try {
         if (!product.nomeDoProduto || !product.dataDeValidadeDoProduto) {
-          console.warn('Produto com campos faltando:', product)
-          return {
-            ...product,
-            status: 'normal' as const
-          }
+          return { ...product, status: 'normal' as const }
         }
 
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        
-        const expirationDate = new Date(product.dataDeValidadeDoProduto)
-        expirationDate.setHours(0, 0, 0, 0)
-
-        if (isNaN(expirationDate.getTime())) {
-          console.warn(`Data de vencimento inválida para o produto ${product.nomeDoProduto}:`, product.dataDeValidadeDoProduto)
-          return {
-            ...product,
-            status: 'normal' as const
-          }
-        }
-
-        const daysUntilExpiration = differenceInDays(expirationDate, today)
-
+        const daysUntilExpiration = calculateDaysUntilExpiration(product.dataDeValidadeDoProduto)
         let status: 'normal' | 'near_expiration' | 'expired' = 'normal'
 
         if (daysUntilExpiration < 0) {
@@ -93,28 +130,14 @@ export const useProductStore = create<ProductStore>((set, get) => ({
           status = 'near_expiration'
         }
 
-        console.log(`Status do Produto: ${product.nomeDoProduto}`, {
-          diasDeAlerta: alertDays,
-          diasAteVencer: daysUntilExpiration,
-          status,
-          dataVencimento: product.dataDeValidadeDoProduto,
-          vaiVencerEmBreve: daysUntilExpiration <= alertDays && daysUntilExpiration >= 0
-        })
-
         return {
           ...product,
           status,
           daysUntilExpiration
         }
       } catch (error) {
-        console.error(`Erro ao processar produto:`, {
-          erro: error,
-          produto: product
-        })
-        return {
-          ...product,
-          status: 'normal' as const
-        }
+        console.error('Erro ao processar produto:', error)
+        return { ...product, status: 'normal' as const }
       }
     })
 
@@ -123,27 +146,13 @@ export const useProductStore = create<ProductStore>((set, get) => ({
   },
   updateProductStatus: () => {
     const { products, alertDays } = get()
-    console.log('Atualizando status dos produtos. Total de produtos:', products.length)
     
     const notifications = products.reduce<{
       nearExpiration: ProductWithStatus[]
       expired: ProductWithStatus[]
     }>(
       (acc, product) => {
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        
-        const expirationDate = new Date(product.dataDeValidadeDoProduto)
-        expirationDate.setHours(0, 0, 0, 0)
-        
-        const daysUntilExpiration = differenceInDays(expirationDate, today)
-
-        console.log(`Verificando notificações para: ${product.nomeDoProduto}`, {
-          diasAteVencer: daysUntilExpiration,
-          diasDeAlerta: alertDays,
-          deveNotificar: daysUntilExpiration <= alertDays && daysUntilExpiration >= 0,
-          status: product.status
-        })
+        const daysUntilExpiration = calculateDaysUntilExpiration(product.dataDeValidadeDoProduto)
 
         if (daysUntilExpiration < 0) {
           acc.expired.push({

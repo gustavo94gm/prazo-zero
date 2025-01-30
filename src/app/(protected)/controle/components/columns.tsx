@@ -1,13 +1,11 @@
 "use client"
 
 import { ColumnDef, Column } from "@tanstack/react-table"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
 import { Checkbox } from "@/components/ui/checkbox"
 import { LuArrowUpDown, LuArrowDownNarrowWide, LuArrowUpNarrowWide } from "react-icons/lu"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { differenceInDays } from "date-fns"
+import { calculateDaysUntilExpiration, normalizeDate } from '@/utils/dateUtils'
 
 export type Produto = {
     id: number
@@ -56,13 +54,7 @@ function SortButton<TData>({ column, children }: SortButtonProps<TData>) {
 }
 
 function getProductStatus(validadeDate: Date, alertDays: number) {
-    const today = new Date()
-    
-    // Normaliza as datas para comparação (remove as horas/minutos/segundos)
-    const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-    const normalizedValidade = new Date(validadeDate.getFullYear(), validadeDate.getMonth(), validadeDate.getDate())
-    
-    const daysUntilExpiration = differenceInDays(normalizedValidade, normalizedToday)
+    const daysUntilExpiration = calculateDaysUntilExpiration(validadeDate)
 
     if (daysUntilExpiration < 0) {
         return {
@@ -139,9 +131,8 @@ export const columns: ColumnDef<Produto>[] = [
         ),
         cell: ({ row }) => {
             const date = row.getValue("dataDeValidadeDoProduto") as string
-            const utcDate = new Date(date)
-            utcDate.setUTCHours(12)
-            return format(utcDate, "dd/MM/yyyy", { locale: ptBR })
+            const [year, month, day] = date.split('T')[0].split('-')
+            return `${day}/${month}/${year}`
         },
         size: 150,
     },
@@ -151,17 +142,10 @@ export const columns: ColumnDef<Produto>[] = [
             <SortButton column={column}>Estado do Produto</SortButton>
         ),
         accessorFn: (row) => {
-            const date = new Date(row.dataDeValidadeDoProduto)
-            date.setUTCHours(12)
-            const daysUntilExpiration = differenceInDays(
-                new Date(date.getFullYear(), date.getMonth(), date.getDate()),
-                new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
-            )
-            return daysUntilExpiration
+            return calculateDaysUntilExpiration(row.dataDeValidadeDoProduto)
         },
         cell: ({ row, table }) => {
-            const date = new Date(row.getValue("dataDeValidadeDoProduto"))
-            date.setUTCHours(12)
+            const date = normalizeDate(row.getValue("dataDeValidadeDoProduto"))
             const alertDays = (table.options.meta as { alertDays?: number })?.alertDays || 14
             const { status, variant, daysText } = getProductStatus(date, alertDays)
 
@@ -172,8 +156,7 @@ export const columns: ColumnDef<Produto>[] = [
             )
         },
         filterFn: (row, id, filterValue: string) => {
-            const date = new Date(row.getValue("dataDeValidadeDoProduto"))
-            date.setUTCHours(12)
+            const date = normalizeDate(row.getValue("dataDeValidadeDoProduto"))
             const alertDays = 14
             const { status } = getProductStatus(date, alertDays)
             return status.toLowerCase().includes(filterValue.toLowerCase())
@@ -231,9 +214,8 @@ export const columns: ColumnDef<Produto>[] = [
         ),
         cell: ({ row }) => {
             const date = row.getValue("dataDeCadastro") as string
-            const utcDate = new Date(date)
-            utcDate.setUTCHours(12)
-            return format(utcDate, "dd/MM/yyyy", { locale: ptBR })
+            const [year, month, day] = date.split('T')[0].split('-')
+            return `${day}/${month}/${year}`
         },
         size: 150,
     },
