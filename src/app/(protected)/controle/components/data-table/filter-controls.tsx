@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -12,7 +12,6 @@ import {
 import { ColumnVisibility } from "../column-visibility"
 import { Table } from "@tanstack/react-table"
 import { useProductStore } from '@/store/useProductStore'
-import { Product } from '@/types/product'
 
 interface FilterControlsProps<TData> {
   table: Table<TData>

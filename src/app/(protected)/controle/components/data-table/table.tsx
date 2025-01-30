@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/table"
 import { flexRender } from "@tanstack/react-table"
 import type { Table } from "@tanstack/react-table"
-import type { Product } from "@/types/product"
 
 interface TableContentProps<TData> {
   table: Table<TData>

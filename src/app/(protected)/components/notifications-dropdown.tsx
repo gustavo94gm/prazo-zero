@@ -23,14 +23,13 @@ export const NotificationsDropdown = function NotificationsDropdown() {
   const store = useProductStore()
   const notifications = useProductStore(state => state.notifications)
   const products = useProductStore(state => state.products)
-  const alertDays = useProductStore(state => state.alertDays)
   
   useEffect(() => {
     const cleanup = store.initializeRealtimeSubscription()
     return () => {
       cleanup()
     }
-  }, [])
+  }, [store])
 
   // Filtra produtos que vencem hoje
   const expiringToday = products.filter(product => {
@@ -182,4 +181,4 @@ export const NotificationsDropdown = function NotificationsDropdown() {
   )
 }
 
-export default NotificationsDropdown 
+export default NotificationsDropdown

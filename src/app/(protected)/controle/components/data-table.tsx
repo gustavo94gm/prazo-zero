@@ -35,6 +35,7 @@ import {
 import { ColumnVisibility } from "./column-visibility"
 import { useTablePreferences } from "@/hooks/useTablePreferences"
 import { useAlertDays } from "@/hooks/useAlertDays"
+import { Product } from "@/types/product"
 
 export interface DataTableProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[]
@@ -43,10 +44,10 @@ export interface DataTableProps<TData, TValue = unknown> {
 }
 
 // Componente memoizado para os controles de paginação
-const PaginationControls = memo(({ 
+const PaginationControls = <TData,>({ 
   table
 }: { 
-  table: TanstackTable<any>
+  table: TanstackTable<TData>
 }) => (
   <div className="flex items-center space-x-2">
     <p className="text-sm text-muted-foreground">
@@ -85,7 +86,10 @@ const PaginationControls = memo(({
       <LuArrowBigRightDash className="h-4 w-4" />
     </Button>
   </div>
-))
+)
+
+const MemoizedPaginationControls = memo(PaginationControls) as typeof PaginationControls;
+
 
 PaginationControls.displayName = 'PaginationControls'
 
@@ -363,7 +367,7 @@ export function DataTable<TData, TValue>({
             <p className="text-sm text-muted-foreground">de {table.getPageCount()}</p>
           </div>
         </div>
-        <PaginationControls table={table} />
+        <MemoizedPaginationControls table={table} />
       </div>
     </div>
   )

@@ -1,13 +1,14 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { DataTableProvider } from "./data-table-provider"
+import { Product } from "@/types/product"
 
-export interface DataTableProps<TData, TValue = unknown> {
+interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   setData: (data: TData[]) => void
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends Product, TValue>({
   columns,
   data,
   setData,

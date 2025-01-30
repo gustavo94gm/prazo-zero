@@ -18,14 +18,15 @@ import { FilterControls } from "./filter-controls"
 import { PaginationControls } from "./pagination-controls"
 import { PageSizeControl } from "./page-size-control"
 import { TableContent } from "./table"
-import { Product } from '@/types/product'
 
-interface DataTableProviderProps<TData, TValue = unknown> {
+interface DataTableProviderProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  setData: (data: TData[]) => void
+  children?: React.ReactNode
 }
 
-export function DataTableProvider<TData extends Product, TValue>({
+export function DataTableProvider<TData, TValue>({
   columns,
   data,
 }: DataTableProviderProps<TData, TValue>) {

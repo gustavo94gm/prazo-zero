@@ -1,11 +1,9 @@
 'use client'
 
-import { memo } from 'react'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { LuArrowBigLeft, LuArrowBigRight, LuArrowBigRightDash, LuArrowBigLeftDash } from "react-icons/lu"
 import { Table } from "@tanstack/react-table"
-import { Product } from "@/types/product"
 
 interface PaginationControlsProps<TData> {
   table: Table<TData>
