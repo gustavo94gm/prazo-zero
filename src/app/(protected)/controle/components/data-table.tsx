@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   ColumnDef,
@@ -11,8 +11,8 @@ import {
   getFilteredRowModel,
   ColumnFiltersState,
   ColumnResizeMode,
-  Table as TanstackTable
-} from "@tanstack/react-table"
+  Table as TanstackTable,
+} from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -20,34 +20,39 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { useState, useEffect, memo } from "react"
-import { LuArrowBigLeft, LuArrowBigRight, LuArrowBigRightDash, LuArrowBigLeftDash } from "react-icons/lu"
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useState, useEffect, memo } from "react";
+import {
+  LuArrowBigLeft,
+  LuArrowBigRight,
+  LuArrowBigRightDash,
+  LuArrowBigLeftDash,
+} from "react-icons/lu";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { ColumnVisibility } from "./column-visibility"
-import { useTablePreferences } from "@/hooks/useTablePreferences"
-import { useAlertDays } from "@/hooks/useAlertDays"
-import { Product } from "@/types/product"
+} from "@/components/ui/select";
+import { ColumnVisibility } from "./column-visibility";
+import { useTablePreferences } from "@/hooks/useTablePreferences";
+import { useAlertDays } from "@/hooks/useAlertDays";
+import { Product } from "@/types/product";
 
 export interface DataTableProps<TData, TValue = unknown> {
-  columns: ColumnDef<TData, TValue>[]
-  data: TData[]
-  setData: (data: TData[]) => void
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+  setData: (data: TData[]) => void;
 }
 
 // Componente memoizado para os controles de paginação
-const PaginationControls = <TData,>({ 
-  table
-}: { 
-  table: TanstackTable<TData>
+const PaginationControls = <TData,>({
+  table,
+}: {
+  table: TanstackTable<TData>;
 }) => (
   <div className="flex items-center space-x-2">
     <p className="text-sm text-muted-foreground">
@@ -86,118 +91,126 @@ const PaginationControls = <TData,>({
       <LuArrowBigRightDash className="h-4 w-4" />
     </Button>
   </div>
-)
+);
 
-const MemoizedPaginationControls = memo(PaginationControls) as typeof PaginationControls;
+const MemoizedPaginationControls = memo(
+  PaginationControls
+) as typeof PaginationControls;
 
-
-PaginationControls.displayName = 'PaginationControls'
+PaginationControls.displayName = "PaginationControls";
 
 // Componente memoizado para os controles de filtro
-const FilterControls = memo(({ 
-  table, 
-  alertDaysInput, 
-  handleAlertDaysChange, 
-  saveAlertDays 
-}: { 
-  table: TanstackTable<any>, 
-  alertDaysInput: string, 
-  handleAlertDaysChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
-  saveAlertDays: (days: number) => void
-}) => (
-  <div className="flex items-center gap-2">
-    <Input
-      placeholder="Filtrar produtos..."
-      value={(table.getColumn("nomeDoProduto")?.getFilterValue() as string) ?? ""}
-      onChange={(event) =>
-        table.getColumn("nomeDoProduto")?.setFilterValue(event.target.value)
-      }
-      className="max-w-sm"
-    />
-    <Select
-      value={(table.getColumn("statusProduto")?.getFilterValue() as string) ?? "todos"}
-      onValueChange={(value) => {
-        table.getColumn("statusProduto")?.setFilterValue(value === "todos" ? "" : value)
-      }}
-    >
-      <SelectTrigger>
-        <SelectValue placeholder="Filtrar por estado" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="todos">Todos os estados</SelectItem>
-        <SelectItem value="vencido">Vencidos</SelectItem>
-        <SelectItem value="vence em breve">Vence em breve</SelectItem>
-        <SelectItem value="ok">OK</SelectItem>
-      </SelectContent>
-    </Select>
-    <ColumnVisibility table={table} />
-    <div className="flex items-center gap-2 w-full">
+const FilterControls = memo(
+  ({
+    table,
+    alertDaysInput,
+    handleAlertDaysChange,
+    saveAlertDays,
+  }: {
+    table: TanstackTable<Product>;
+    alertDaysInput: string;
+    handleAlertDaysChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    saveAlertDays: (days: number) => void;
+  }) => (
+    <div className="flex items-center gap-2">
       <Input
-        type="number"
-        min={1}
-        value={alertDaysInput}
-        onChange={handleAlertDaysChange}
-        onBlur={() => {
-          if (!alertDaysInput || parseInt(alertDaysInput) <= 0) {
-            saveAlertDays(14)
-          }
-        }}
-        className="w-20"
-        placeholder="14"
+        placeholder="Filtrar produtos..."
+        value={
+          (table.getColumn("nomeDoProduto")?.getFilterValue() as string) ?? ""
+        }
+        onChange={(event) =>
+          table.getColumn("nomeDoProduto")?.setFilterValue(event.target.value)
+        }
+        className="max-w-sm"
       />
-      <span className="text-sm text-muted-foreground">
-        Dias de alerta
-      </span>
+      <Select
+        value={
+          (table.getColumn("statusProduto")?.getFilterValue() as string) ??
+          "todos"
+        }
+        onValueChange={(value) => {
+          table
+            .getColumn("statusProduto")
+            ?.setFilterValue(value === "todos" ? "" : value);
+        }}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Filtrar por estado" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="todos">Todos os estados</SelectItem>
+          <SelectItem value="vencido">Vencidos</SelectItem>
+          <SelectItem value="vence em breve">Vence em breve</SelectItem>
+          <SelectItem value="ok">OK</SelectItem>
+        </SelectContent>
+      </Select>
+      <ColumnVisibility table={table} />
+      <div className="flex items-center gap-2 w-full">
+        <Input
+          type="number"
+          min={1}
+          value={alertDaysInput}
+          onChange={handleAlertDaysChange}
+          onBlur={() => {
+            if (!alertDaysInput || parseInt(alertDaysInput) <= 0) {
+              saveAlertDays(14);
+            }
+          }}
+          className="w-20"
+          placeholder="14"
+        />
+        <span className="text-sm text-muted-foreground">Dias de alerta</span>
+      </div>
     </div>
-  </div>
-))
+  )
+);
 
-FilterControls.displayName = 'FilterControls'
+FilterControls.displayName = "FilterControls";
 
-export function DataTable<TData, TValue>({
-  columns,
-  data,
-}: DataTableProps<TData, TValue>) {
-  const [mounted, setMounted] = useState(false)
-  const { preferences, savePreferences } = useTablePreferences("produtos")
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [rowSelection, setRowSelection] = useState({})
-  const [pageSize, setPageSize] = useState(preferences.pageSize)
-  const [pageIndex, setPageIndex] = useState(0)
-  const [columnVisibility, setColumnVisibility] = useState(preferences.columnVisibility)
-  const [columnResizeMode] = useState<ColumnResizeMode>('onChange')
-  const { alertDays, saveAlertDays } = useAlertDays()
-  const [alertDaysInput, setAlertDaysInput] = useState(alertDays.toString())
+export function DataTable<TValue>(props: DataTableProps<Product, TValue>) {
+  const { columns, data } = props;
+  const [mounted, setMounted] = useState(false);
+  const { preferences, savePreferences } = useTablePreferences("produtos");
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [pageSize, setPageSize] = useState(preferences.pageSize);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [columnVisibility, setColumnVisibility] = useState(
+    preferences.columnVisibility
+  );
+  const [columnResizeMode] = useState<ColumnResizeMode>("onChange");
+  const { alertDays, saveAlertDays } = useAlertDays();
+  const [alertDaysInput, setAlertDaysInput] = useState(alertDays.toString());
 
   useEffect(() => {
-    setMounted(true)
-  }, [])
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       savePreferences({
         pageSize,
         columnVisibility,
-      })
-    }, 500)
+      });
+    }, 500);
 
-    return () => clearTimeout(timeoutId)
-  }, [pageSize, columnVisibility, savePreferences])
+    return () => clearTimeout(timeoutId);
+  }, [pageSize, columnVisibility, savePreferences]);
 
   useEffect(() => {
-    setAlertDaysInput(alertDays.toString())
-  }, [alertDays])
+    setAlertDaysInput(alertDays.toString());
+  }, [alertDays]);
 
   const handleAlertDaysChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setAlertDaysInput(value)
+    const value = e.target.value;
+    setAlertDaysInput(value);
 
-    const days = parseInt(value)
+    const days = parseInt(value);
     if (!isNaN(days) && days > 0) {
-      saveAlertDays(days)
+      saveAlertDays(days);
     }
-  }
+  };
 
   const table = useReactTable({
     data,
@@ -224,42 +237,40 @@ export function DataTable<TData, TValue>({
       },
     },
     onPaginationChange: (updater) => {
-      if (typeof updater === 'function') {
+      if (typeof updater === "function") {
         const newState = updater({
           pageIndex,
           pageSize,
-        })
-        setPageIndex(newState.pageIndex)
-        setPageSize(newState.pageSize)
+        });
+        setPageIndex(newState.pageIndex);
+        setPageSize(newState.pageSize);
       }
     },
     meta: {
       alertDays,
     },
-  })
+  });
 
   if (!mounted) {
-    return null
+    return null;
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between py-4 max-sm:flex-col max-sm:space-y-2">
-        <FilterControls 
+        <FilterControls
           table={table}
           alertDaysInput={alertDaysInput}
           handleAlertDaysChange={handleAlertDaysChange}
           saveAlertDays={saveAlertDays}
         />
         <div className="flex items-center space-x-2">
-          <p className="text-sm text-muted-foreground">
-            Produtos por página
-          </p>
+          <p className="text-sm text-muted-foreground">Produtos por página</p>
           <Select
             value={`${pageSize}`}
             onValueChange={(value) => {
-              setPageSize(value === "all" ? data.length : Number(value))
-              setPageIndex(0)
+              setPageSize(value === "all" ? data.length : Number(value));
+              setPageIndex(0);
             }}
           >
             <SelectTrigger className="h-8 w-[70px]">
@@ -286,22 +297,23 @@ export function DataTable<TData, TValue>({
                     key={header.id}
                     style={{
                       width: header.getSize(),
-                      position: 'relative',
+                      position: "relative",
                     }}
                   >
                     {header.isPlaceholder
                       ? null
                       : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                     <div
                       onMouseDown={header.getResizeHandler()}
                       onTouchStart={header.getResizeHandler()}
                       className={`absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none bg-neutral-200 opacity-0 hover:opacity-100
-                        ${header.column.getIsResizing()
-                          ? 'bg-primary opacity-100'
-                          : ''
+                        ${
+                          header.column.getIsResizing()
+                            ? "bg-primary opacity-100"
+                            : ""
                         }`}
                     />
                   </TableHead>
@@ -326,7 +338,10 @@ export function DataTable<TData, TValue>({
                       }}
                       className="border-x first:border-l-0 last:border-r-0"
                     >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>
@@ -358,17 +373,19 @@ export function DataTable<TData, TValue>({
               max={table.getPageCount()}
               value={pageIndex + 1}
               onChange={(e) => {
-                const page = e.target.value ? Number(e.target.value) - 1 : 0
+                const page = e.target.value ? Number(e.target.value) - 1 : 0;
                 if (page >= 0 && page < table.getPageCount()) {
-                  setPageIndex(page)
+                  setPageIndex(page);
                 }
               }}
             />
-            <p className="text-sm text-muted-foreground">de {table.getPageCount()}</p>
+            <p className="text-sm text-muted-foreground">
+              de {table.getPageCount()}
+            </p>
           </div>
         </div>
         <MemoizedPaginationControls table={table} />
       </div>
     </div>
-  )
+  );
 }
