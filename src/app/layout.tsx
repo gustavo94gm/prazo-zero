@@ -2,7 +2,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
-import ReactQueryProvider from '@/providers/ReactQueryProvider'
+import ReactQueryProvider from "@/providers/ReactQueryProvider";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,6 +22,7 @@ export default async function RootLayout({
       <body className={inter.className}>
         <ReactQueryProvider>
           {children}
+          <Analytics />
         </ReactQueryProvider>
         <Toaster />
       </body>
