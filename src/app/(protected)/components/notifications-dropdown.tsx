@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { Button } from "@/components/ui/button"
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,63 +10,60 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { LuBell, LuBellDot } from "react-icons/lu"
-import { formatDistanceToNow, isToday } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
-import { useProductStore } from '@/store/useProductStore'
-import { normalizeDate } from '@/utils/dateUtils'
+} from "@/components/ui/dropdown-menu";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { LuBell, LuBellDot } from "react-icons/lu";
+import { formatDistanceToNow, isToday } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { useProductStore } from "@/store/useProductStore";
+import { normalizeDate } from "@/utils/dateUtils";
 
 export const NotificationsDropdown = function NotificationsDropdown() {
-  const [open, setOpen] = useState(false)
-  const store = useProductStore()
-  const notifications = useProductStore(state => state.notifications)
-  const products = useProductStore(state => state.products)
-  
+  const [open, setOpen] = useState(false);
+  const store = useProductStore();
+  const notifications = useProductStore((state) => state.notifications);
+  const products = useProductStore((state) => state.products);
+
   useEffect(() => {
-    const cleanup = store.initializeRealtimeSubscription()
-    return () => {
-      cleanup()
-    }
-  }, [store])
+    store.initializeRealtimeSubscription();
+  }, [store]);
 
-  // Filtra produtos que vencem hoje
-  const expiringToday = products.filter(product => {
-    const normalizedDate = normalizeDate(product.dataDeValidadeDoProduto)
-    return isToday(normalizedDate)
-  })
+  const expiringToday = products.filter((product) => {
+    const normalizedDate = normalizeDate(product.data_de_validade_do_produto);
+    return isToday(normalizedDate);
+  });
 
-  // Filtra produtos vencidos e próximos do vencimento
   const filteredNotifications = {
-    expired: notifications.expired.filter(product => {
-      const normalizedDate = normalizeDate(product.dataDeValidadeDoProduto)
-      return !isToday(normalizedDate)
+    expired: notifications.expired.filter((product) => {
+      const normalizedDate = normalizeDate(product.data_de_validade_do_produto);
+      return !isToday(normalizedDate);
     }),
-    nearExpiration: notifications.nearExpiration.filter(product => {
-      const normalizedDate = normalizeDate(product.dataDeValidadeDoProduto)
-      return !isToday(normalizedDate)
-    })
-  }
+    nearExpiration: notifications.nearExpiration.filter((product) => {
+      const normalizedDate = normalizeDate(product.data_de_validade_do_produto);
+      return !isToday(normalizedDate);
+    }),
+  };
 
-  const hasNotifications = filteredNotifications.nearExpiration.length > 0 || 
-    filteredNotifications.expired.length > 0 || 
-    expiringToday.length > 0
-  const totalNotifications = filteredNotifications.nearExpiration.length + 
-    filteredNotifications.expired.length + 
-    expiringToday.length
+  const hasNotifications =
+    filteredNotifications.nearExpiration.length > 0 ||
+    filteredNotifications.expired.length > 0 ||
+    expiringToday.length > 0;
+  const totalNotifications =
+    filteredNotifications.nearExpiration.length +
+    filteredNotifications.expired.length +
+    expiringToday.length;
 
   const formatExpirationDate = (date: string) => {
     try {
       return formatDistanceToNow(new Date(date), {
         addSuffix: true,
-        locale: ptBR
-      })
+        locale: ptBR,
+      });
     } catch {
-      console.error('Erro ao formatar data:', date)
-      return 'Data inválida'
+      console.error("Erro ao formatar data:", date);
+      return "Data inválida";
     }
-  }
+  };
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -98,11 +95,16 @@ export const NotificationsDropdown = function NotificationsDropdown() {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {expiringToday.map((product) => (
-                  <DropdownMenuItem key={product.id} className="flex flex-col items-start gap-1 cursor-pointer">
+                  <DropdownMenuItem
+                    key={product.id}
+                    className="flex flex-col items-start gap-1 cursor-pointer"
+                  >
                     <div className="flex items-center justify-between w-full">
-                      <span className="font-medium">{product.nomeDoProduto}</span>
+                      <span className="font-medium">
+                        {product.nome_do_produto}
+                      </span>
                       <span className="text-xs bg-orange-500/20 text-orange-500 rounded px-1.5">
-                        {product.quantidadeEmEstoque} un
+                        {product.quantidade_em_estoque} un
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground">
@@ -125,16 +127,21 @@ export const NotificationsDropdown = function NotificationsDropdown() {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {filteredNotifications.nearExpiration.map((product) => (
-                  <DropdownMenuItem key={product.id} className="flex flex-col items-start gap-1 cursor-pointer">
+                  <DropdownMenuItem
+                    key={product.id}
+                    className="flex flex-col items-start gap-1 cursor-pointer"
+                  >
                     <div className="flex items-center justify-between w-full">
-                      <span className="font-medium">{product.nomeDoProduto}</span>
+                      <span className="font-medium">
+                        {product.nome_do_produto}
+                      </span>
                       <span className="text-xs bg-amber-500/20 text-amber-500 rounded px-1.5">
-                        {product.quantidadeEmEstoque} un
+                        {product.quantidade_em_estoque} un
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {product.daysUntilExpiration === 1 
-                        ? 'Vence amanhã'
+                      {product.daysUntilExpiration === 1
+                        ? "Vence amanhã"
                         : `Vence em ${product.daysUntilExpiration} dias`}
                     </span>
                   </DropdownMenuItem>
@@ -154,15 +161,23 @@ export const NotificationsDropdown = function NotificationsDropdown() {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {filteredNotifications.expired.map((product) => (
-                  <DropdownMenuItem key={product.id} className="flex flex-col items-start gap-1 cursor-pointer">
+                  <DropdownMenuItem
+                    key={product.id}
+                    className="flex flex-col items-start gap-1 cursor-pointer"
+                  >
                     <div className="flex items-center justify-between w-full">
-                      <span className="font-medium">{product.nomeDoProduto}</span>
+                      <span className="font-medium">
+                        {product.nome_do_produto}
+                      </span>
                       <span className="text-xs bg-red-500/20 text-red-500 rounded px-1.5">
-                        {product.quantidadeEmEstoque} un
+                        {product.quantidade_em_estoque} un
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      Venceu {formatExpirationDate(product.dataDeValidadeDoProduto)}
+                      Venceu{" "}
+                      {formatExpirationDate(
+                        product.data_de_validade_do_produto
+                      )}
                     </span>
                   </DropdownMenuItem>
                 ))}
@@ -178,7 +193,7 @@ export const NotificationsDropdown = function NotificationsDropdown() {
         </ScrollArea>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
+  );
+};
 
-export default NotificationsDropdown
+export default NotificationsDropdown;

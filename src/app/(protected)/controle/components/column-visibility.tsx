@@ -47,17 +47,17 @@ export function ColumnVisibility<TData>({ table }: ColumnVisibilityProps<TData>)
                 checked={column.getIsVisible()}
                 onCheckedChange={(value) => column.toggleVisibility(!!value)}
               >
-                {column.id === "nomeDoProduto"
+                {column.id === "nome_do_produto"
                   ? "Produto"
-                  : column.id === "dataDeValidadeDoProduto"
+                  : column.id === "data_de_validade_do_produto"
                   ? "Data de Validade"
-                  : column.id === "loteDoProduto"
+                  : column.id === "lote_do_produto"
                   ? "Lote"
-                  : column.id === "quantidadeEmEstoque"
+                  : column.id === "quantidade_em_estoque"
                   ? "Estoque"
-                  : column.id === "pesoDoProduto"
+                  : column.id === "peso_do_produto"
                   ? "Peso"
-                  : column.id === "dataDeCadastro"
+                  : column.id === "data_de_cadastro"
                   ? "Data de Cadastro"
                   : column.id}
               </DropdownMenuCheckboxItem>

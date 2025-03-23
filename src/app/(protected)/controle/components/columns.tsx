@@ -5,17 +5,17 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { LuArrowUpDown, LuArrowDownNarrowWide, LuArrowUpNarrowWide } from "react-icons/lu"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { calculateDaysUntilExpiration, normalizeDate } from '@/utils/dateUtils'
+import { calculateDaysUntilExpiration, normalizeDate, formatPostgresDate, formatPostgresDateTime } from '@/utils/dateUtils'
 
 export type Produto = {
     id: number
-    nomeDoProduto: string
-    dataDeValidadeDoProduto: string
-    loteDoProduto: string
-    quantidadeEmEstoque: number
+    nome_do_produto: string
+    data_de_validade_do_produto: string
+    lote_do_produto: string
+    quantidade_em_estoque: number
     ean: string
-    pesoDoProduto: number
-    dataDeCadastro: string
+    peso_do_produto: number
+    data_de_cadastro: string
 }
 
 interface SortButtonProps<TData> {
@@ -117,7 +117,7 @@ export const columns: ColumnDef<Produto>[] = [
         size: 40,
     },
     {
-        accessorKey: "nomeDoProduto",
+        accessorKey: "nome_do_produto",
         header: ({ column }) => (
             <SortButton column={column}>Produto</SortButton>
         ),
@@ -125,14 +125,15 @@ export const columns: ColumnDef<Produto>[] = [
         size: 250,
     },
     {
-        accessorKey: "dataDeValidadeDoProduto",
+        accessorKey: "data_de_validade_do_produto",
         header: ({ column }) => (
             <SortButton column={column}>Data de Validade</SortButton>
         ),
         cell: ({ row }) => {
-            const date = row.getValue("dataDeValidadeDoProduto") as string
-            const [year, month, day] = date.split('T')[0].split('-')
-            return `${day}/${month}/${year}`
+            const date = row.getValue("data_de_validade_do_produto") as string
+            if (!date) return "-"
+            
+            return formatPostgresDate(date)
         },
         size: 150,
     },
@@ -142,10 +143,13 @@ export const columns: ColumnDef<Produto>[] = [
             <SortButton column={column}>Estado do Produto</SortButton>
         ),
         accessorFn: (row) => {
-            return calculateDaysUntilExpiration(row.dataDeValidadeDoProduto)
+            return calculateDaysUntilExpiration(row.data_de_validade_do_produto)
         },
         cell: ({ row, table }) => {
-            const date = normalizeDate(row.getValue("dataDeValidadeDoProduto"))
+            const dateValue = row.getValue("data_de_validade_do_produto")
+            if (!dateValue) return <Badge variant="destructive">Sem data</Badge>
+            
+            const date = normalizeDate(dateValue as string)
             const alertDays = (table.options.meta as { alertDays?: number })?.alertDays || 14
             const { status, variant, daysText } = getProductStatus(date, alertDays)
 
@@ -156,7 +160,10 @@ export const columns: ColumnDef<Produto>[] = [
             )
         },
         filterFn: (row, id, filterValue: string) => {
-            const date = normalizeDate(row.getValue("dataDeValidadeDoProduto"))
+            const dateValue = row.getValue("data_de_validade_do_produto")
+            if (!dateValue) return false
+            
+            const date = normalizeDate(dateValue as string)
             const alertDays = 14
             const { status } = getProductStatus(date, alertDays)
             return status.toLowerCase().includes(filterValue.toLowerCase())
@@ -164,23 +171,23 @@ export const columns: ColumnDef<Produto>[] = [
         size: 150,
     },
     {
-        accessorKey: "quantidadeEmEstoque",
+        accessorKey: "quantidade_em_estoque",
         header: ({ column }) => (
             <SortButton column={column}>Estoque</SortButton>
         ),
         cell: ({ row }) => {
-            const estoque = row.getValue("quantidadeEmEstoque") as number
+            const estoque = row.getValue("quantidade_em_estoque") as number
             return estoque ? estoque.toFixed(0) : "-"
         },
         size: 100,
     },
     {
-        accessorKey: "loteDoProduto",
+        accessorKey: "lote_do_produto",
         header: ({ column }) => (
             <SortButton column={column}>Lote</SortButton>
         ),
         cell: ({ row }) => {
-            const lote = row.getValue("loteDoProduto")
+            const lote = row.getValue("lote_do_produto")
             return lote ? lote : "-"
         },
         size: 120,
@@ -197,25 +204,26 @@ export const columns: ColumnDef<Produto>[] = [
         size: 150,
     },
     {
-        accessorKey: "pesoDoProduto",
+        accessorKey: "peso_do_produto",
         header: ({ column }) => (
             <SortButton column={column}>Peso (kg)</SortButton>
         ),
         cell: ({ row }) => {
-            const peso = row.getValue("pesoDoProduto") as number
+            const peso = row.getValue("peso_do_produto") as number
             return peso > 0 ? peso.toFixed(3) : "-"
         },
         size: 120,
     },
     {
-        accessorKey: "dataDeCadastro",
+        accessorKey: "data_de_cadastro",
         header: ({ column }) => (
             <SortButton column={column}>Data de Cadastro</SortButton>
         ),
         cell: ({ row }) => {
-            const date = row.getValue("dataDeCadastro") as string
-            const [year, month, day] = date.split('T')[0].split('-')
-            return `${day}/${month}/${year}`
+            const date = row.getValue("data_de_cadastro") as string
+            if (!date) return "-"
+            
+            return formatPostgresDateTime(date)
         },
         size: 150,
     },

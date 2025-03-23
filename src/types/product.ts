@@ -1,10 +1,10 @@
 export interface Product {
   id: number
-  nomeDoProduto: string
-  dataDeValidadeDoProduto: string
-  loteDoProduto: string
-  quantidadeEmEstoque: number
+  nome_do_produto: string
+  data_de_validade_do_produto: string
+  lote_do_produto: string
+  quantidade_em_estoque: number
   ean: string
-  pesoDoProduto: number
-  dataDeCadastro: string
+  peso_do_produto: number
+  data_de_cadastro: string
 } 

@@ -10,7 +10,6 @@ export const revalidate = 0
 export default async function ControleDeValidade() {
   const queryClient = new QueryClient()
   
-  // Pré-fetch dos dados no servidor
   await queryClient.prefetchQuery({
     queryKey: ['produtos'],
     queryFn: getProdutos,

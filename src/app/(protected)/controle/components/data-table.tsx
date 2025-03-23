@@ -41,6 +41,7 @@ import { ColumnVisibility } from "./column-visibility";
 import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { useAlertDays } from "@/hooks/useAlertDays";
 import { Product } from "@/types/product";
+import { useProductStore } from "@/store/useProductStore";
 
 export interface DataTableProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[];
@@ -48,7 +49,6 @@ export interface DataTableProps<TData, TValue = unknown> {
   setData: (data: TData[]) => void;
 }
 
-// Componente memoizado para os controles de paginação
 const PaginationControls = <TData,>({
   table,
 }: {
@@ -99,7 +99,6 @@ const MemoizedPaginationControls = memo(
 
 PaginationControls.displayName = "PaginationControls";
 
-// Componente memoizado para os controles de filtro
 const FilterControls = memo(
   ({
     table,
@@ -116,10 +115,10 @@ const FilterControls = memo(
       <Input
         placeholder="Filtrar produtos..."
         value={
-          (table.getColumn("nomeDoProduto")?.getFilterValue() as string) ?? ""
+          (table.getColumn("nome_do_produto")?.getFilterValue() as string) ?? ""
         }
         onChange={(event) =>
-          table.getColumn("nomeDoProduto")?.setFilterValue(event.target.value)
+          table.getColumn("nome_do_produto")?.setFilterValue(event.target.value)
         }
         className="max-w-sm"
       />
@@ -182,6 +181,7 @@ export function DataTable<TValue>(props: DataTableProps<Product, TValue>) {
   const [columnResizeMode] = useState<ColumnResizeMode>("onChange");
   const { alertDays, saveAlertDays } = useAlertDays();
   const [alertDaysInput, setAlertDaysInput] = useState(alertDays.toString());
+  const isLoading = useProductStore((state) => state.isLoading);
 
   useEffect(() => {
     setMounted(true);
@@ -322,7 +322,19 @@ export function DataTable<TValue>(props: DataTableProps<Product, TValue>) {
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows?.length ? (
+            {isLoading ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
+                  <div className="flex justify-center items-center space-x-2">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                    <span>Carregando produtos...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}

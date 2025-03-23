@@ -1,48 +1,67 @@
 import { createClient } from '@/app/lib/supabase/client'
 import { Product } from '@/types/product'
-import { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
+import { useProductStore } from '@/store/useProductStore'
 
 let cachedProducts: Product[] = []
-const supabaseClient = createClient()
+let fetchPromise: Promise<Product[]> | null = null
+let lastFetchTime = 0
+const CACHE_TTL = 30000
 
-export async function getProdutos() {
+export async function getProdutos(): Promise<Product[]> {
+  const storeProducts = useProductStore.getState().products
+  if (storeProducts.length > 0) {
+    return storeProducts
+  }
+
+  const now = Date.now()
+  if (cachedProducts.length > 0 && now - lastFetchTime < CACHE_TTL) {
+    console.log('Usando produtos em cache')
+    return cachedProducts
+  }
+
+  if (fetchPromise) {
+    console.log('Reutilizando promessa de busca existente')
+    return fetchPromise
+  }
+
+  console.log('Buscando produtos da API')
+  fetchPromise = fetchProdutosFromAPI()
+  
   try {
-    if (cachedProducts.length === 0) {
-      const { data, error } = await supabaseClient
-        .from('miniMercadoEAcougueOliveira')
-        .select('*')
+    const products = await fetchPromise
+    lastFetchTime = Date.now()
+    return products
+  } finally {
+    fetchPromise = null
+  }
+}
 
-      if (error) throw error
-      cachedProducts = data || []
+async function fetchProdutosFromAPI(): Promise<Product[]> {
+  try {
+    const supabaseClient = createClient()
+    const { data, error } = await supabaseClient
+      .from('produtos')
+      .select('*')
 
-      supabaseClient
-        .channel('produtos-changes')
-        .on('postgres_changes', 
-          { event: '*', schema: 'public', table: 'miniMercadoEAcougueOliveira' },
-          (payload: RealtimePostgresChangesPayload<Product>) => {
-            switch (payload.eventType) {
-              case 'INSERT':
-                cachedProducts = [...cachedProducts, payload.new]
-                break
-              case 'UPDATE':
-                cachedProducts = cachedProducts.map(p => 
-                  p.id === payload.new.id ? payload.new : p
-                )
-                break
-              case 'DELETE':
-                cachedProducts = cachedProducts.filter(p => 
-                  p.id !== payload.old.id
-                )
-                break
-            }
-          }
-        )
-        .subscribe()
+    if (error) throw error
+    
+    cachedProducts = data || []
+
+    if (cachedProducts.length > 0) {
+      console.log(`Atualizando store com ${cachedProducts.length} produtos da API`)
+      useProductStore.getState().setProducts(cachedProducts)
     }
+
 
     return cachedProducts
   } catch (error) {
     console.error('Erro no serviço de produtos:', error)
-    throw error
+    return []
   }
+}
+
+export function invalidateProductsCache() {
+  console.log('Cache de produtos invalidado')
+  cachedProducts = []
+  lastFetchTime = 0
 }

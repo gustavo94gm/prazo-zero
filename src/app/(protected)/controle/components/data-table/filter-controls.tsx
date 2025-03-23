@@ -59,9 +59,9 @@ export function FilterControls<TData>({
     <div className="flex items-center gap-2">
       <Input
         placeholder="Filtrar produtos..."
-        value={(table.getColumn("nomeDoProduto")?.getFilterValue() as string) ?? ""}
+        value={(table.getColumn("nome_do_produto")?.getFilterValue() as string) ?? ""}
         onChange={(event) =>
-          table.getColumn("nomeDoProduto")?.setFilterValue(event.target.value)
+          table.getColumn("nome_do_produto")?.setFilterValue(event.target.value)
         }
         className="max-w-sm"
       />
