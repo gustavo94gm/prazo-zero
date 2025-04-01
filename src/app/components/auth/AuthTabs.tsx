@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const tabContentVariants = {
   initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -10 }
+  exit: { opacity: 0, y: -10 },
 };
 
 export default function AuthTabs() {
@@ -20,11 +20,21 @@ export default function AuthTabs() {
       className="w-full"
     >
       <Tabs defaultValue="signin" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="signin" className="text-base font-bold">Sou cliente</TabsTrigger>
-          <TabsTrigger value="signup" className="text-base font-bold">Quero ser cliente</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 rounded-3xl">
+          <TabsTrigger
+            value="signin"
+            className="text-base font-bold rounded-2xl"
+          >
+            Sou cliente
+          </TabsTrigger>
+          <TabsTrigger
+            value="signup"
+            className="text-base font-bold rounded-2xl"
+          >
+            Quero ser cliente
+          </TabsTrigger>
         </TabsList>
-        
+
         <AnimatePresence mode="wait">
           <motion.div
             key="signin"

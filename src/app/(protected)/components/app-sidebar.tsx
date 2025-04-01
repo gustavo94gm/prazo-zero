@@ -1,49 +1,49 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 import {
-  AudioWaveform,
-  Command,
-  Frame,
-  GalleryVerticalEnd,
-  Map,
-  PieChart,
-} from "lucide-react"
+  LuAudioWaveform,
+  LuCommand,
+  LuFrame,
+  LuGalleryVerticalEnd,
+  LuMap,
+  LuChartPie,
+} from "react-icons/lu";
 import { TbEaseInOutControlPoints } from "react-icons/tb";
-import { LuSettings2, LuHome } from "react-icons/lu";
-import { NavMain } from "@/app/(protected)/components/nav-main"
-import { NavProjects } from "@/app/(protected)/components/nav-projects"
-import { NavUser } from "@/app/(protected)/components/nav-user"
-import { TeamSwitcher } from "@/app/(protected)/components/team-switcher"
+import { LuSettings2, LuHouse } from "react-icons/lu";
+import { NavMain } from "@/app/(protected)/components/nav-main";
+import { NavProjects } from "@/app/(protected)/components/nav-projects";
+import { NavUser } from "@/app/(protected)/components/nav-user";
+import { TeamSwitcher } from "@/app/(protected)/components/team-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
 interface User {
-  name: string | null
-  email: string | null
-  avatar_url: string | null
+  name: string | null;
+  email: string | null;
+  avatar_url: string | null;
 }
 
 const data = {
   teams: [
     {
       name: "Acme Inc",
-      logo: GalleryVerticalEnd,
+      logo: LuGalleryVerticalEnd,
       plan: "Enterprise",
     },
     {
       name: "Acme Corp.",
-      logo: AudioWaveform,
+      logo: LuAudioWaveform,
       plan: "Startup",
     },
     {
       name: "Evil Corp.",
-      logo: Command,
+      logo: LuCommand,
       plan: "Free",
     },
   ],
@@ -51,7 +51,7 @@ const data = {
     {
       title: "Página Inicial",
       url: "/home",
-      icon: LuHome,
+      icon: LuHouse,
     },
     {
       title: "Controle de Produtos",
@@ -81,7 +81,7 @@ const data = {
         {
           title: "Proteção de conta",
           url: "#",
-        }
+        },
       ],
     },
   ],
@@ -89,23 +89,23 @@ const data = {
     {
       name: "Design Engineering",
       url: "#",
-      icon: Frame,
+      icon: LuFrame,
     },
     {
       name: "Sales & Marketing",
       url: "#",
-      icon: PieChart,
+      icon: LuChartPie,
     },
     {
       name: "Travel",
       url: "#",
-      icon: Map,
+      icon: LuMap,
     },
   ],
-}
+};
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  user: User
+  user: User;
 }
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
@@ -123,5 +123,5 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

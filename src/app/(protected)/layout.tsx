@@ -7,6 +7,7 @@ import { getProdutos } from "@/services/produtos";
 import { QueryClient, dehydrate } from "@tanstack/react-query";
 import { ReactQueryProvider } from "@/components/providers/react-query-provider";
 import { Suspense } from "react";
+import { ResponsiveLayout } from "./components/responsive-layout";
 
 export default async function ProtectedLayout({
   children,
@@ -25,7 +26,7 @@ export default async function ProtectedLayout({
   // Pré-carrega os dados dos produtos no servidor
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery({
-    queryKey: ['produtos'],
+    queryKey: ["produtos"],
     queryFn: getProdutos,
   });
 
@@ -33,16 +34,14 @@ export default async function ProtectedLayout({
     <ReactQueryProvider dehydratedState={dehydrate(queryClient)}>
       <SidebarProvider>
         <AppSidebarContainer />
-        <div className="flex min-h-screen w-full">
-          <div className="flex-1 flex flex-col w-full">
-            <Suspense fallback={null}>
-              <Header />
-            </Suspense>
-            <main className="flex-1 p-6 transition-all duration-200">
-              {children}
-            </main>
-          </div>
-        </div>
+        <ResponsiveLayout>
+          <Suspense fallback={null}>
+            <Header />
+          </Suspense>
+          <main className="flex-1 p-6 transition-all duration-200">
+            {children}
+          </main>
+        </ResponsiveLayout>
       </SidebarProvider>
     </ReactQueryProvider>
   );

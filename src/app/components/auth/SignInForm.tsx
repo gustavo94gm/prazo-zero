@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
-import { signInAction, signInWithProviderAction } from "@/app/actions";
+import { signInWithMagicLink, signInWithProviderAction } from "@/app/actions";
 import { Provider } from "@supabase/supabase-js";
-import { EyeIcon, EyeOffIcon, Loader2, LogIn } from "lucide-react";
-import { FcGoogle } from "react-icons/fc";
+import { LuLoader, LuMail } from "react-icons/lu";
 import { Separator } from "@/components/ui/separator";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,89 +19,60 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useRouter } from "next/navigation";
-import { toast } from "react-hot-toast";
+import { FcGoogle } from "react-icons/fc";
+import toast from "react-hot-toast";
+import { TurnstileWidget } from "./TurnstileWidget";
+import { createEmailParam } from "@/app/lib/params";
 
-const signInSchema = z.object({
+const loginSchema = z.object({
   email: z.string().email("Email inválido"),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
+  turnstileToken: z.string().optional(),
 });
 
-type SignInFormValues = z.infer<typeof signInSchema>;
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 type SupportedProvider = "google";
 
 export default function SignInForm() {
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
-  const form = useForm<SignInFormValues>({
-    resolver: zodResolver(signInSchema),
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
-      password: "",
+      turnstileToken: undefined,
     },
   });
 
-  async function onSubmit(values: SignInFormValues) {
+  // Handler para atualizar o token do Turnstile no formulário
+  const handleTurnstileToken = (token: string | undefined) => {
+    form.setValue("turnstileToken", token);
+  };
+
+  async function onSubmit(values: LoginFormValues) {
     setLoading(true);
     try {
-      const formData = new FormData();
-      Object.entries(values).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
+      const result = await signInWithMagicLink(
+        values.email,
+        values.turnstileToken
+      );
 
-      const result = await signInAction(formData);
-      console.log("Resultado do login:", result);
-
-      if (result?.error) {
-        const errorMessage = getErrorMessage(result.error);
-        console.error("Erro de login:", result.error);
-
-        toast.error(errorMessage, {
-          duration: 7000,
-          position: "top-right",
-        });
-      } else if (result?.success) {
-        toast.success(result.message, {
-          duration: 5000,
-          position: "top-right",
-        });
-        router.push(`/check-email?email=${encodeURIComponent(values.email)}`);
+      if (!result.success) {
+        toast.error(result.error || "Erro ao enviar o link de acesso");
+      } else {
+        toast.success(
+          result.message || "Link de acesso enviado para seu email"
+        );
+        // Usando o serializador para codificar o email na URL
+        const encodedEmail = createEmailParam.encode(values.email);
+        router.push(`/check-email?e=${encodedEmail}`);
       }
     } catch (error) {
-      console.error("Erro durante login:", error);
-      toast.error(
-        "Ocorreu um erro ao tentar fazer login. Por favor, tente novamente.",
-        {
-          duration: 5000,
-          position: "top-left",
-        }
-      );
+      console.error("Erro durante o login:", error);
+      toast.error("Ocorreu um erro ao tentar fazer login");
     } finally {
       setLoading(false);
-    }
-  }
-
-  function getErrorMessage(error: string): string {
-    switch (error) {
-      case "Invalid login credentials":
-        return "Email ou senha incorretos. Por favor, verifique suas credenciais.";
-      case "Email not confirmed":
-        return "Sua conta ainda não foi confirmada. Por favor, verifique seu email e clique no link de confirmação.";
-      case "Invalid email format":
-        return "O formato do email inserido é inválido. Por favor, use um email válido.";
-      case "Password should be at least 6 characters":
-        return "A senha deve ter pelo menos 6 caracteres.";
-      case "Rate limit exceeded":
-        return "Muitas tentativas de login. Por favor, aguarde alguns minutos antes de tentar novamente.";
-      case "User not found":
-        return "Não encontramos uma conta com este email. Verifique o email ou crie uma nova conta.";
-      case "Invalid password":
-        return "Senha incorreta. Tente novamente ou clique em 'Esqueceu sua senha?' para redefinir.";
-      default:
-        console.error("Erro não mapeado:", error);
-        return "Ocorreu um erro ao fazer login. Por favor, tente novamente.";
     }
   }
 
@@ -111,20 +80,14 @@ export default function SignInForm() {
     setLoading(true);
     try {
       const result = await signInWithProviderAction(provider as Provider);
-  
+
       if (result?.error) {
-        toast.error("Você ainda não tem uma conta. Por favor, crie uma conta primeiro.", {
-          duration: 5000,
-          position: "top-right",
-        });
+        toast.error(result.error);
       } else if (result?.url) {
         window.location.href = result.url;
       }
     } catch {
-      toast.error("Ocorreu um erro inesperado", {
-        duration: 5000,
-        position: "top-right",
-      });
+      toast.error("Ocorreu um erro inesperado");
     } finally {
       setLoading(false);
     }
@@ -136,31 +99,28 @@ export default function SignInForm() {
         onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col space-y-6"
       >
-        {loading ? (
-          <Button disabled className="w-full h-11" variant="loadingButton">
-            <Loader2 className="animate-spin mr-2" />
-            Entrando...
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="googleLoginButton"
-            className="w-full h-11"
-            onClick={() => handleSocialLogin("google")}
-            disabled={loading}
-          >
+        <Button
+          type="button"
+          variant="googleLoginButton"
+          className="w-full h-11"
+          onClick={() => handleSocialLogin("google")}
+          disabled={loading}
+        >
+          {loading ? (
+            <LuLoader className="mr-2 animate-spin" />
+          ) : (
             <FcGoogle className="mr-2" />
-            Continue com o Google
-          </Button>
-        )}
+          )}
+          Continue com o Google
+        </Button>
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <Separator className="w-full" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-[#F3F4F4] px-2 text-muted-foreground">
-              Ou continue com
+            <span className="bg-[#E8ECED] px-2 text-muted-foreground">
+              Ou faça login
             </span>
           </div>
         </div>
@@ -173,68 +133,42 @@ export default function SignInForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input {...field} type="email" className="h-11" />
+                  <Input {...field} className="h-11" type="email" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel htmlFor="signin-password">Senha</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Input
-                      {...field}
-                      id="signin-password"
-                      type={showPassword ? "text" : "password"}
-                      className="h-11 pr-10"
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? (
-                        <EyeOffIcon className="h-4" />
-                      ) : (
-                        <EyeIcon className="h-4" />
-                      )}
-                    </button>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+          {/* Componente Turnstile */}
+          <TurnstileWidget
+            onTokenChange={handleTurnstileToken}
+            className="mt-4"
           />
-        </div>
 
-        <div className="flex items-center justify-end">
-          <Link
-            href="/forgot-password"
-            className="text-sm text-primary hover:underline"
+          <div className="text-sm text-muted-foreground mt-2">
+            Você receberá um link de acesso no seu email para fazer login.
+          </div>
+
+          <Button
+            type="submit"
+            variant="entrarButton"
+            className="w-full h-11"
+            disabled={loading}
           >
-            Esqueceu sua senha?
-          </Link>
+            {loading ? (
+              <>
+                <LuLoader className="animate-spin mr-2" />
+                Enviando link...
+              </>
+            ) : (
+              <>
+                <LuMail className="mr-2" />
+                Receber Link de Acesso
+              </>
+            )}
+          </Button>
         </div>
-
-        <Button type="submit" variant="entrarButton" className="w-full h-11" disabled={loading}>
-          {loading ? (
-            <>
-              <Loader2 className="animate-spin mr-2" />
-              Entrando...
-            </>
-          ) : (
-            <>
-              <LogIn className="mr-2" />
-              Entrar
-            </>
-          )}
-        </Button>
       </form>
     </Form>
   );

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signUpAction, signInWithProviderAction } from "@/app/actions";
 import { Provider } from "@supabase/supabase-js";
-import { LuEyeOff, LuEye, LuLoader2, LuUserPlus } from "react-icons/lu"
+import { LuLoader, LuMail } from "react-icons/lu";
 import { Separator } from "@/components/ui/separator";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,18 +21,13 @@ import {
 import { useRouter } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
 import toast from "react-hot-toast";
+import { TurnstileWidget } from "./TurnstileWidget";
 
-const signUpSchema = z
-  .object({
-    name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
-    email: z.string().email("Email inválido"),
-    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-    confirmPassword: z.string().min(6, "Esse campo deve ser preenchido"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "As senhas não coincidem",
-    path: ["confirmPassword"],
-  });
+const signUpSchema = z.object({
+  name: z.string().min(3, "O seu nome deve ter pelo menos 3 caracteres"),
+  email: z.string().email("Email inválido"),
+  turnstileToken: z.string().optional(),
+});
 
 type SignUpFormValues = z.infer<typeof signUpSchema>;
 
@@ -40,8 +35,6 @@ type SupportedProvider = "google";
 
 export default function SignUpForm() {
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
 
   const form = useForm<SignUpFormValues>({
@@ -49,17 +42,23 @@ export default function SignUpForm() {
     defaultValues: {
       name: "",
       email: "",
-      password: "",
-      confirmPassword: "",
+      turnstileToken: undefined,
     },
   });
+
+  // Handler para atualizar o token do Turnstile no formulário
+  const handleTurnstileToken = (token: string | undefined) => {
+    form.setValue("turnstileToken", token);
+  };
 
   async function onSubmit(values: SignUpFormValues) {
     setLoading(true);
     try {
       const formData = new FormData();
       Object.entries(values).forEach(([key, value]) => {
-        formData.append(key, value);
+        if (value !== undefined) {
+          formData.append(key, value);
+        }
       });
 
       const result = await signUpAction(formData);
@@ -67,9 +66,11 @@ export default function SignUpForm() {
       if (result?.error) {
         toast.error(result.error);
       } else if (result?.success) {
-        toast.success("Verifique seu email para ativar sua conta.");
+        toast.success(
+          result.message || "Verifique seu email para acessar sua conta."
+        );
 
-        // Usar router.push ao invés de window.location
+        // Redirecionar para a página de verificação de email dentro do grupo de rotas (auth)
         router.push(`/check-email?email=${encodeURIComponent(values.email)}`);
       }
     } catch (error) {
@@ -111,7 +112,7 @@ export default function SignUpForm() {
           disabled={loading}
         >
           {loading ? (
-            <LuLoader2 className="mr-2 animate-spin" />
+            <LuLoader className="mr-2 animate-spin" />
           ) : (
             <FcGoogle className="mr-2" />
           )}
@@ -123,7 +124,7 @@ export default function SignUpForm() {
             <Separator className="w-full" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-[#F3F4F4] px-2 text-muted-foreground">
+            <span className="bg-[#E8ECED] px-2 text-muted-foreground">
               Ou crie sua conta
             </span>
           </div>
@@ -150,84 +151,39 @@ export default function SignUpForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input {...field} className="h-11" />
+                  <Input {...field} className="h-11" type="email" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel htmlFor="signup-password">Senha</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Input
-                      {...field}
-                      id="signup-password"
-                      type={showPassword ? "text" : "password"}
-                      className="h-11 pr-10"
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? (
-                        <LuEyeOff className="h-4" />
-                      ) : (
-                        <LuEye className="h-4" />
-                      )}
-                    </button>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+
+          {/* Componente Turnstile */}
+          <TurnstileWidget
+            onTokenChange={handleTurnstileToken}
+            className="mt-4"
           />
-          <FormField
-            control={form.control}
-            name="confirmPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel htmlFor="signup-confirm-password">Confirmar Senha</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Input
-                      {...field}
-                      id="signup-confirm-password"
-                      type={showConfirmPassword ? "text" : "password"}
-                      className="h-11 pr-10"
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    >
-                      {showConfirmPassword ? (
-                        <LuEyeOff className="h-4" />
-                      ) : (
-                        <LuEye className="h-4" />
-                      )}
-                    </button>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" variant="entrarButton" className="w-full h-11" disabled={loading}>
+
+          <div className="text-sm text-muted-foreground mt-2">
+            Você receberá um link de acesso no seu email para completar o
+            cadastro.
+          </div>
+
+          <Button
+            type="submit"
+            variant="entrarButton"
+            className="w-full h-11"
+            disabled={loading}
+          >
             {loading ? (
               <>
-                <LuLoader2 className="animate-spin mr-2" />
-                Criando conta...
+                <LuLoader className="animate-spin mr-2" />
+                Enviando link...
               </>
             ) : (
               <>
-                <LuUserPlus className="mr-2" />
-                Criar Conta
+                <LuMail className="mr-2" />
+                Receber Link de Acesso
               </>
             )}
           </Button>

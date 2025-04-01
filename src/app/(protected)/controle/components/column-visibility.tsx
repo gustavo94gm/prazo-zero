@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { Table } from "@tanstack/react-table"
-import { Button } from "@/components/ui/button"
+import { Table } from "@tanstack/react-table";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -9,24 +9,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { LuColumns } from "react-icons/lu"
+} from "@/components/ui/dropdown-menu";
+import { LuColumns2 } from "react-icons/lu";
 
 interface ColumnVisibilityProps<TData> {
-  table: Table<TData>
+  table: Table<TData>;
 }
 
-export function ColumnVisibility<TData>({ table }: ColumnVisibilityProps<TData>) {
+export function ColumnVisibility<TData>({
+  table,
+}: ColumnVisibilityProps<TData>) {
   const resetPreferences = () => {
-    localStorage.removeItem('table-preferences-produtos')
-    window.location.reload()
-  }
+    localStorage.removeItem("table-preferences-produtos");
+    window.location.reload();
+  };
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="ml-auto">
-          <LuColumns className="mr-2 h-4 w-4" />
+          <LuColumns2 className="mr-2 h-4 w-4" />
           Colunas
         </Button>
       </DropdownMenuTrigger>
@@ -61,7 +63,7 @@ export function ColumnVisibility<TData>({ table }: ColumnVisibilityProps<TData>)
                   ? "Data de Cadastro"
                   : column.id}
               </DropdownMenuCheckboxItem>
-            )
+            );
           })}
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem
@@ -72,5 +74,5 @@ export function ColumnVisibility<TData>({ table }: ColumnVisibilityProps<TData>)
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-} 
+  );
+}

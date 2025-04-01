@@ -4,12 +4,7 @@ import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { Analytics } from "@vercel/analytics/next";
-import dynamic from 'next/dynamic';
-
-const RealtimeProvider = dynamic(
-  () => import('@/providers/RealtimeProvider'),
-  { ssr: false }
-);
+import ClientRealtimeProvider from "@/providers/ClientRealtimeProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -27,10 +22,10 @@ export default async function RootLayout({
     <html lang="pt-BR">
       <body className={inter.className}>
         <ReactQueryProvider>
-          <RealtimeProvider>
+          <ClientRealtimeProvider>
             {children}
             <Analytics />
-          </RealtimeProvider>
+          </ClientRealtimeProvider>
         </ReactQueryProvider>
         <Toaster />
       </body>

@@ -6,29 +6,70 @@ import { Provider } from "@supabase/supabase-js";
 export async function signUpAction(formData: FormData) {
   const supabase = await createClient();
   const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
   const name = formData.get("name") as string;
+  const turnstileToken = formData.get("turnstileToken") as string;
 
   try {
-    const { error } = await supabase.auth.signUp({
+    // Determinando a URL de redirecionamento correta
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.NODE_ENV === "production"
+        ? "https://seu-site-de-producao.com"
+        : "http://localhost:3000");
+
+    const redirectTo = `${siteUrl}/auth/callback`;
+
+    // Verifica se usuário já existe
+    const { data: existingUser } = await supabase.auth.signInWithOtp({
       email,
-      password,
       options: {
+        shouldCreateUser: false,
+        captchaToken: turnstileToken,
+      },
+    });
+
+    // Se o usuário não existe, cria um novo perfil
+    if (!existingUser) {
+      // Alternativa usando createUser e metadata
+      const { error: signUpError } = await supabase.auth.admin.createUser({
+        email,
+        email_confirm: false,
+        user_metadata: {
+          full_name: name,
+          display_name: name,
+        },
+      });
+
+      if (signUpError) {
+        console.error("Erro na criação de usuário:", signUpError);
+        return { error: signUpError.message };
+      }
+    }
+
+    // Envia magic link
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: redirectTo,
         data: {
           full_name: name,
           display_name: name,
         },
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+        captchaToken: turnstileToken,
       },
     });
 
     if (error) {
-      console.error("Erro no signup:", error);
+      console.error("Erro ao enviar magic link:", error);
       return { error: error.message };
     }
 
-    console.log("Signup bem sucedido");
-    return { success: true };
+    console.log("Cadastro iniciado e magic link enviado com sucesso");
+    return {
+      success: true,
+      message:
+        "Link de acesso enviado para seu email. Por favor, verifique sua caixa de entrada.",
+    };
   } catch (error) {
     console.error("Erro inesperado:", error);
     return { error: "Erro inesperado ao criar conta" };
@@ -38,6 +79,7 @@ export async function signUpAction(formData: FormData) {
 export async function signInAction(formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
+  const turnstileToken = formData.get("turnstileToken") as string;
   const supabase = await createClient();
 
   try {
@@ -45,6 +87,9 @@ export async function signInAction(formData: FormData) {
     const { error: verifyError } = await supabase.auth.signInWithPassword({
       email,
       password,
+      options: {
+        captchaToken: turnstileToken, // Adicionando o token do Turnstile
+      },
     });
 
     if (verifyError) {
@@ -60,6 +105,7 @@ export async function signInAction(formData: FormData) {
       options: {
         shouldCreateUser: false,
         emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+        captchaToken: turnstileToken, // Adicionando o token do Turnstile também para o OTP
       },
     });
 
@@ -121,4 +167,58 @@ export async function signInWithProviderAction(provider: Provider) {
   }
 
   return { url: data.url };
+}
+
+/**
+ * Envia um magic link para login seguindo a documentação oficial do Supabase
+ */
+export async function signInWithMagicLink(
+  email: string,
+  captchaToken?: string
+) {
+  const supabase = await createClient();
+
+  try {
+    // Determinando a URL de redirecionamento correta
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.NODE_ENV === "production"
+        ? "https://seu-site-de-producao.com"
+        : "http://localhost:3000");
+
+    const redirectTo = `${siteUrl}/auth/callback`;
+
+    console.log(
+      `Enviando magic link para: ${email} com redirecionamento para: ${redirectTo}`
+    );
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: redirectTo,
+        shouldCreateUser: false,
+        captchaToken: captchaToken,
+      },
+    });
+
+    if (error) {
+      console.error("Erro ao enviar magic link:", error);
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+
+    return {
+      success: true,
+      message:
+        "Link de acesso enviado para seu email. Por favor, verifique sua caixa de entrada.",
+    };
+  } catch (error) {
+    console.error("Erro inesperado ao enviar magic link:", error);
+    return {
+      success: false,
+      error: "Ocorreu um erro inesperado. Por favor tente novamente.",
+    };
+  }
 }

@@ -1,37 +1,49 @@
-"use client";
+import { Metadata } from "next";
+import { CheckEmailForm } from "@/app/components/auth/CheckEmailForm";
+import { createEmailParam } from "@/app/lib/params";
 
-import * as Typography from "@/app/components/Typography";
-import { Card } from "primereact/card";
-import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+export const metadata: Metadata = {
+  title: "Verificar Email | PrazoZero",
+  description: "Verifique seu email para continuar acessando o PrazoZero",
+};
 
-export default function CheckEmailPage() {
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email");
+export default async function CheckEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ e?: string }>;
+}) {
+  // Aguardando a resolução da Promise dos parâmetros de busca
+  const resolvedParams = await searchParams;
+
+  // Obtendo o parâmetro 'e' da URL
+  const eParam = resolvedParams.e;
+
+  // Decodificando o email usando o serializador
+  let email = "";
+  if (eParam) {
+    email = createEmailParam.decode(eParam);
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-r from-[#0C1326] to-emerald-900">
-      <Card className="w-full max-w-md">
-        <div className="text-center space-y-4">
-          <Typography.H1>Verifique seu Email</Typography.H1>
-          <Typography.P>
-            Enviamos um link de acesso para {email}. Por favor, verifique sua
-            caixa de entrada e spam e siga as instruções do e-mail.
-          </Typography.P>
-          <Typography.P className="text-sm">
-            Você já pode fechar esta página e acessar o sistema através do link
-            enviado.
-          </Typography.P>
-          <div className="mt-6">
-            <Link
-              href="/sign-in"
-              className="text-emerald-600 hover:text-emerald-700 underline"
-            >
-              Voltar para o login
-            </Link>
-          </div>
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8">
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#007a55] via-[#1d293d] to-[#1a2536]" />
+        <div className="absolute bottom-0 h-1/4 w-full bg-gradient-to-b from-[#1a2536] to-[#ffffff33] opacity-40" />
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIHN0b3AtY29sb3I9IiMwMDdhNTUiIG9mZnNldD0iMCUiLz48c3RvcCBzdG9wLWNvbG9yPSIjMWQyOTNkIiBvZmZzZXQ9IjgwJSIvPjxzdG9wIHN0b3AtY29sb3I9IiMxYTI1MzYiIG9mZnNldD0iMTAwJSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZykiIC8+PC9zdmc+')] opacity-30" />
+        <div className="absolute inset-0 animate-stripes bg-[linear-gradient(135deg,#007a55 25%,transparent 25%,transparent 50%,#1d293d 50%,#1d293d 75%,transparent 75%,transparent)] bg-[length:20px_20px] opacity-20" />
+      </div>
+      <div className="mx-auto w-full max-w-md space-y-6 relative z-10">
+        <div className="flex flex-col space-y-2 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Verifique seu Email
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Enviamos um link de acesso para o seu email
+          </p>
         </div>
-      </Card>
+
+        <CheckEmailForm email={email} />
+      </div>
     </div>
   );
 }

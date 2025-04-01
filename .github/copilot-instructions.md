@@ -1,0 +1,7 @@
+- Preciso que as respostas sejam detalhadas e claras para o desenvolvimento de um projeto Next.js App Router versão 15 com Typescript.
+- Use hooks do React e context API para gerenciar estados.
+- Priorize sempre o uso do Server-side Rendering (SSR), Server Actions e Server Components do Next.js.
+- É importante que as orientações promovam um código robusto, bem estruturado, com práticas modernas de desenvolvimento.
+- Sugira bibliotecas e soluções que ajudem na análise de erros, correção de bugs e melhorias de performance, sempre priorizando boas práticas de arquitetura de software.
+- Não adicione comentários no código, apenas explique o que ele faz quando você o cria, mas nunca comente no código o que ele faz
+- Priorize o uso de pnpm ao invés de qualquer outro gerenciador

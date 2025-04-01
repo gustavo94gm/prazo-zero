@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/client";
-import { Card } from "primereact/card";
 import * as Typography from "@/app/components/Typography";
+import { Card } from "@/components/ui/card";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
