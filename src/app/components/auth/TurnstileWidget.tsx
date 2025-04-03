@@ -2,6 +2,8 @@
 
 import { useRef, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTurnstile } from "@/app/providers/TurnstileProvider";
+import { LuCircleAlert } from "react-icons/lu";
 
 // Definindo a interface para o objeto Turnstile global
 declare global {
@@ -25,9 +27,12 @@ declare global {
 }
 
 interface TurnstileProps {
-  onTokenChange: (token: string | undefined) => void;
+  onTokenChange?: (token: string | undefined) => void;
   className?: string;
-  refreshToken?: boolean; // Nova prop para forçar refresh do token
+  refreshToken?: boolean; // Prop para forçar refresh do token
+  showSuccessToast?: boolean; // Nova prop para controlar se o toast de sucesso será exibido
+  widgetSize?: "compact" | "normal" | "custom"; // Tamanho do widget
+  theme?: "light" | "dark" | "auto"; // Tema do widget
 }
 
 // Mantenha o ID do widget global para evitar duplicação
@@ -37,11 +42,15 @@ export function TurnstileWidget({
   onTokenChange,
   className = "",
   refreshToken = false,
+  showSuccessToast = false,
+  widgetSize = "normal",
+  theme = "light",
 }: TurnstileProps) {
   const turnstileRef = useRef<HTMLDivElement>(null);
   const [widgetId, setWidgetId] = useState<string | null>(null);
   const [isScriptLoaded, setIsScriptLoaded] = useState(false);
   const [isWidgetRendered, setIsWidgetRendered] = useState(false);
+  const { setToken, isVerified } = useTurnstile();
 
   // Carrega o script do Turnstile apenas uma vez
   useEffect(() => {
@@ -110,17 +119,25 @@ export function TurnstileWidget({
       const newWidgetId = window.turnstile.render(turnstileRef.current, {
         sitekey: siteKey,
         callback: (token) => {
-          onTokenChange(token);
+          onTokenChange?.(token);
+          setToken(token);
+          // Exibe o toast de sucesso apenas se showSuccessToast for true
+          if (showSuccessToast) {
+            toast.success("Verificação concluída com sucesso!");
+          }
         },
         "expired-callback": () => {
-          onTokenChange(undefined);
+          onTokenChange?.(undefined);
+          setToken(undefined);
+          toast.error("Verificação expirada. Por favor, tente novamente.");
         },
         "error-callback": () => {
-          onTokenChange(undefined);
+          onTokenChange?.(undefined);
+          setToken(undefined);
           toast.error("Erro ao verificar que você é humano. Tente novamente.");
         },
-        theme: "light", // Tema do widget (light ou dark)
-        size: "normal", // Tamanho do widget (compact ou normal)
+        theme: theme,
+        size: widgetSize === "custom" ? "normal" : widgetSize, // Tamanho do widget (compact ou normal)
       });
 
       setWidgetId(newWidgetId);
@@ -132,24 +149,18 @@ export function TurnstileWidget({
       console.error("Erro ao renderizar Turnstile:", error);
     }
 
-    // Adicionando estilos personalizados para o iframe do Turnstile
-    // após a renderização para garantir que o iframe exista
     setTimeout(() => {
       if (turnstileRef.current) {
         const iframes = turnstileRef.current.querySelectorAll("iframe");
         iframes.forEach((iframe) => {
-          // Ajustando o tamanho do iframe para corresponder aos campos de entrada h-11
-          iframe.style.height = "44px"; // Equivalente à classe h-11 (44px)
-          iframe.style.width = "100%"; // Ocupar toda a largura disponível
-          iframe.style.margin = "0 auto"; // Centraliza horizontalmente
-          iframe.style.transform = "none"; // Remove a transformação de escala
-
-          // Adiciona uma borda para corresponder aos campos de entrada
-          iframe.style.borderRadius = "0.375rem"; // Equivalente a rounded-md
-          iframe.style.border = "1px solid #e5e5e5"; // Borda similar aos inputs
+          const parentDiv = iframe.parentElement;
+          if (parentDiv) {
+            parentDiv.style.overflow = "hidden";
+            parentDiv.style.borderRadius = "0.375rem";
+          }
         });
       }
-    }, 300); // Pequeno delay para garantir que o iframe foi criado
+    }, 300);
 
     return () => {
       // Limpar o widget quando o efeito for limpo
@@ -165,7 +176,15 @@ export function TurnstileWidget({
         }
       }
     };
-  }, [isScriptLoaded, onTokenChange, isWidgetRendered]);
+  }, [
+    isScriptLoaded,
+    onTokenChange,
+    isWidgetRendered,
+    setToken,
+    showSuccessToast,
+    widgetSize,
+    theme,
+  ]);
 
   // Adicionando useEffect para resetar o widget quando refreshToken mudar
   useEffect(() => {
@@ -173,12 +192,13 @@ export function TurnstileWidget({
       try {
         console.log("Forçando refresh do token Turnstile");
         window.turnstile.reset(widgetId);
-        onTokenChange(undefined); // Limpa o token atual
+        onTokenChange?.(undefined); // Limpa o token atual
+        setToken(undefined);
       } catch (e) {
         console.error("Erro ao resetar widget:", e);
       }
     }
-  }, [refreshToken, widgetId, onTokenChange, isWidgetRendered]);
+  }, [refreshToken, widgetId, onTokenChange, isWidgetRendered, setToken]);
 
   // Limpa o widget quando o componente for desmontado
   useEffect(() => {
@@ -199,12 +219,25 @@ export function TurnstileWidget({
   }, [widgetId]);
 
   return (
-    <div
-      ref={turnstileRef}
-      id="turnstile-container"
-      className={`flex justify-center items-center my-4 ${className}`}
-      style={{ minHeight: "70px" }}
-    />
+    <div className="space-y-2">
+      <div
+        ref={turnstileRef}
+        id="turnstile-container"
+        className={`flex justify-center items-center my-4 ${className}`}
+        style={{
+          minHeight: widgetSize === "compact" ? "65px" : "70px",
+          width: "auto",
+          transition: "all 0.3s ease",
+        }}
+      />
+
+      {!isVerified && (
+        <div className="flex items-center gap-2 text-amber-600 bg-amber-50 px-3 py-2 rounded-md text-sm">
+          <LuCircleAlert size={16} />
+          <span>Você precisa verificar que não é um robô para prosseguir.</span>
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -23,6 +23,7 @@ import { FcGoogle } from "react-icons/fc";
 import toast from "react-hot-toast";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { createEmailParam } from "@/app/lib/params";
+import { useTurnstile } from "@/app/providers/TurnstileProvider";
 
 const loginSchema = z.object({
   email: z.string().email("Email inválido"),
@@ -36,6 +37,7 @@ type SupportedProvider = "google";
 export default function SignInForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { isVerified, token } = useTurnstile();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -48,15 +50,22 @@ export default function SignInForm() {
   // Handler para atualizar o token do Turnstile no formulário
   const handleTurnstileToken = (token: string | undefined) => {
     form.setValue("turnstileToken", token);
+    if (token) {
+      toast.success("Verificação concluída com sucesso!", {
+        position: "top-right",
+      });
+    }
   };
 
   async function onSubmit(values: LoginFormValues) {
+    if (!isVerified || !token) {
+      toast.error("Por favor, complete a verificação de segurança primeiro");
+      return;
+    }
+
     setLoading(true);
     try {
-      const result = await signInWithMagicLink(
-        values.email,
-        values.turnstileToken
-      );
+      const result = await signInWithMagicLink(values.email, token);
 
       if (!result.success) {
         toast.error(result.error || "Erro ao enviar o link de acesso");
@@ -77,9 +86,17 @@ export default function SignInForm() {
   }
 
   async function handleSocialLogin(provider: SupportedProvider) {
+    if (!isVerified || !token) {
+      toast.error("Por favor, complete a verificação de segurança primeiro");
+      return;
+    }
+
     setLoading(true);
     try {
-      const result = await signInWithProviderAction(provider as Provider);
+      const result = await signInWithProviderAction(
+        provider as Provider,
+        token
+      );
 
       if (result?.error) {
         toast.error(result.error);
@@ -104,7 +121,7 @@ export default function SignInForm() {
           variant="googleLoginButton"
           className="w-full h-11"
           onClick={() => handleSocialLogin("google")}
-          disabled={loading}
+          disabled={loading || !isVerified}
         >
           {loading ? (
             <LuLoader className="mr-2 animate-spin" />
@@ -154,7 +171,7 @@ export default function SignInForm() {
             type="submit"
             variant="entrarButton"
             className="w-full h-11"
-            disabled={loading}
+            disabled={loading || !isVerified}
           >
             {loading ? (
               <>

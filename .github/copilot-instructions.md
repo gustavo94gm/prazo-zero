@@ -5,3 +5,5 @@
 - Sugira bibliotecas e soluções que ajudem na análise de erros, correção de bugs e melhorias de performance, sempre priorizando boas práticas de arquitetura de software.
 - Não adicione comentários no código, apenas explique o que ele faz quando você o cria, mas nunca comente no código o que ele faz
 - Priorize o uso de pnpm ao invés de qualquer outro gerenciador
+- Para as mensagens de commits, sempre escreva em português brasileiro
+- Sempre nas mensagens de commits descreva o que foi feito como um resumo sobre cada arquivo

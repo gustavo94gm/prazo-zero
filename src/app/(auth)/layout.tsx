@@ -1,19 +1,14 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/app/lib/supabase/server";
+"use client";
 
-export default async function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const supabase = await createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+import { ReactNode } from "react";
+import { TurnstileProvider } from "@/app/providers/TurnstileProvider";
+import { Toaster } from "react-hot-toast";
 
-  if (session) {
-    redirect("/home");
-  }
-
-  return <div className="min-h-screen">{children}</div>;
+export default function AuthLayout({ children }: { children: ReactNode }) {
+  return (
+    <TurnstileProvider>
+      {children}
+      <Toaster position="top-right" />
+    </TurnstileProvider>
+  );
 }

@@ -22,6 +22,8 @@ import { useRouter } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
 import toast from "react-hot-toast";
 import { TurnstileWidget } from "./TurnstileWidget";
+import { useTurnstile } from "@/app/providers/TurnstileProvider";
+import { createEmailParam } from "@/app/lib/params";
 
 const signUpSchema = z.object({
   name: z.string().min(3, "O seu nome deve ter pelo menos 3 caracteres"),
@@ -36,6 +38,7 @@ type SupportedProvider = "google";
 export default function SignUpForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { isVerified, token } = useTurnstile();
 
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
@@ -49,17 +52,25 @@ export default function SignUpForm() {
   // Handler para atualizar o token do Turnstile no formulário
   const handleTurnstileToken = (token: string | undefined) => {
     form.setValue("turnstileToken", token);
+    if (token) {
+      toast.success("Verificação concluída com sucesso!", {
+        position: "top-right",
+      });
+    }
   };
 
   async function onSubmit(values: SignUpFormValues) {
+    if (!isVerified || !token) {
+      toast.error("Por favor, complete a verificação de segurança primeiro");
+      return;
+    }
+
     setLoading(true);
     try {
       const formData = new FormData();
-      Object.entries(values).forEach(([key, value]) => {
-        if (value !== undefined) {
-          formData.append(key, value);
-        }
-      });
+      formData.append("name", values.name);
+      formData.append("email", values.email);
+      formData.append("turnstileToken", token);
 
       const result = await signUpAction(formData);
 
@@ -70,8 +81,9 @@ export default function SignUpForm() {
           result.message || "Verifique seu email para acessar sua conta."
         );
 
-        // Redirecionar para a página de verificação de email dentro do grupo de rotas (auth)
-        router.push(`/check-email?email=${encodeURIComponent(values.email)}`);
+        // Redirecionar para a página de verificação de email usando o serializador
+        const encodedEmail = createEmailParam.encode(values.email);
+        router.push(`/check-email?e=${encodedEmail}`);
       }
     } catch (error) {
       console.error("Erro durante o cadastro:", error);
@@ -82,9 +94,17 @@ export default function SignUpForm() {
   }
 
   async function handleSocialLogin(provider: SupportedProvider) {
+    if (!isVerified || !token) {
+      toast.error("Por favor, complete a verificação de segurança primeiro");
+      return;
+    }
+
     setLoading(true);
     try {
-      const result = await signInWithProviderAction(provider as Provider);
+      const result = await signInWithProviderAction(
+        provider as Provider,
+        token
+      );
 
       if (result?.error) {
         toast.error(result.error);
@@ -109,7 +129,7 @@ export default function SignUpForm() {
           variant="googleLoginButton"
           className="w-full h-11"
           onClick={() => handleSocialLogin("google")}
-          disabled={loading}
+          disabled={loading || !isVerified}
         >
           {loading ? (
             <LuLoader className="mr-2 animate-spin" />
@@ -173,7 +193,7 @@ export default function SignUpForm() {
             type="submit"
             variant="entrarButton"
             className="w-full h-11"
-            disabled={loading}
+            disabled={loading || !isVerified}
           >
             {loading ? (
               <>

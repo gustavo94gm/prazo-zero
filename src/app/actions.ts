@@ -143,7 +143,10 @@ export async function resetPasswordAction(formData: FormData) {
   };
 }
 
-export async function signInWithProviderAction(provider: Provider) {
+export async function signInWithProviderAction(
+  provider: Provider,
+  captchaToken?: string
+) {
   const supabase = await createClient();
 
   const redirectURL =
