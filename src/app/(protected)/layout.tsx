@@ -1,13 +1,11 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebarContainer } from "./components/app-sidebar-container";
-import Header from "./components/Header";
 import { getProdutos } from "@/services/produtos";
 import { QueryClient, dehydrate } from "@tanstack/react-query";
 import { ReactQueryProvider } from "@/components/providers/react-query-provider";
-import { Suspense } from "react";
-import { ResponsiveLayout } from "./components/responsive-layout";
+import { AppSidebarContainer } from "./components/app-sidebar-container";
+import { AppNavbarContainer } from "./components/app-navbar-container";
+import { SidebarProvider } from "@/components/ui/sidebar";
 
 export default async function ProtectedLayout({
   children,
@@ -23,7 +21,6 @@ export default async function ProtectedLayout({
     redirect("/sign-in");
   }
 
-  // Pré-carrega os dados dos produtos no servidor
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery({
     queryKey: ["produtos"],
@@ -33,15 +30,15 @@ export default async function ProtectedLayout({
   return (
     <ReactQueryProvider dehydratedState={dehydrate(queryClient)}>
       <SidebarProvider>
-        <AppSidebarContainer />
-        <ResponsiveLayout>
-          <Suspense fallback={null}>
-            <Header />
-          </Suspense>
-          <main className="flex-1 p-6 transition-all duration-200">
-            {children}
-          </main>
-        </ResponsiveLayout>
+        <div className="flex h-screen overflow-hidden">
+          <AppSidebarContainer />
+          <div className="flex flex-1 flex-col overflow-hidden">
+            <AppNavbarContainer />
+            <main className="flex-1 overflow-y-auto p-6 transition-all duration-200">
+              {children}
+            </main>
+          </div>
+        </div>
       </SidebarProvider>
     </ReactQueryProvider>
   );

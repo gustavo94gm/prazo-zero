@@ -1,6 +1,8 @@
 "use client";
 
 import { LuChevronRight } from "react-icons/lu";
+import { usePathname } from "next/navigation"; // Importar usePathname
+import Link from "next/link";
 
 import {
   Collapsible,
@@ -17,7 +19,6 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
-import Link from "next/link";
 
 export function NavMain({
   items,
@@ -26,22 +27,26 @@ export function NavMain({
     title: string;
     url: string;
     icon?: React.ElementType;
-    isActive?: boolean;
     items?: {
       title: string;
       url: string;
     }[];
   }[];
 }) {
+  const pathname = usePathname(); // Obter o pathname atual
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Plataforma</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
+          const isActive = pathname === item.url; // Verificar se o item principal está ativo
+
           // Se não tiver subitens, renderiza como link direto
           if (!item.items?.length) {
             return (
-              <SidebarMenuItem key={item.title}>
+              <SidebarMenuItem key={item.title} isActive={isActive}>
+                {/* Passar isActive para o item */}
                 <SidebarMenuButton asChild tooltip={item.title}>
                   <Link href={item.url}>
                     {item.icon && <item.icon />}
@@ -53,9 +58,21 @@ export function NavMain({
           }
 
           // Se tiver subitens, renderiza como dropdown
+          // Verificar se algum subitem está ativo
+          const isSubItemActive = item.items.some(
+            (sub) => pathname === sub.url
+          );
+
           return (
-            <Collapsible key={item.title} asChild className="group/collapsible">
-              <SidebarMenuItem>
+            <Collapsible
+              key={item.title}
+              asChild
+              className="group/collapsible"
+              defaultOpen={isSubItemActive}
+            >
+              {/* Abrir se subitem ativo */}
+              <SidebarMenuItem isActive={isSubItemActive}>
+                {/* Marcar como ativo se subitem ativo */}
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton tooltip={item.title}>
                     {item.icon && <item.icon />}
@@ -65,15 +82,22 @@ export function NavMain({
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <SidebarMenuSub>
-                    {item.items?.map((subItem) => (
-                      <SidebarMenuSubItem key={subItem.title}>
-                        <SidebarMenuSubButton asChild>
-                          <Link href={subItem.url}>
-                            <span>{subItem.title}</span>
-                          </Link>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
+                    {item.items?.map((subItem) => {
+                      const isCurrentSubItemActive = pathname === subItem.url;
+                      return (
+                        <SidebarMenuSubItem
+                          key={subItem.title}
+                          isActive={isCurrentSubItemActive}
+                        >
+                          {/* Passar isActive para o subitem */}
+                          <SidebarMenuSubButton asChild>
+                            <Link href={subItem.url}>
+                              <span>{subItem.title}</span>
+                            </Link>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      );
+                    })}
                   </SidebarMenuSub>
                 </CollapsibleContent>
               </SidebarMenuItem>
