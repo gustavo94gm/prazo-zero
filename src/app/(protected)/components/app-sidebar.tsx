@@ -62,8 +62,8 @@ const data = {
       url: "#",
       icon: LuSettings,
       items: [
-        { title: "Settings", url: "/settings" },
-        { title: "Profile", url: "/profile" },
+        { title: "Configurações Gerais", url: "/settings" },
+        { title: "Perfil do Usuário", url: "/profile" },
       ],
     },
     {
@@ -72,7 +72,7 @@ const data = {
       icon: TbEaseInOutControlPoints,
       items: [
         {
-          title: "Tabela de Produtos",
+          title: "Tabela de Produtos Cadastrados",
           url: "/controle",
         },
       ],
