@@ -60,7 +60,9 @@ export function NavMain({
           // Se tiver subitens, renderiza como dropdown
           // Verificar se algum subitem está ativo
           const isSubItemActive = item.items.some(
-            (sub) => pathname === sub.url || (pathname?.startsWith(sub.url) && sub.url !== '#')
+            (sub) =>
+              pathname === sub.url ||
+              (pathname?.startsWith(sub.url) && sub.url !== "#")
           );
 
           return (
@@ -93,7 +95,9 @@ export function NavMain({
                           {/* Passar isActive para o subitem */}
                           <SidebarMenuSubButton asChild className="w-full">
                             <Link href={subItem.url} className="flex w-full">
-                              <span className="break-words whitespace-normal mr-7">{subItem.title}</span>
+                              <span className="break-words mt-1 whitespace-normal mr-7">
+                                {subItem.title}
+                              </span>
                             </Link>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>

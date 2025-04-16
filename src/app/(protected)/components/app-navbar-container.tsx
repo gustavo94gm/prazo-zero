@@ -12,12 +12,6 @@ export async function AppNavbarContainer() {
     return null;
   }
 
-  const userData = {
-    name:
-      user.user_metadata?.full_name || user.email?.split("@")[0] || "Usuário",
-    email: user.email || null,
-    avatar_url: user.user_metadata?.avatar_url || null,
-  };
-
-  return <AppNavbar user={userData} />;
+  // O usuário está autenticado, mas não precisamos passar dados para a navbar
+  return <AppNavbar />;
 }

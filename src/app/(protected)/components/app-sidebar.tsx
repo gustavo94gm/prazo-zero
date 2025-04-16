@@ -75,6 +75,10 @@ const data = {
           title: "Tabela de Produtos Cadastrados",
           url: "/controle",
         },
+        {
+          title: "Avisos de Validade de Produtos",
+          url: "/avisos",
+        },
       ],
     },
   ],
@@ -105,10 +109,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const { isCollapsed } = useSidebar();
   return (
     <Sidebar collapsible="icon" {...props}>
-      <div className="flex h-14 items-center border-b px-4 lg:h-[60px]">
-        <LiaCalendarSolid
-          className={`font-bold text-primary ${isCollapsed ? "w-96" : ""}`}
-        />
+      <div
+        className={`flex h-14 items-center border-b lg:h-[60px] ${
+          isCollapsed ? "px-2" : "px-1"
+        }`}
+      >
+        <LiaCalendarSolid size={isCollapsed ? 32 : 40} />
         <Typography.H3
           className={`ml-2 text-lg font-bold text-primary ${
             isCollapsed ? "hidden" : ""

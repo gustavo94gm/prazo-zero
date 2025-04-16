@@ -149,6 +149,13 @@ export async function signInWithProviderAction(
 ) {
   const supabase = await createClient();
 
+  // Se um token de captcha foi fornecido, podemos validá-lo manualmente aqui
+  // antes de prosseguir com a autenticação OAuth
+  if (captchaToken) {
+    // A validação aconteceu no frontend, mas poderíamos implementar
+    // uma validação adicional no servidor se necessário
+  }
+
   const redirectURL =
     process.env.NODE_ENV === "production"
       ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`

@@ -1,45 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { LuMenu, LuPanelLeft, LuSearch, LuX } from "react-icons/lu";
+import { LuMenu, LuPanelLeft, LuSearch } from "react-icons/lu";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ModeToggle } from "@/components/mode-toggle";
 import NotificationsDropdown from "@/app/(protected)/components/notifications-dropdown";
 
-interface User {
-  name: string | null;
-  email: string | null;
-  avatar_url: string | null;
-}
-
-interface AppNavbarProps {
-  user: User;
-}
-
-export function AppNavbar({ user }: AppNavbarProps) {
-  const { state, toggleSidebar, isMobile, openMobile, setOpenMobile } =
-    useSidebar();
-
-  const userInitials = React.useMemo(() => {
-    if (user.name) {
-      return user.name
-        .split(" ")
-        .map((name) => name[0])
-        .join("")
-        .toUpperCase()
-        .substring(0, 2);
-    }
-
-    return user.email ? user.email[0].toUpperCase() : "U";
-  }, [user.name, user.email]);
+export function AppNavbar() {
+  const { state, toggleSidebar, setOpenMobile } = useSidebar();
 
   return (
-    <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+    <header className="flex h-14 items-center gap-4 border-b bg-background px-2 lg:h-[60px]">
       <Button
         variant="ghost"
         size="icon"
@@ -52,8 +26,7 @@ export function AppNavbar({ user }: AppNavbarProps) {
 
       <Button
         variant="ghost"
-        size="icon"
-        className={cn("hidden md:flex")}
+        className={cn("hidden md:flex items-center gap-2")}
         onClick={toggleSidebar}
       >
         <LuPanelLeft
@@ -62,23 +35,23 @@ export function AppNavbar({ user }: AppNavbarProps) {
             state === "collapsed" && "rotate-180"
           )}
         />
+        <span className="text-sm font-medium">
+          {state === "collapsed" ? "Abrir menu" : "Minimizar menu"}
+        </span>
         <span className="sr-only">Alternar sidebar</span>
       </Button>
 
-      <div className="flex-1">
+      <div className="flex items-center gap-2 ml-auto">
         <form>
           <div className="relative">
             <LuSearch className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              type="search"
+              type="text"
               placeholder="Pesquisar..."
               className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[300px]"
             />
           </div>
         </form>
-      </div>
-
-      <div className="flex items-center gap-2">
         <ModeToggle />
         <NotificationsDropdown />
       </div>
