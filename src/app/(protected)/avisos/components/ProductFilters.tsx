@@ -1,4 +1,9 @@
+import { Input } from "@/components/ui/input";
 import React, { useState } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { LuArrowDown, LuArrowUp } from "react-icons/lu";
 
 export type FilterOptions = {
   status: "all" | "normal" | "near_expiration" | "expired";
@@ -29,19 +34,7 @@ export function ProductFilters({
     });
   };
 
-  const handleSortByChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onFilterChange({
-      ...filters,
-      sortBy: e.target.value as FilterOptions["sortBy"],
-    });
-  };
-
-  const handleSortOrderChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onFilterChange({
-      ...filters,
-      sortOrder: e.target.value as FilterOptions["sortOrder"],
-    });
-  };
+  // Não precisamos mais desses manipuladores, pois usaremos o onValueChange diretamente no componente Select
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onFilterChange({
@@ -67,10 +60,10 @@ export function ProductFilters({
           >
             Buscar produto
           </label>
-          <input
+          <Input
             type="text"
             id="search"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none"
             placeholder="Nome do produto, lote, EAN..."
             value={filters.search}
             onChange={handleSearchChange}
@@ -83,112 +76,114 @@ export function ProductFilters({
           >
             Status
           </label>
-          <select
-            id="status"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            <Select
             value={filters.status}
-            onChange={handleStatusChange}
-          >
-            <option value="all">Todos</option>
-            <option value="normal">Normais</option>
-            <option value="near_expiration">Próximos ao Vencimento</option>
-            <option value="expired">Vencidos</option>
-          </select>
+            onValueChange={(value) => 
+              onFilterChange({
+              ...filters,
+              status: value as FilterOptions["status"],
+              })
+            }
+            >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Selecione o status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="normal">Normais</SelectItem>
+              <SelectItem value="near_expiration">Próximos ao Vencimento</SelectItem>
+              <SelectItem value="expired">Vencidos</SelectItem>
+            </SelectContent>
+            </Select>
         </div>
       </div>
 
       <div className="flex justify-between items-center mt-2">
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
-          className="text-sm text-indigo-600 hover:text-indigo-800 flex items-center"
+          className="text-sm text-emerald-600 hover:text-emerald-800 flex items-center"
         >
           {isAdvancedFiltersOpen ? (
             <>
               <span className="mr-1">Ocultar filtros avançados</span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              <LuArrowUp />
             </>
           ) : (
             <>
               <span className="mr-1">Mostrar filtros avançados</span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
+              <LuArrowDown />
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       {isAdvancedFiltersOpen && (
         <div className="mt-4 border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label
+            <Label
               htmlFor="sortBy"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
               Ordenar por
-            </label>
-            <select
-              id="sortBy"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            </Label>
+            <Select
               value={filters.sortBy}
-              onChange={handleSortByChange}
+              onValueChange={(value) => 
+                onFilterChange({
+                ...filters,
+                sortBy: value as FilterOptions["sortBy"],
+                })
+              }
             >
-              <option value="name">Nome</option>
-              <option value="expiration_date">Data de Validade</option>
-              <option value="stock">Quantidade em Estoque</option>
-            </select>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Ordenar por" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="name">Nome</SelectItem>
+                <SelectItem value="expiration_date">Data de Validade</SelectItem>
+                <SelectItem value="stock">Quantidade em Estoque</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div>
-            <label
+            <Label
               htmlFor="sortOrder"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
               Ordem
-            </label>
-            <select
-              id="sortOrder"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            </Label>
+            <Select
               value={filters.sortOrder}
-              onChange={handleSortOrderChange}
+              onValueChange={(value) => 
+                onFilterChange({
+                ...filters,
+                sortOrder: value as FilterOptions["sortOrder"],
+                })
+              }
             >
-              <option value="asc">Crescente</option>
-              <option value="desc">Decrescente</option>
-            </select>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Ordem" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="asc">Crescente</SelectItem>
+                <SelectItem value="desc">Decrescente</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div>
-            <label
+            <Label
               htmlFor="alertDays"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
               Dias para alertar
-            </label>
-            <input
+            </Label>
+            <Input
               type="number"
               id="alertDays"
               min="1"
               max="365"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none"
               value={alertDays}
               onChange={handleAlertDaysChange}
             />

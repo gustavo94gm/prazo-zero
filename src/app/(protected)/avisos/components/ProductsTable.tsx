@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { ProductStatusBadge } from "@/app/(protected)/avisos/components/ProductStatusBadge";
 import { formatDateBR } from "@/utils/dateUtils";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface ProductWithStatus {
   id: number;
@@ -81,54 +89,29 @@ export function ProductsTable({
   return (
     <div className="bg-white shadow-md rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Produto
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Validade
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Lote
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Estoque
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Status
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-gray-50">
+              <TableHead className="uppercase">Produto</TableHead>
+              <TableHead className="uppercase">Validade</TableHead>
+              <TableHead className="uppercase">Lote</TableHead>
+              <TableHead className="uppercase">Estoque</TableHead>
+              <TableHead className="uppercase">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {products.map((product) => (
               <React.Fragment key={product.id}>
-                <tr
-                  className={`hover:bg-gray-50 cursor-pointer transition-colors ${
+                <TableRow 
+                  className={`cursor-pointer ${
                     expandedProductId === product.id ? "bg-indigo-50" : ""
                   }`}
                   onClick={() => handleRowClick(product)}
                 >
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <TableCell>
                     <div className="flex items-center">
                       <div>
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="font-medium text-gray-900">
                           {product.nome_do_produto}
                         </div>
                         <div className="text-xs text-gray-500">
@@ -136,30 +119,30 @@ export function ProductsTable({
                         </div>
                       </div>
                     </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-gray-900">
                       {formatDateBR(product.data_de_validade_do_produto)}
                     </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-gray-900">
                       {product.lote_do_produto || "N/A"}
                     </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  </TableCell>
+                  <TableCell className="text-gray-900">
                     {product.quantidade_em_estoque}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  </TableCell>
+                  <TableCell>
                     <ProductStatusBadge
                       status={product.status}
                       daysUntilExpiration={product.daysUntilExpiration}
                     />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
                 {expandedProductId === product.id && (
-                  <tr className="bg-gray-50">
-                    <td colSpan={5} className="px-6 py-4">
+                  <TableRow className="bg-gray-50">
+                    <TableCell colSpan={5}>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div>
                           <h4 className="font-semibold text-gray-700 mb-2">
@@ -251,13 +234,13 @@ export function ProductsTable({
                           Fechar
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
               </React.Fragment>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );
