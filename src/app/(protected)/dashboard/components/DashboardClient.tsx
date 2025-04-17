@@ -5,8 +5,6 @@ import { useProductStore } from "@/store/useProductStore";
 import { useAlertDays } from "@/hooks/useAlertDays";
 
 // Importando todos os componentes do dashboard
-import { ExpiringProductsList } from "./ExpiringProductsList";
-import { ProductExpirationChart } from "./ProductExpirationChart";
 import { RecentActivitiesLog } from "./RecentActivitiesLog";
 
 export default function DashboardClient() {
@@ -108,20 +106,7 @@ export default function DashboardClient() {
   };
 
   return (
-    <div className="grid gap-6">
-      {/* Seções em grade */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Gráfico de distribuição de validade */}
-        <ProductExpirationChart products={products} />
-
-        {/* Lista de produtos expirando */}
-        <ExpiringProductsList
-          products={[...notifications.expired, ...notifications.nearExpiration]}
-          limit={5}
-          showExpired={true}
-        />
-      </div>
-
+    <div className="container mx-auto py-6 space-y-6">
       {/* Logs de atividades recentes */}
       <RecentActivitiesLog activities={activities} />
     </div>
