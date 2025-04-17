@@ -127,7 +127,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       <TeamSwitcher teams={data.teams} />
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

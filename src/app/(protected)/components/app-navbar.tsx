@@ -15,7 +15,7 @@ export function AppNavbar() {
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-background px-2 lg:h-[60px]">
       <Button
-        variant="ghost"
+        variant="outline"
         size="icon"
         className={cn("md:hidden")}
         onClick={() => setOpenMobile(true)}
@@ -25,7 +25,7 @@ export function AppNavbar() {
       </Button>
 
       <Button
-        variant="ghost"
+        variant="outline"
         className={cn("hidden md:flex items-center gap-2")}
         onClick={toggleSidebar}
       >

@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { LuPackageSearch } from "react-icons/lu";
 
 interface ProductWithStatus {
   id: number;
@@ -60,21 +61,8 @@ export function ProductsTable({
 
   if (products.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6 text-center">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-12 w-12 mx-auto text-gray-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M12 14a7 7 0 110-14 7 7 0 010 14z"
-          />
-        </svg>
+      <div className="bg-white rounded-lg shadow-md p-6 flex flex-col items-center ">
+        <LuPackageSearch className="w-10 h-10 text-gray-500" />
         <h3 className="mt-2 text-lg font-medium text-gray-900">
           Nenhum produto encontrado
         </h3>
@@ -102,7 +90,7 @@ export function ProductsTable({
           <TableBody>
             {products.map((product) => (
               <React.Fragment key={product.id}>
-                <TableRow 
+                <TableRow
                   className={`cursor-pointer ${
                     expandedProductId === product.id ? "bg-indigo-50" : ""
                   }`}

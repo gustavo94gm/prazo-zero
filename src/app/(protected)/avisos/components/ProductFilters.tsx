@@ -1,6 +1,12 @@
 import { Input } from "@/components/ui/input";
 import React, { useState } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
@@ -26,15 +32,6 @@ export function ProductFilters({
   onAlertDaysChange,
 }: ProductFiltersProps) {
   const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(false);
-
-  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onFilterChange({
-      ...filters,
-      status: e.target.value as FilterOptions["status"],
-    });
-  };
-
-  // Não precisamos mais desses manipuladores, pois usaremos o onValueChange diretamente no componente Select
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onFilterChange({
@@ -76,25 +73,27 @@ export function ProductFilters({
           >
             Status
           </label>
-            <Select
+          <Select
             value={filters.status}
-            onValueChange={(value) => 
+            onValueChange={(value) =>
               onFilterChange({
-              ...filters,
-              status: value as FilterOptions["status"],
+                ...filters,
+                status: value as FilterOptions["status"],
               })
             }
-            >
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Selecione o status" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="normal">Normais</SelectItem>
-              <SelectItem value="near_expiration">Próximos ao Vencimento</SelectItem>
+              <SelectItem value="near_expiration">
+                Próximos ao Vencimento
+              </SelectItem>
               <SelectItem value="expired">Vencidos</SelectItem>
             </SelectContent>
-            </Select>
+          </Select>
         </div>
       </div>
 
@@ -129,10 +128,10 @@ export function ProductFilters({
             </Label>
             <Select
               value={filters.sortBy}
-              onValueChange={(value) => 
+              onValueChange={(value) =>
                 onFilterChange({
-                ...filters,
-                sortBy: value as FilterOptions["sortBy"],
+                  ...filters,
+                  sortBy: value as FilterOptions["sortBy"],
                 })
               }
             >
@@ -141,7 +140,9 @@ export function ProductFilters({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="name">Nome</SelectItem>
-                <SelectItem value="expiration_date">Data de Validade</SelectItem>
+                <SelectItem value="expiration_date">
+                  Data de Validade
+                </SelectItem>
                 <SelectItem value="stock">Quantidade em Estoque</SelectItem>
               </SelectContent>
             </Select>
@@ -155,10 +156,10 @@ export function ProductFilters({
             </Label>
             <Select
               value={filters.sortOrder}
-              onValueChange={(value) => 
+              onValueChange={(value) =>
                 onFilterChange({
-                ...filters,
-                sortOrder: value as FilterOptions["sortOrder"],
+                  ...filters,
+                  sortOrder: value as FilterOptions["sortOrder"],
                 })
               }
             >

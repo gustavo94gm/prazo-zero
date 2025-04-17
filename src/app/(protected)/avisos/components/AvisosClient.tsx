@@ -187,7 +187,7 @@ export default function AvisosClient() {
         </div>
       </div>
 
-      <div className="flex-grow flex flex-col">
+      <div className="flex-grow flex flex-col pb-10">
         <ProductsTable
           products={filteredProducts}
           isLoading={isLoading}
