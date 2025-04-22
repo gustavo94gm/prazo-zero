@@ -1,20 +1,24 @@
-import { getProdutos } from "@/services/produtos"
-import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query'
-import { Suspense } from 'react'
-import { TableSkeleton } from './components/table-skeleton'
-import { ProdutosDataTable } from './components/ProdutosDataTable'
+import { getProdutos } from "@/services/produtos";
+import {
+  HydrationBoundary,
+  QueryClient,
+  dehydrate,
+} from "@tanstack/react-query";
+import { Suspense } from "react";
+import { TableSkeleton } from "./components/table-skeleton";
+import { ProdutosDataTable } from "./components/ProdutosDataTable";
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function ControleDeValidade() {
-  const queryClient = new QueryClient()
-  
+  const queryClient = new QueryClient();
+
   await queryClient.prefetchQuery({
-    queryKey: ['produtos'],
+    queryKey: ["produtos"],
     queryFn: getProdutos,
-    staleTime: 0
-  })
+    staleTime: 0,
+  });
 
   return (
     <div className="container mx-auto py-10">
@@ -24,5 +28,5 @@ export default async function ControleDeValidade() {
         </HydrationBoundary>
       </Suspense>
     </div>
-  )
+  );
 }

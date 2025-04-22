@@ -8,20 +8,26 @@ import {
   LuGalleryVerticalEnd,
   LuMap,
   LuChartPie,
+  LuLayoutDashboard,
+  LuUsers,
+  LuSettings,
 } from "react-icons/lu";
 import { TbEaseInOutControlPoints } from "react-icons/tb";
-import { LuSettings2, LuHouse } from "react-icons/lu";
 import { NavMain } from "@/app/(protected)/components/nav-main";
-import { NavProjects } from "@/app/(protected)/components/nav-projects";
+// import { NavProjects } from "@/app/(protected)/components/nav-projects";
 import { NavUser } from "@/app/(protected)/components/nav-user";
 import { TeamSwitcher } from "@/app/(protected)/components/team-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarHeader,
   SidebarRail,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { LiaCalendarSolid } from "react-icons/lia";
+import * as Typography from "@/app/components/Typography";
+import { useSidebar } from "@/components/ui/sidebar";
+import { AiOutlineHome } from "react-icons/ai";
 
 interface User {
   name: string | null;
@@ -48,39 +54,30 @@ const data = {
     },
   ],
   navMain: [
+    { title: "Home", url: "/home", icon: AiOutlineHome },
+    { title: "Dashboard", url: "/dashboard", icon: LuLayoutDashboard },
+    { title: "Usuários", url: "/users", icon: LuUsers },
     {
-      title: "Página Inicial",
-      url: "/home",
-      icon: LuHouse,
+      title: "Configurações",
+      url: "#",
+      icon: LuSettings,
+      items: [
+        { title: "Configurações Gerais", url: "/settings" },
+        { title: "Perfil do Usuário", url: "/profile" },
+      ],
     },
     {
       title: "Controle de Produtos",
       url: "#",
       icon: TbEaseInOutControlPoints,
-      isActive: true,
       items: [
         {
-          title: "Tabela de Produtos",
+          title: "Tabela de Produtos Cadastrados",
           url: "/controle",
         },
-      ],
-    },
-    {
-      title: "Configurações",
-      url: "#",
-      icon: LuSettings2,
-      items: [
         {
-          title: "Geral",
-          url: "#",
-        },
-        {
-          title: "Usuários",
-          url: "#",
-        },
-        {
-          title: "Proteção de conta",
-          url: "#",
+          title: "Avisos de Validade de Produtos",
+          url: "/avisos",
         },
       ],
     },
@@ -109,14 +106,28 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 }
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
+  const { isCollapsed } = useSidebar();
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
-      </SidebarHeader>
+      <div
+        className={`flex h-14 items-center border-b lg:h-[60px] ${
+          isCollapsed ? "px-2" : "px-1"
+        }`}
+      >
+        <LiaCalendarSolid size={isCollapsed ? 32 : 40} />
+        <Typography.H3
+          className={`ml-2 text-lg font-bold text-primary ${
+            isCollapsed ? "hidden" : ""
+          }`}
+        >
+          Prazo-zero
+        </Typography.H3>
+      </div>
+      <SidebarSeparator className="mt-0" />
+      <TeamSwitcher teams={data.teams} />
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

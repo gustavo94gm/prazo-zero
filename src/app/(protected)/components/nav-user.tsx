@@ -26,16 +26,15 @@ interface NavUserProps {
 }
 
 export function NavUser({ user }: NavUserProps) {
-  const { state } = useSidebar();
-  const isCollapsed = state === "collapsed";
+  const { isCollapsed } = useSidebar();
 
   const initials = user.name
     ? user.name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-    : '?'
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+    : "?";
 
   return (
     <DropdownMenu>
@@ -46,7 +45,10 @@ export function NavUser({ user }: NavUserProps) {
           data-collapsed={isCollapsed}
         >
           <Avatar className="shrink-0 w-9 h-9">
-            <AvatarImage src={user.avatar_url || undefined} alt={user.name || ''} />
+            <AvatarImage
+              src={user.avatar_url || undefined}
+              alt={user.name || ""}
+            />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           {!isCollapsed && (
