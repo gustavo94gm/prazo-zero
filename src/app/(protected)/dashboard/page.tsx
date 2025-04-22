@@ -1,6 +1,5 @@
 import React, { Suspense } from "react";
 import DashboardClient from "./components/DashboardClient";
-import { LuLayoutDashboard } from "react-icons/lu";
 
 // Configurações do Next.js para renderização da página
 export const dynamic = "force-dynamic";

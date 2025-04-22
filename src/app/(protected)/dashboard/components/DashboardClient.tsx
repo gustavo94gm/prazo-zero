@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useProductStore } from "@/store/useProductStore";
-import { useAlertDays } from "@/hooks/useAlertDays";
 
 // Importando todos os componentes do dashboard
 import { RecentActivitiesLog } from "./RecentActivitiesLog";
@@ -10,13 +9,9 @@ import { RecentActivitiesLog } from "./RecentActivitiesLog";
 export default function DashboardClient() {
   const {
     products,
-    notifications,
-    isLoading,
     initializeRealtimeSubscription,
     syncProductsFromDB,
   } = useProductStore();
-  const { alertDays } = useAlertDays();
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Simulando logs de atividades recentes (em um sistema real, isso viria de uma API)
   const [activities, setActivities] = useState<
@@ -74,38 +69,7 @@ export default function DashboardClient() {
     );
   }, [products]);
 
-  // Calcular estatísticas do dashboard
-  const dashboardStats = React.useMemo(() => {
-    const expired = notifications.expired.length;
-    const nearExpiration = notifications.nearExpiration.length;
-    const normal = products.length - expired - nearExpiration;
-
-    // Cálculo do valor total do estoque (simulado)
-    const averageProductPrice = 25; // Valor médio de cada produto em R$
-    const totalStockValue = products.reduce((sum, product) => {
-      return sum + product.quantidade_em_estoque * averageProductPrice;
-    }, 0);
-
-    return {
-      total: products.length,
-      expired,
-      nearExpiration,
-      normal,
-      totalStockValue,
-    };
-  }, [products, notifications]);
-
-  // Função para atualizar os dados
-  const handleRefreshData = async () => {
-    setIsRefreshing(true);
-    try {
-      await syncProductsFromDB();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
-  return (
+    return (
     <div className="container mx-auto py-6 space-y-6">
       {/* Logs de atividades recentes */}
       <RecentActivitiesLog activities={activities} />

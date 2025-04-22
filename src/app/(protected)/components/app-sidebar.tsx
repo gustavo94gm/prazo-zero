@@ -14,7 +14,7 @@ import {
 } from "react-icons/lu";
 import { TbEaseInOutControlPoints } from "react-icons/tb";
 import { NavMain } from "@/app/(protected)/components/nav-main";
-import { NavProjects } from "@/app/(protected)/components/nav-projects";
+// import { NavProjects } from "@/app/(protected)/components/nav-projects";
 import { NavUser } from "@/app/(protected)/components/nav-user";
 import { TeamSwitcher } from "@/app/(protected)/components/team-switcher";
 import {
