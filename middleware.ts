@@ -21,6 +21,10 @@ export async function middleware(request: NextRequest) {
     }
   );
 
+  // Enriquecer data de cabeçalho com IP do cliente
+  const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0] || '';
+  res.headers.set('x-client-ip', clientIp);
+
   const {
     data: { session },
   } = await supabase.auth.getSession();
