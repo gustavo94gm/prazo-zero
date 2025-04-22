@@ -15,7 +15,7 @@ interface ProdutoPayload {
 }
 
 // Função para validar o formato do produto
-function validarProduto(produto: any): produto is ProdutoPayload {
+function validarProduto(produto: Partial<ProdutoPayload>): produto is ProdutoPayload {
   return (
     typeof produto.nome_do_produto === 'string' &&
     typeof produto.mercado_reference === 'number' &&
