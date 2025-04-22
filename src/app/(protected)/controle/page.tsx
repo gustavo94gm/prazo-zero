@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { TableSkeleton } from "./components/table-skeleton";
-import { ProdutosDataTable } from "./components/ProdutosDataTable";
+import { RealtimeDataTable } from "./components/RealtimeDataTable";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -24,7 +24,7 @@ export default async function ControleDeValidade() {
     <div className="container mx-auto py-10">
       <Suspense fallback={<TableSkeleton />}>
         <HydrationBoundary state={dehydrate(queryClient)}>
-          <ProdutosDataTable />
+          <RealtimeDataTable />
         </HydrationBoundary>
       </Suspense>
     </div>

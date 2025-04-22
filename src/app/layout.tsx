@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { Analytics } from "@vercel/analytics/next";
 import ClientRealtimeProvider from "@/providers/ClientRealtimeProvider";
+import { SupabaseProvider } from '@/providers/SupabaseProvider';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -23,8 +24,10 @@ export default async function RootLayout({
       <body className={inter.className}>
         <ReactQueryProvider>
           <ClientRealtimeProvider>
-            {children}
-            <Analytics />
+            <SupabaseProvider>
+              {children}
+              <Analytics />
+            </SupabaseProvider>
           </ClientRealtimeProvider>
         </ReactQueryProvider>
         <Toaster />
