@@ -24,6 +24,8 @@ export async function middleware(request: NextRequest) {
   // Enriquecer data de cabeçalho com IP do cliente
   const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0] || '';
   res.headers.set('x-client-ip', clientIp);
+  // Armazenar IP do cliente em cookie para leitura posterior
+  res.cookies.set({ name: 'client-ip', value: clientIp, httpOnly: true, path: '/' });
 
   const {
     data: { session },

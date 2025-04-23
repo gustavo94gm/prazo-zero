@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSupabase } from '@/providers/SupabaseProvider'
 import { useQuery } from '@tanstack/react-query'
 import { getProdutos } from '@/services/produtos'
@@ -12,6 +12,11 @@ export function useRealtimeData() {
   const supabase = useSupabase()
   const [data, setData] = useState<Product[]>([])
 
+  // flags para limitar chamadas de logAction
+  const hasLoggedFetch = useRef(false)
+  const hasLoggedRealtime = useRef(false)
+  const hasLoggedUnsubscribe = useRef(false)
+
   const { data: initialData, isLoading } = useQuery({
     queryKey: ['produtos'],
     queryFn: () => getProdutos(),
@@ -20,9 +25,10 @@ export function useRealtimeData() {
   })
 
   useEffect(() => {
-    if (initialData) {
+    if (initialData && !hasLoggedFetch.current) {
       setData(initialData)
       logAction('fetch', { count: initialData.length })
+      hasLoggedFetch.current = true
     }
   }, [initialData])
 
@@ -48,14 +54,20 @@ export function useRealtimeData() {
             }
             return updated
           })
-          logAction('realtime_update', { event: payload.eventType, record: recordNew, oldRecord: recordOld })
+          if (!hasLoggedRealtime.current) {
+            logAction('realtime_update', { event: payload.eventType, record: recordNew, oldRecord: recordOld })
+            hasLoggedRealtime.current = true
+          }
         }
       )
       .subscribe()
 
     return () => {
       supabase.removeChannel(channel)
-      logAction('unsubscribe', {})
+      if (!hasLoggedUnsubscribe.current) {
+        logAction('unsubscribe', {})
+        hasLoggedUnsubscribe.current = true
+      }
     }
   }, [supabase])
 
