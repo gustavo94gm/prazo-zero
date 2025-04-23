@@ -6,7 +6,11 @@ import { createClient } from "@/app/lib/supabase/server";
 export async function logAction(operation: string, details: Record<string, unknown> = {}) {
   const headersList = await headers();
   const cookiesStore = await cookies();
-  const clientIp = headersList.get("x-client-ip") ?? cookiesStore.get("client-ip")?.value ?? "";
+  const clientIp = headersList.get('x-forwarded-for')?.split(',')[0]
+    || headersList.get('x-real-ip')
+    || headersList.get('cf-connecting-ip')
+    || cookiesStore.get('client-ip')?.value
+    || '';
   const userAgent = headersList.get("user-agent") ?? "";
 
   const supabase = await createClient();
