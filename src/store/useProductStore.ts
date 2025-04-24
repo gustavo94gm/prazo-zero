@@ -522,3 +522,4 @@ export const subscribeToProductChanges = (
 };
 
 export { realtimeChannel };
+export type { ProductWithStatus };

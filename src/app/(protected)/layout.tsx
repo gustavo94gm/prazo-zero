@@ -30,7 +30,7 @@ export default async function ProtectedLayout({
   return (
     <ReactQueryProvider dehydratedState={dehydrate(queryClient)}>
       <SidebarProvider>
-        <div className="flex h-screen overflow-hidden">
+        <div className="flex min-h-svh w-full overflow-hidden">
           <AppSidebarContainer />
           <div className="flex flex-1 flex-col overflow-hidden">
             <AppNavbarContainer />
