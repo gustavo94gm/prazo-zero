@@ -3,7 +3,6 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
-import { Analytics } from "@vercel/analytics/next";
 import ClientRealtimeProvider from "@/providers/ClientRealtimeProvider";
 import { SupabaseProvider } from '@/providers/SupabaseProvider';
 
@@ -26,7 +25,6 @@ export default async function RootLayout({
           <ClientRealtimeProvider>
             <SupabaseProvider>
               {children}
-              <Analytics />
             </SupabaseProvider>
           </ClientRealtimeProvider>
         </ReactQueryProvider>

@@ -1,7 +1,6 @@
 "use client"
 
 import { ColumnDef, Column } from "@tanstack/react-table"
-import { Checkbox } from "@/components/ui/checkbox"
 import { LuArrowUpDown, LuArrowDownNarrowWide, LuArrowUpNarrowWide } from "react-icons/lu"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -88,34 +87,6 @@ function getProductStatus(validadeDate: Date, alertDays: number) {
 }
 
 export const columns: ColumnDef<Produto>[] = [
-    {
-        id: "select",
-        header: ({ table }) => (
-            <div className="px-1">
-                <Checkbox
-                    checked={
-                        table.getIsAllPageRowsSelected() ||
-                        (table.getIsSomePageRowsSelected() && "indeterminate")
-                    }
-                    onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                    aria-label="Selecionar tudo"
-                />
-            </div>
-        ),
-        cell: ({ row }) => (
-            <div className="px-1">
-                <Checkbox
-                    checked={row.getIsSelected()}
-                    onCheckedChange={(value) => row.toggleSelected(!!value)}
-                    aria-label="Selecionar linha"
-                    onClick={(e) => e.stopPropagation()}
-                />
-            </div>
-        ),
-        enableSorting: false,
-        enableHiding: false,
-        size: 40,
-    },
     {
         accessorKey: "nome_do_produto",
         header: ({ column }) => (

@@ -18,10 +18,10 @@ export async function logAction(operation: string, details: Record<string, unkno
   const userEmail = user?.email ?? "";
   const userId = user?.id ?? "";
 
-  console.log(`[Log] Operation: ${operation}`);
-  console.log("Client IP:", clientIp);
-  console.log("User Agent:", userAgent);
-  console.log("User Email:", userEmail);
-  console.log("User ID:", userId);
-  console.log("Details:", details);
+  console.log(`\x1b[33m[Log] Estado Realtime: ${operation}\x1b[0m`);
+  console.log("IP da requisição:", clientIp);
+  console.log("Agente:", userAgent);
+  console.log("E-mail do usuário:", userEmail);
+  console.log("ID do usuário:", userId);
+  console.log("Detalhes:", details);
 }

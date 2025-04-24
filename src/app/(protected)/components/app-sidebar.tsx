@@ -28,6 +28,7 @@ import { LiaCalendarSolid } from "react-icons/lia";
 import * as Typography from "@/app/components/Typography";
 import { useSidebar } from "@/components/ui/sidebar";
 import { AiOutlineHome } from "react-icons/ai";
+import { BiDonateHeart } from "react-icons/bi";
 
 interface User {
   name: string | null;
@@ -57,6 +58,7 @@ const data = {
     { title: "Home", url: "/home", icon: AiOutlineHome },
     { title: "Dashboard", url: "/dashboard", icon: LuLayoutDashboard },
     { title: "Usuários", url: "/users", icon: LuUsers },
+    { title: "Doações", url: "/doe", icon: BiDonateHeart },
     {
       title: "Configurações",
       url: "#",
