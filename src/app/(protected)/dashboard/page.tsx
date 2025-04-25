@@ -1,5 +1,4 @@
 import React, { Suspense } from "react";
-import { ProductLogsTimeline } from "./components/ProductLogsTimeline";
 import { ProductLogsSideBySide } from "./components/ProductLogsSideBySide";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +18,6 @@ export default function DashboardPage() {
         }
       >
         <ProductLogsSideBySide />
-        <ProductLogsTimeline />
       </Suspense>
     </div>
   );

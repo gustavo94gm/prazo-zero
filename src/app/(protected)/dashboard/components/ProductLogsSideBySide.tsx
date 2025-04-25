@@ -109,7 +109,7 @@ export function ProductLogsSideBySide() {
       <Card className="md:col-span-1 overflow-hidden">
         <CardHeader className="p-4 pb-2">
           <div className="flex justify-between items-center">
-            <CardTitle className="text-lg font-medium">Logs de Alterações</CardTitle>
+            <CardTitle className="text-lg font-medium">Registros de Alterações</CardTitle>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               <HiArrowPath className="h-4 w-4 mr-2" />
               Atualizar
