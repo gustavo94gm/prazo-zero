@@ -23,7 +23,7 @@ const cards = [
     icon: MdOutlineSpaceDashboard,
     href: "/dashboard",
     titulo: "Dashboard",
-    descricao: "Visão geral dos dados",
+    descricao: "Tenha a visão geral de quantos produtos entraram e saíram do seu estoque",
   },
   {
     icon: RiAlarmWarningLine,
@@ -58,16 +58,19 @@ export default async function Home() {
       <h1 className="text-2xl text-center font-bold mb-4">
         {saudacao}, {nome}
       </h1>
-      <div className="flex flex-wrap md:flex-nowrap gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {cards.map((card, idx) => (
-          <Card key={idx} className="cursor-pointer transition hover:shadow-lg">
+          <Card 
+            key={idx} 
+            className="cursor-pointer transition hover:shadow-lg h-full"
+          >
             <Link href={card.href} className="flex flex-col h-full">
-              <CardHeader className="flex flex-col items-center justify-center gap-2">
-                <card.icon className="w-8 h-8" />
-                <CardTitle>{card.titulo}</CardTitle>
+              <CardHeader className="flex flex-col items-center justify-center gap-2 pt-6">
+                <card.icon className="w-8 h-8 text-primary" />
+                <CardTitle className="text-center">{card.titulo}</CardTitle>
               </CardHeader>
-              <CardContent className="mt-4 flex-grow">
-                <p>{card.descricao}</p>
+              <CardContent className="mt-2 flex-grow flex items-center">
+                <p className="text-center text-muted-foreground">{card.descricao}</p>
               </CardContent>
             </Link>
           </Card>

@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
-import DashboardClient from "./components/DashboardClient";
+import { ProductLogsTimeline } from "./components/ProductLogsTimeline";
+import { ProductLogsSideBySide } from "./components/ProductLogsSideBySide";
 
-// Configurações do Next.js para renderização da página
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -18,7 +18,8 @@ export default function DashboardPage() {
           </div>
         }
       >
-        <DashboardClient />
+        <ProductLogsSideBySide />
+        <ProductLogsTimeline />
       </Suspense>
     </div>
   );
