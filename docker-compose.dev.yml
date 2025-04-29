@@ -10,26 +10,30 @@ services:
         - NODE_ENV=development
     restart: unless-stopped
     ports:
-      - "3094:3094"
+      - "3000:3000"
     environment:
       - NODE_ENV=development
       - NEXT_TELEMETRY_DISABLED=1
       - HOSTNAME=0.0.0.0
-      - HOST=0.0.0.0
-      - PORT=3094
+      - PORT=3000
     volumes:
       - .:/app
       - /app/node_modules
       - /app/.next
     command: ["node", "server.js"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3094/"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
     networks:
       - prazo-zero-network
+    labels:
+      - "com.coolify.managed=true"
+      - "traefik.enable=true"
+      - "traefik.http.routers.prazo-zero.rule=Host(`prazo-zero.localhost`)"
+      - "traefik.http.services.prazo-zero.loadbalancer.server.port=3000"
 
 networks:
   prazo-zero-network:
