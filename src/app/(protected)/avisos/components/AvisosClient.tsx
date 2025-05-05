@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
+import { useRealtimeData } from "@/hooks/useRealtimeData";
 import { useProductStore } from "@/store/useProductStore";
 import {
   ProductFilters,
@@ -10,6 +11,7 @@ import { ProductsTable } from "@/app/(protected)/avisos/components/ProductsTable
 import { ProductsDashboard } from "@/app/(protected)/avisos/components/ProductsDashboard";
 import { BatchActions } from "@/app/(protected)/avisos/components/BatchActions";
 import { ProductDetail } from "@/app/(protected)/avisos/components/ProductDetail";
+import { calculateDaysUntilExpiration } from "@/utils/dateUtils";
 
 export type ProductWithStatus = {
   id: number;
@@ -25,15 +27,9 @@ export type ProductWithStatus = {
 };
 
 export default function AvisosClient() {
-  const {
-    products,
-    notifications,
-    alertDays,
-    setAlertDays,
-    isLoading,
-    initializeRealtimeSubscription,
-    syncProductsFromDB,
-  } = useProductStore();
+  const { data: realtimeProducts, isLoading: isRealtimeLoading } =
+    useRealtimeData();
+  const { alertDays, setAlertDays } = useProductStore();
 
   const [filters, setFilters] = useState<FilterOptions>({
     status: "all",
@@ -49,20 +45,48 @@ export default function AvisosClient() {
     useState<ProductWithStatus | null>(null);
   const [showProductDetail, setShowProductDetail] = useState(false);
 
-  // Inicializa a assinatura realtime
-  useEffect(() => {
-    const unsubscribe = initializeRealtimeSubscription();
+  // Transforma os produtos Realtime para incluir status e dias até expiração
+  const products = useMemo(() => {
+    return realtimeProducts.map((product) => {
+      const daysUntilExpiration = calculateDaysUntilExpiration(
+        product.data_de_validade_do_produto
+      );
+      let status: "normal" | "near_expiration" | "expired" = "normal";
 
-    // Sincroniza produtos ao montar o componente
-    syncProductsFromDB();
+      if (daysUntilExpiration < 0) {
+        status = "expired";
+      } else if (daysUntilExpiration <= alertDays) {
+        status = "near_expiration";
+      }
 
-    return () => {
-      unsubscribe();
-    };
-  }, [initializeRealtimeSubscription, syncProductsFromDB]);
+      return {
+        ...product,
+        status,
+        daysUntilExpiration,
+      };
+    });
+  }, [realtimeProducts, alertDays]);
+
+  // Calcula as notificações com base nos produtos com status
+  const notifications = useMemo(() => {
+    return products.reduce<{
+      nearExpiration: ProductWithStatus[];
+      expired: ProductWithStatus[];
+    }>(
+      (acc, product) => {
+        if (product.status === "expired") {
+          acc.expired.push(product);
+        } else if (product.status === "near_expiration") {
+          acc.nearExpiration.push(product);
+        }
+        return acc;
+      },
+      { nearExpiration: [], expired: [] }
+    );
+  }, [products]);
 
   // Filtra e ordena os produtos baseado nos filtros atuais
-  const filteredProducts = React.useMemo(() => {
+  const filteredProducts = useMemo(() => {
     // Aplica filtros
     let filtered = [...products];
 
@@ -111,7 +135,7 @@ export default function AvisosClient() {
   }, [products, filters]);
 
   // Calcula estatísticas para o dashboard
-  const stats = React.useMemo(() => {
+  const stats = useMemo(() => {
     const expired = notifications.expired.length;
     const nearExpiration = notifications.nearExpiration.length;
     const normal = products.length - expired - nearExpiration;
@@ -162,36 +186,15 @@ export default function AvisosClient() {
             {filteredProducts.length} produtos encontrados
           </span>
         </div>
-
-        <div className="flex space-x-2">
-          <button
-            onClick={() => syncProductsFromDB()}
-            className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-4 w-4 mr-1.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              />
-            </svg>
-            Atualizar produtos
-          </button>
-        </div>
       </div>
 
       <div className="flex-grow flex flex-col pb-10">
         <ProductsTable
           products={filteredProducts}
-          isLoading={isLoading}
+          isLoading={isRealtimeLoading}
           onProductSelect={handleProductSelect}
+          selectedProducts={selectedProducts}
+          onSelectionChange={setSelectedProducts}
         />
       </div>
 
@@ -202,7 +205,7 @@ export default function AvisosClient() {
         onPrintLabels={handlePrintLabels}
       />
 
-      {showProductDetail && (
+      {showProductDetail && selectedProduct && (
         <ProductDetail
           product={selectedProduct}
           onClose={() => {

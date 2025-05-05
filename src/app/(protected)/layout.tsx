@@ -1,7 +1,5 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
-import { getProdutos } from "@/services/produtos";
-import { QueryClient, dehydrate } from "@tanstack/react-query";
 import { ReactQueryProvider } from "@/components/providers/react-query-provider";
 import { AppSidebarContainer } from "./components/app-sidebar-container";
 import { AppNavbarContainer } from "./components/app-navbar-container";
@@ -14,36 +12,32 @@ export default async function ProtectedLayout({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  
+
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  
+
   const {
     data: { user },
-    error: userError
+    error: userError,
   } = await supabase.auth.getUser();
-  
+
   if (!session || !user) {
-    console.log('[ProtectedLayout] Usuário não autenticado, redirecionando para /sign-in');
+    console.log(
+      "[ProtectedLayout] Usuário não autenticado, redirecionando para /sign-in"
+    );
     redirect("/sign-in");
   }
-  
+
   if (userError) {
-    console.error('[ProtectedLayout] Erro ao verificar usuário:', userError);
+    console.error("[ProtectedLayout] Erro ao verificar usuário:", userError);
     redirect("/sign-in");
   }
 
   console.log(`[ProtectedLayout] Usuário autenticado: ${user.id}`);
 
-  const queryClient = new QueryClient();
-  await queryClient.prefetchQuery({
-    queryKey: ["produtos"],
-    queryFn: getProdutos,
-  });
-
   return (
-    <ReactQueryProvider dehydratedState={dehydrate(queryClient)}>
+    <ReactQueryProvider>
       <ClientRedirectWrapper protectedRoute={true}>
         <SidebarProvider>
           <div className="flex min-h-svh w-full overflow-hidden">

@@ -1,12 +1,17 @@
-'use client'
+"use client";
 
-import { QueryClient, QueryClientProvider, HydrationBoundary, DehydratedState } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { useState } from 'react'
+import {
+  QueryClient,
+  QueryClientProvider,
+  HydrationBoundary,
+  DehydratedState,
+} from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { useState } from "react";
 
 interface Props {
-  children: React.ReactNode
-  dehydratedState: DehydratedState
+  children: React.ReactNode;
+  dehydratedState?: DehydratedState;
 }
 
 export function ReactQueryProvider({ children, dehydratedState }: Props) {
@@ -21,14 +26,21 @@ export function ReactQueryProvider({ children, dehydratedState }: Props) {
           },
         },
       })
-  )
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
-      <HydrationBoundary state={dehydratedState}>
-        {children}
-        <ReactQueryDevtools initialIsOpen={false} />
-      </HydrationBoundary>
+      {dehydratedState ? (
+        <HydrationBoundary state={dehydratedState}>
+          {children}
+          <ReactQueryDevtools initialIsOpen={false} />
+        </HydrationBoundary>
+      ) : (
+        <>
+          {children}
+          <ReactQueryDevtools initialIsOpen={false} />
+        </>
+      )}
     </QueryClientProvider>
-  )
-} 
+  );
+}
