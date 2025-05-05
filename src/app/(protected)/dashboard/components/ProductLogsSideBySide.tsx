@@ -81,8 +81,9 @@ export function ProductLogsSideBySide() {
   if (isLoading) {
     return (
       <Card className="p-6">
-        <div className="flex justify-center items-center h-40">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <div className="flex flex-col justify-center items-center h-40">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+          <p className="text-gray-500">Buscando logs de produtos...</p>
         </div>
       </Card>
     );
@@ -96,12 +97,16 @@ export function ProductLogsSideBySide() {
             Nenhum log encontrado
           </h3>
           <p className="mt-1 text-sm text-gray-500">
-            Não há registros de alterações em produtos ainda.
+            {isRealtimeConnected
+              ? "Não há registros de alterações em produtos ainda, mas a conexão Realtime está ativa."
+              : "Não há registros de alterações em produtos ainda."}
           </p>
-          <Button onClick={() => refetch()} className="mt-4">
-            <HiArrowPath className="h-4 w-4 mr-2" />
-            Atualizar
-          </Button>
+          <div className="flex justify-center gap-4 mt-4">
+            <Button onClick={() => refetch()} className="mt-2">
+              <HiArrowPath className="h-4 w-4 mr-2" />
+              Buscar Logs
+            </Button>
+          </div>
         </div>
       </Card>
     );
@@ -115,12 +120,20 @@ export function ProductLogsSideBySide() {
       <Card className="md:col-span-1 overflow-hidden">
         <CardHeader className="p-4 pb-2">
           <div className="flex justify-between items-center">
-            <CardTitle className="text-lg font-medium">
-              Registros de Alterações
-            </CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg font-medium">
+                Registros de Alterações
+              </CardTitle>
+              {isRealtimeConnected && (
+                <Badge variant="success" className="ml-2">
+                  <div className="w-2 h-2 rounded-full bg-green-100 mr-1 animate-pulse"></div>
+                  Realtime
+                </Badge>
+              )}
+            </div>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               <HiArrowPath className="h-4 w-4 mr-2" />
-              Atualizar
+              Buscar Logs
             </Button>
           </div>
         </CardHeader>

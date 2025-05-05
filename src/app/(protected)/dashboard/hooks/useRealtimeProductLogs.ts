@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useCallback } from "react";
 import { useSupabase } from "@/providers/SupabaseProvider";
-import { getProductsLogs } from "../ations/productsLogs";
 import { subscribeToProductsLogs } from "../ations/productsLogsClient";
 import { ProductLog } from "../types/productLogs";
 
@@ -11,36 +9,45 @@ export function useRealtimeProductLogs() {
   const supabase = useSupabase();
   const [realtimeLogs, setRealtimeLogs] = useState<ProductLog[]>([]);
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
-  // Busca inicial via React Query
-  const {
-    data: initialLogs,
-    error: queryError,
-    isLoading,
-    refetch,
-  } = useQuery({
-    queryKey: ["productLogs"],
-    queryFn: async () => {
-      const result = await getProductsLogs();
+  // Função para buscar logs diretamente do Supabase (client-side)
+  const fetchLogs = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
 
-      if (!result.success) {
-        throw new Error(result.error || "Erro ao buscar logs de produtos");
+      console.log("Buscando logs do Supabase...");
+      const { data: produtos_logs, error } = await supabase
+        .from("produtos_logs")
+        .select("*")
+        .order("criado_em", { ascending: false });
+
+      if (error) {
+        console.error("Erro ao buscar logs de produtos:", error);
+        setError(new Error(error.message));
+        return;
       }
 
-      return result.logs;
-    },
-    refetchOnWindowFocus: false,
-  });
-
-  // Aplicar dados iniciais ao estado de tempo real
-  useEffect(() => {
-    if (initialLogs && initialLogs.length > 0) {
-      setRealtimeLogs(initialLogs);
+      console.log(`${produtos_logs?.length || 0} logs encontrados`);
+      setRealtimeLogs(produtos_logs as ProductLog[]);
+    } catch (err) {
+      console.error("Erro inesperado ao buscar logs:", err);
+      setError(err instanceof Error ? err : new Error("Erro desconhecido"));
+    } finally {
+      setIsLoading(false);
     }
-  }, [initialLogs]);
+  }, [supabase]);
 
-  // Configurar inscrição em tempo real
+  // Buscar dados iniciais
   useEffect(() => {
+    console.log("Iniciando busca inicial de logs...");
+    fetchLogs();
+  }, [fetchLogs]); // Configurar inscrição em tempo real
+  useEffect(() => {
+    console.log("Configurando canal Realtime para produtos_logs...");
+
     const { unsubscribe } = subscribeToProductsLogs(supabase, (payload) => {
       setIsRealtimeConnected(true);
       console.log("Atualização em tempo real recebida:", payload);
@@ -62,9 +69,10 @@ export function useRealtimeProductLogs() {
 
           case "DELETE":
             // Remover o log deletado
-            return payload.old
-              ? updatedLogs.filter((log) => log.id !== payload.old!.id)
-              : updatedLogs;
+            if (payload.old) {
+              return updatedLogs.filter((log) => log.id !== payload.old!.id);
+            }
+            return updatedLogs;
 
           default:
             return updatedLogs;
@@ -79,10 +87,10 @@ export function useRealtimeProductLogs() {
   }, [supabase]);
 
   return {
-    logs: realtimeLogs.length > 0 ? realtimeLogs : initialLogs || [],
+    logs: realtimeLogs,
     isLoading,
-    error: queryError,
+    error: error?.message,
     isRealtimeConnected,
-    refetch,
+    refetch: fetchLogs,
   };
 }
