@@ -14,42 +14,17 @@ export async function signUpAction(formData: FormData) {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL ||
       (process.env.NODE_ENV === "production"
-        ? "https://seu-site-de-producao.com"
+        ? "https://prazozero.com.br"
         : "http://localhost:3000");
 
     const redirectTo = `${siteUrl}/auth/callback`;
-
-    // Verifica se usuário já existe
-    const { data: existingUser } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        captchaToken: turnstileToken,
-      },
-    });
-
-    // Se o usuário não existe, cria um novo perfil
-    if (!existingUser) {
-      // Alternativa usando createUser e metadata
-      const { error: signUpError } = await supabase.auth.admin.createUser({
-        email,
-        email_confirm: false,
-        user_metadata: {
-          full_name: name,
-          display_name: name,
-        },
-      });
-
-      if (signUpError) {
-        console.error("Erro na criação de usuário:", signUpError);
-        return { error: signUpError.message };
-      }
-    }
-
-    // Envia magic link
+    
+    // Usamos signInWithOtp com shouldCreateUser: true para criar o usuário se ele não existir
+    // Esta abordagem utiliza o token do captcha apenas uma vez e lida com criação de usuário automaticamente
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
+        shouldCreateUser: true, // Cria o usuário se ele não existir
         emailRedirectTo: redirectTo,
         data: {
           full_name: name,
@@ -78,34 +53,27 @@ export async function signUpAction(formData: FormData) {
 
 export async function signInAction(formData: FormData) {
   const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
   const turnstileToken = formData.get("turnstileToken") as string;
   const supabase = await createClient();
 
   try {
-    // Primeiro verifica se o usuário existe e a senha está correta
-    const { error: verifyError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-      options: {
-        captchaToken: turnstileToken, // Adicionando o token do Turnstile
-      },
-    });
+    // Determinando a URL de redirecionamento correta
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.NODE_ENV === "production"
+        ? "https://prazozero.com.br"
+        : "http://localhost:3000");
+    
+    const redirectTo = `${siteUrl}/auth/callback`;
 
-    if (verifyError) {
-      console.error("Erro de verificação:", verifyError);
-      return { error: verifyError.message };
-    }
-
-    // Se as credenciais estiverem corretas, faz logout e envia o magic link
-    await supabase.auth.signOut();
-
+    // Em vez de verificar e depois enviar magic link (2 chamadas separadas),
+    // vamos apenas diretamente enviar o magic link
     const { error: otpError } = await supabase.auth.signInWithOtp({
       email,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
-        captchaToken: turnstileToken, // Adicionando o token do Turnstile também para o OTP
+        emailRedirectTo: redirectTo,
+        captchaToken: turnstileToken,
       },
     });
 
@@ -193,15 +161,12 @@ export async function signInWithMagicLink(
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL ||
       (process.env.NODE_ENV === "production"
-        ? "https://seu-site-de-producao.com"
+        ? "https://prazozero.com.br"
         : "http://localhost:3000");
 
     const redirectTo = `${siteUrl}/auth/callback`;
 
-    console.log(
-      `Enviando magic link para: ${email} com redirecionamento para: ${redirectTo}`
-    );
-
+    // Usando apenas uma única chamada com o token do captcha
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {

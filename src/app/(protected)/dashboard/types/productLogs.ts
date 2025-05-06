@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
 /**
  * Tipo que define as operações possíveis nos logs
  */
-export type LogOperationType = 'INSERT' | 'UPDATE' | 'DELETE';
+export type LogOperationType = "INSERT" | "UPDATE" | "DELETE";
 
 /**
  * Interface que define a estrutura dos dados de log de produto
@@ -26,6 +26,7 @@ export interface ProductLogData {
  */
 export interface ProductLog {
   id: number;
+  produto_id: number;
   mercado_reference: number;
   operacao: string; // Ajustado para string para compatibilidade com a API
   criado_em: string;

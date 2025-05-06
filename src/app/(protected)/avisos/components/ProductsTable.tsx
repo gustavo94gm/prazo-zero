@@ -28,6 +28,8 @@ interface ProductsTableProps {
   products: ProductWithStatus[];
   isLoading: boolean;
   onProductSelect: (product: ProductWithStatus) => void;
+  selectedProducts?: ProductWithStatus[];
+  onSelectionChange?: (selectedProducts: ProductWithStatus[]) => void;
 }
 
 export function ProductsTable({
@@ -196,17 +198,17 @@ export function ProductsTable({
                                   product.status === "normal"
                                     ? "bg-green-100 text-green-800"
                                     : product.status === "near_expiration"
-                                    ? "bg-yellow-100 text-yellow-800"
-                                    : "bg-red-100 text-red-800"
+                                      ? "bg-yellow-100 text-yellow-800"
+                                      : "bg-red-100 text-red-800"
                                 }`}
                             >
                               {product.status === "normal"
                                 ? `${product.daysUntilExpiration} dias até vencer`
                                 : product.status === "near_expiration"
-                                ? `Vence em ${product.daysUntilExpiration} dias`
-                                : `Vencido há ${Math.abs(
-                                    product.daysUntilExpiration || 0
-                                  )} dias`}
+                                  ? `Vence em ${product.daysUntilExpiration} dias`
+                                  : `Vencido há ${Math.abs(
+                                      product.daysUntilExpiration || 0
+                                    )} dias`}
                             </span>
                           </p>
                         </div>

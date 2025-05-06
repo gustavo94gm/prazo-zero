@@ -44,7 +44,6 @@ interface ProductStore {
   setAlertDays: (days: number) => void;
   initializeRealtimeSubscription: () => () => void;
   isLoading: boolean;
-  syncProductsFromDB: () => Promise<void>;
   forceUpdateTimestamp: number;
   getProducts: () => ProductWithStatus[];
 }
@@ -458,46 +457,6 @@ export const useProductStore = create<ProductStore>((set, get) => ({
     });
 
     set({ notifications });
-  },
-
-  syncProductsFromDB: async () => {
-    try {
-      set({ isLoading: true });
-      console.log("Sincronizando produtos do banco de dados...");
-
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("produtos")
-        .select("*")
-        .order("id", { ascending: false });
-
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        console.log(`Sincronização encontrou ${data.length} produtos`);
-        get().setProducts(data);
-        toast.success(`Sincronizados ${data.length} produtos com sucesso`, {
-          position: "top-right",
-        });
-      } else {
-        console.log("Nenhum produto encontrado durante a sincronização");
-        toast.success("Nenhum produto encontrado para sincronizar", {
-          position: "top-right",
-        });
-
-        set({
-          products: [],
-          forceUpdateTimestamp: Date.now(),
-        });
-
-        listeners.forEach((listener) => listener());
-      }
-    } catch (error) {
-      console.error("Erro ao sincronizar produtos:", error);
-      toast.error("Erro ao sincronizar produtos");
-    } finally {
-      set({ isLoading: false });
-    }
   },
 }));
 

@@ -8,13 +8,24 @@ export function useAuth() {
   const supabase = createClient()
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
+    // Adicionar log para depuração de sessões
+    console.log('[useAuth] Verificando usuário autenticado...')
+    
+    // Usando getUser para verificar autenticação de forma segura
+    supabase.auth.getUser().then(({ data: { user }, error }) => {
+      if (error) {
+        console.error('[useAuth] Erro ao verificar usuário:', error)
+      } else {
+        console.log('[useAuth] Status de autenticação:', user ? 'Autenticado' : 'Não autenticado')
+      }
+      
+      setUser(user ?? null)
       setLoading(false)
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_, session) => {
+      async (event, session) => {
+        console.log(`[useAuth] Evento de autenticação: ${event}`)
         setUser(session?.user ?? null)
         setLoading(false)
       }
