@@ -36,8 +36,6 @@ export function ProductsTable({
   products,
   isLoading,
   onProductSelect,
-  selectedProducts = [],
-  onSelectionChange,
 }: ProductsTableProps) {
   const [expandedProductId, setExpandedProductId] = useState<number | null>(
     null

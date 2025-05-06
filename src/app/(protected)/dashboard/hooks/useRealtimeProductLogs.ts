@@ -54,7 +54,7 @@ export function useRealtimeProductLogs() {
 
       // Atualizar o estado com base no tipo de evento
       setRealtimeLogs((prevLogs) => {
-        let updatedLogs = [...prevLogs];
+        const updatedLogs = [...prevLogs];
 
         switch (payload.eventType) {
           case "INSERT":
