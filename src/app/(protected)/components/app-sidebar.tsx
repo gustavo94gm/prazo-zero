@@ -9,8 +9,8 @@ import {
   LuMap,
   LuChartPie,
   LuLayoutDashboard,
-  LuUsers,
-  LuSettings,
+  // LuUsers,
+  // LuSettings,
 } from "react-icons/lu";
 import { TbEaseInOutControlPoints } from "react-icons/tb";
 import { NavMain } from "@/app/(protected)/components/nav-main";
@@ -39,7 +39,7 @@ interface User {
 const data = {
   teams: [
     {
-      name: "Acme Inc",
+      name: "Mini Mercado",
       logo: LuGalleryVerticalEnd,
       plan: "Enterprise",
     },
@@ -57,17 +57,17 @@ const data = {
   navMain: [
     { title: "Home", url: "/home", icon: AiOutlineHome },
     { title: "Dashboard", url: "/dashboard", icon: LuLayoutDashboard },
-    { title: "Usuários", url: "/users", icon: LuUsers },
+    // { title: "Usuários", url: "/users", icon: LuUsers },
     { title: "Doações", url: "/doe", icon: BiDonateHeart },
-    {
-      title: "Configurações",
-      url: "#",
-      icon: LuSettings,
-      items: [
-        { title: "Configurações Gerais", url: "/settings" },
-        { title: "Perfil do Usuário", url: "/profile" },
-      ],
-    },
+    // {
+    //   title: "Configurações",
+    //   url: "#",
+    //   icon: LuSettings,
+    //   items: [
+    //     { title: "Configurações Gerais", url: "/settings" },
+    //     { title: "Perfil do Usuário", url: "/profile" },
+    //   ],
+    // },
     {
       title: "Controle de Produtos",
       url: "#",
