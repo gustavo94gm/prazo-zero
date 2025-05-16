@@ -14,11 +14,11 @@ export async function signUpAction(formData: FormData) {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL ||
       (process.env.NODE_ENV === "production"
-        ? "https://prazozero.com.br"
+        ? "https://app.prazozero.com.br"
         : "http://localhost:3000");
 
     const redirectTo = `${siteUrl}/auth/callback`;
-    
+
     // Usamos signInWithOtp com shouldCreateUser: true para criar o usuário se ele não existir
     // Esta abordagem utiliza o token do captcha apenas uma vez e lida com criação de usuário automaticamente
     const { error } = await supabase.auth.signInWithOtp({
@@ -61,9 +61,9 @@ export async function signInAction(formData: FormData) {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL ||
       (process.env.NODE_ENV === "production"
-        ? "https://prazozero.com.br"
+        ? "https://app.prazozero.com.br"
         : "http://localhost:3000");
-    
+
     const redirectTo = `${siteUrl}/auth/callback`;
 
     // Em vez de verificar e depois enviar magic link (2 chamadas separadas),
@@ -161,7 +161,7 @@ export async function signInWithMagicLink(
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL ||
       (process.env.NODE_ENV === "production"
-        ? "https://prazozero.com.br"
+        ? "https://app.prazozero.com.br"
         : "http://localhost:3000");
 
     const redirectTo = `${siteUrl}/auth/callback`;
