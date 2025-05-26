@@ -78,7 +78,6 @@ number
 ```bash
 pnpm add @zxing/library @zxing/browser
 pnpm add react-webcam
-pnpm add @hookform/resolvers zod
 ```
 
 ### Bibliotecas Já Disponíveis
