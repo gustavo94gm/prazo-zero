@@ -1,0 +1,139 @@
+"use client";
+
+import { UseFormReturn } from "react-hook-form";
+import { CalendarDays, Package, Hash, Weight, Scale } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProductFormData } from "../utils/productFormSchema";
+
+interface ProductFormProps {
+  form: UseFormReturn<ProductFormData>;
+  onSubmit: (data: ProductFormData) => void;
+  isSubmitting: boolean;
+}
+
+export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = form;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Package className="h-5 w-5" />
+          Informações do Produto
+        </CardTitle>
+        <CardDescription>
+          Preencha as informações detalhadas do produto
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2 space-y-2">
+              <Label htmlFor="nome_do_produto">Nome do Produto *</Label>
+              <Input
+                {...register("nome_do_produto")}
+                id="nome_do_produto"
+                placeholder="Ex: Arroz Branco Tipo 1"
+              />
+              {errors.nome_do_produto && (
+                <p className="text-sm text-red-500">{errors.nome_do_produto.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="data_de_validade_do_produto" className="flex items-center gap-2">
+                <CalendarDays className="h-4 w-4" />
+                Data de Validade *
+              </Label>
+              <Input
+                {...register("data_de_validade_do_produto")}
+                id="data_de_validade_do_produto"
+                type="date"
+                min={new Date().toISOString().split('T')[0]}
+              />
+              {errors.data_de_validade_do_produto && (
+                <p className="text-sm text-red-500">{errors.data_de_validade_do_produto.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lote_do_produto" className="flex items-center gap-2">
+                <Hash className="h-4 w-4" />
+                Lote do Produto *
+              </Label>
+              <Input
+                {...register("lote_do_produto")}
+                id="lote_do_produto"
+                placeholder="Ex: L2024001"
+              />
+              {errors.lote_do_produto && (
+                <p className="text-sm text-red-500">{errors.lote_do_produto.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="quantidade_em_estoque" className="flex items-center gap-2">
+                <Scale className="h-4 w-4" />
+                Quantidade em Estoque *
+              </Label>
+              <Input
+                {...register("quantidade_em_estoque", { valueAsNumber: true })}
+                id="quantidade_em_estoque"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="Ex: 50.5"
+              />
+              {errors.quantidade_em_estoque && (
+                <p className="text-sm text-red-500">{errors.quantidade_em_estoque.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="peso_do_produto" className="flex items-center gap-2">
+                <Weight className="h-4 w-4" />
+                Peso (kg) *
+              </Label>
+              <Input
+                {...register("peso_do_produto", { valueAsNumber: true })}
+                id="peso_do_produto"
+                type="number"
+                step="0.001"
+                min="0.001"
+                placeholder="Ex: 1.5"
+              />
+              {errors.peso_do_produto && (
+                <p className="text-sm text-red-500">{errors.peso_do_produto.message}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <Button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="flex-1"
+            >
+              {isSubmitting ? "Cadastrando..." : "Cadastrar Produto"}
+            </Button>
+            <Button 
+              type="button" 
+              variant="outline"
+              onClick={() => form.reset()}
+              disabled={isSubmitting}
+            >
+              Limpar Formulário
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
