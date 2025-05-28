@@ -1,48 +1,59 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { searchProductByEAN } from "../actions/searchProductByEAN";
 import { isValidEAN } from "../utils/eanValidator";
-import { ProductSearchResult } from "../types/forms";
 
 export function useProductSearch() {
-  const [ean, setEan] = useState("");
-  const [debouncedEan, setDebouncedEan] = useState("");
+  const [currentEan, setCurrentEan] = useState("");
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
-  const { data: searchResult, isLoading, error } = useQuery({
-    queryKey: ["product-search", debouncedEan],
-    queryFn: () => searchProductByEAN(debouncedEan),
-    enabled: !!debouncedEan && isValidEAN(debouncedEan),
+  const {
+    data: searchResult,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["product-search", currentEan],
+    queryFn: () => searchProductByEAN(currentEan),
+    enabled: !!currentEan && isValidEAN(currentEan),
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 
   const searchByEan = useCallback((eanValue: string) => {
-    setEan(eanValue);
-    
-    const timeoutId = setTimeout(() => {
-      if (isValidEAN(eanValue)) {
-        setDebouncedEan(eanValue);
-      } else {
-        setDebouncedEan("");
-      }
-    }, 300);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
 
-    return () => clearTimeout(timeoutId);
+    if (eanValue.length === 13 && isValidEAN(eanValue)) {
+      timeoutRef.current = setTimeout(() => {
+        setCurrentEan(eanValue);
+      }, 300);
+    } else {
+      setCurrentEan("");
+    }
   }, []);
 
   const clearSearch = useCallback(() => {
-    setEan("");
-    setDebouncedEan("");
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    setCurrentEan("");
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
   }, []);
 
   return {
-    ean,
     searchResult,
     isLoading,
     error,
     searchByEan,
     clearSearch,
-    isValidEan: isValidEAN(ean)
   };
 }

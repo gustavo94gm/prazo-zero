@@ -12,12 +12,16 @@ import { ProductFormData } from "../utils/productFormSchema";
 
 interface ProductSearchProps {
   form: UseFormReturn<ProductFormData>;
-  onProductFound: (product: { nome_do_produto: string; peso_do_produto: number }) => void;
+  onProductFound: (product: {
+    nome_do_produto: string;
+    peso_do_produto: number;
+  }) => void;
 }
 
 export function ProductSearch({ form, onProductFound }: ProductSearchProps) {
-  const { searchResult, isLoading, searchByEan, isValidEan } = useProductSearch();
+  const { searchResult, isLoading, searchByEan } = useProductSearch();
   const eanValue = form.watch("ean");
+  const isValidEan = eanValue && /^\d{13}$/.test(eanValue);
 
   useEffect(() => {
     if (eanValue) {
@@ -91,21 +95,23 @@ export function ProductSearch({ form, onProductFound }: ProductSearchProps) {
           </div>
         </div>
         {form.formState.errors.ean && (
-          <p className="text-sm text-red-500">{form.formState.errors.ean.message}</p>
+          <p className="text-sm text-red-500">
+            {form.formState.errors.ean.message}
+          </p>
         )}
       </div>
 
       {eanValue && (
         <div className="flex items-center gap-2">
-          <Badge variant={getStatusVariant()}>
-            {getStatusMessage()}
-          </Badge>
+          <Badge variant={getStatusVariant()}>{getStatusMessage()}</Badge>
         </div>
       )}
 
       {searchResult && (
         <div className="rounded-lg bg-green-50 p-3 border border-green-200">
-          <h4 className="font-medium text-green-800 mb-1">Produto Encontrado:</h4>
+          <h4 className="font-medium text-green-800 mb-1">
+            Produto Encontrado:
+          </h4>
           <p className="text-sm text-green-700">
             <strong>Nome:</strong> {searchResult.nome_do_produto}
           </p>

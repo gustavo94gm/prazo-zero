@@ -5,16 +5,30 @@ import { CalendarDays, Package, Hash, Weight, Scale } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { ProductFormData } from "../utils/productFormSchema";
 
 interface ProductFormProps {
   form: UseFormReturn<ProductFormData>;
   onSubmit: (data: ProductFormData) => void;
   isSubmitting: boolean;
+  isFormEnabled: boolean;
+  searchResult: { nome_do_produto: string; peso_do_produto: number } | null;
 }
 
-export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) {
+export function ProductForm({
+  form,
+  onSubmit,
+  isSubmitting,
+  isFormEnabled,
+  searchResult,
+}: ProductFormProps) {
   const {
     register,
     handleSubmit,
@@ -22,14 +36,18 @@ export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) 
   } = form;
 
   return (
-    <Card>
+    <Card className={!isFormEnabled ? "opacity-50" : ""}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Package className="h-5 w-5" />
           Informações do Produto
         </CardTitle>
         <CardDescription>
-          Preencha as informações detalhadas do produto
+          {!isFormEnabled
+            ? "Digite ou escaneie um EAN para habilitar o formulário"
+            : searchResult
+              ? "Produto encontrado - edite as informações conforme necessário"
+              : "Produto não encontrado - preencha todas as informações"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -41,14 +59,20 @@ export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) 
                 {...register("nome_do_produto")}
                 id="nome_do_produto"
                 placeholder="Ex: Arroz Branco Tipo 1"
+                disabled={!isFormEnabled}
               />
               {errors.nome_do_produto && (
-                <p className="text-sm text-red-500">{errors.nome_do_produto.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.nome_do_produto.message}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="data_de_validade_do_produto" className="flex items-center gap-2">
+              <Label
+                htmlFor="data_de_validade_do_produto"
+                className="flex items-center gap-2"
+              >
                 <CalendarDays className="h-4 w-4" />
                 Data de Validade *
               </Label>
@@ -56,15 +80,21 @@ export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) 
                 {...register("data_de_validade_do_produto")}
                 id="data_de_validade_do_produto"
                 type="date"
-                min={new Date().toISOString().split('T')[0]}
+                min={new Date().toISOString().split("T")[0]}
+                disabled={!isFormEnabled}
               />
               {errors.data_de_validade_do_produto && (
-                <p className="text-sm text-red-500">{errors.data_de_validade_do_produto.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.data_de_validade_do_produto.message}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="lote_do_produto" className="flex items-center gap-2">
+              <Label
+                htmlFor="lote_do_produto"
+                className="flex items-center gap-2"
+              >
                 <Hash className="h-4 w-4" />
                 Lote do Produto *
               </Label>
@@ -72,14 +102,20 @@ export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) 
                 {...register("lote_do_produto")}
                 id="lote_do_produto"
                 placeholder="Ex: L2024001"
+                disabled={!isFormEnabled}
               />
               {errors.lote_do_produto && (
-                <p className="text-sm text-red-500">{errors.lote_do_produto.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.lote_do_produto.message}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quantidade_em_estoque" className="flex items-center gap-2">
+              <Label
+                htmlFor="quantidade_em_estoque"
+                className="flex items-center gap-2"
+              >
                 <Scale className="h-4 w-4" />
                 Quantidade em Estoque *
               </Label>
@@ -90,14 +126,20 @@ export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) 
                 step="0.01"
                 min="0.01"
                 placeholder="Ex: 50.5"
+                disabled={!isFormEnabled}
               />
               {errors.quantidade_em_estoque && (
-                <p className="text-sm text-red-500">{errors.quantidade_em_estoque.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.quantidade_em_estoque.message}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="peso_do_produto" className="flex items-center gap-2">
+              <Label
+                htmlFor="peso_do_produto"
+                className="flex items-center gap-2"
+              >
                 <Weight className="h-4 w-4" />
                 Peso (kg) *
               </Label>
@@ -108,26 +150,29 @@ export function ProductForm({ form, onSubmit, isSubmitting }: ProductFormProps) 
                 step="0.001"
                 min="0.001"
                 placeholder="Ex: 1.5"
+                disabled={!isFormEnabled}
               />
               {errors.peso_do_produto && (
-                <p className="text-sm text-red-500">{errors.peso_do_produto.message}</p>
+                <p className="text-sm text-red-500">
+                  {errors.peso_do_produto.message}
+                </p>
               )}
             </div>
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button 
-              type="submit" 
-              disabled={isSubmitting}
+            <Button
+              type="submit"
+              disabled={isSubmitting || !isFormEnabled}
               className="flex-1"
             >
               {isSubmitting ? "Cadastrando..." : "Cadastrar Produto"}
             </Button>
-            <Button 
-              type="button" 
+            <Button
+              type="button"
               variant="outline"
               onClick={() => form.reset()}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !isFormEnabled}
             >
               Limpar Formulário
             </Button>

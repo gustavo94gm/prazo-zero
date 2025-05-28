@@ -1,13 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import { productFormSchema, type ProductFormData } from "../utils/productFormSchema";
+import {
+  productFormSchema,
+  type ProductFormData,
+} from "../utils/productFormSchema";
 import { createProduct } from "../actions/createProduct";
 
 export function useProductForm() {
+  const [isFormEnabled, setIsFormEnabled] = useState(false);
+  const [searchResult, setSearchResult] = useState<{
+    nome_do_produto: string;
+    peso_do_produto: number;
+  } | null>(null);
+
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema),
     defaultValues: {
@@ -26,6 +36,8 @@ export function useProductForm() {
       if (response.success) {
         toast.success(response.message);
         form.reset();
+        setIsFormEnabled(false);
+        setSearchResult(null);
       } else {
         toast.error(response.message);
       }
@@ -40,21 +52,34 @@ export function useProductForm() {
     createProductMutation.mutate(data);
   };
 
-  const fillFromSearch = (productData: { nome_do_produto: string; peso_do_produto: number }) => {
-    form.setValue("nome_do_produto", productData.nome_do_produto);
-    form.setValue("peso_do_produto", productData.peso_do_produto);
+  const handleProductFound = (
+    productData: { nome_do_produto: string; peso_do_produto: number } | null
+  ) => {
+    setSearchResult(productData);
+
+    if (productData) {
+      form.setValue("nome_do_produto", productData.nome_do_produto);
+      form.setValue("peso_do_produto", productData.peso_do_produto);
+    } else {
+      form.setValue("nome_do_produto", "");
+      form.setValue("peso_do_produto", 0);
+    }
   };
 
-  const fillFromScan = (ean: string) => {
-    form.setValue("ean", ean);
+  const handleEANValidated = (isValid: boolean) => {
+    setIsFormEnabled(isValid);
+    if (!isValid) {
+      setSearchResult(null);
+    }
   };
 
   return {
     form,
     onSubmit,
-    fillFromSearch,
-    fillFromScan,
+    handleProductFound,
+    handleEANValidated,
     isSubmitting: createProductMutation.isPending,
-    submitError: createProductMutation.error,
+    isFormEnabled,
+    searchResult,
   };
 }
