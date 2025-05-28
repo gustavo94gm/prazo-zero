@@ -40,6 +40,50 @@ peso_do_produto
 double precision
 number
 
+### Tabela `mercados` (Supabase)
+
+nome_cliente
+text
+string
+
+reference
+integer
+number
+
+created_at
+timestamp with time zone
+string
+
+## Tabela `produtos_logs` (Supabase)
+
+id
+bigint
+number
+
+produto_id
+bigint
+number
+
+operacao
+text
+string
+
+dados_antigos
+jsonb
+json
+
+dados_novos
+jsonb
+json
+
+criado_em
+timestamp with time zone
+string
+
+mercado_reference
+integer
+number
+
 ## Funcionalidades Principais
 
 ### 1. Formulário Controlado por Estado

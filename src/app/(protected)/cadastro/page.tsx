@@ -57,17 +57,19 @@ function ProductRegistrationContent() {
             </Card>
 
             <Card className="bg-blue-50 border-blue-200">
-              <CardContent className="pt-6">
+              <CardContent>
                 <div className="flex items-start gap-3">
                   <Plus className="h-5 w-5 text-blue-600 mt-0.5" />
                   <div className="space-y-1">
-                    <h4 className="text-sm font-medium text-blue-900">Dica</h4>
+                    <h4 className="text-sm font-medium text-blue-900">
+                      Dica / Observação
+                    </h4>
                     <p className="text-sm text-blue-700">
                       {!isFormEnabled
                         ? "Digite ou escaneie um EAN para habilitar o formulário de cadastro"
                         : searchResult
-                          ? "Produto encontrado! Os campos foram preenchidos automaticamente"
-                          : "Produto não encontrado. Preencha os campos para cadastrar um novo produto"}
+                          ? "Produto encontrado! Os campos Nome e Peso foram preenchidos automaticamente"
+                          : "Produto não encontrado pelo EAN. Preencha os campos para cadastrar um novo produto. OBS: Produtos não encontrados pelo EAN deverão ser cadastrados uma vez, depois quando escanear o código, as informações serão preenchidas automaticamente."}
                     </p>
                   </div>
                 </div>
@@ -106,6 +108,7 @@ export default function CadastroPage() {
       <Toaster
         position="top-right"
         toastOptions={{
+          position: "top-right",
           duration: 4000,
           style: {
             background: "#363636",

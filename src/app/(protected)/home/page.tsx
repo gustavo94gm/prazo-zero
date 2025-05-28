@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { createClient } from "@/app/lib/supabase/server";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TbEaseOutControlPoint } from "react-icons/tb";
 import { RiAlarmWarningLine } from "react-icons/ri";
-import { MdOutlineSpaceDashboard } from "react-icons/md";
+import {
+  MdOutlineSpaceDashboard,
+  MdOutlineAppRegistration,
+} from "react-icons/md";
 import { BiDonateHeart } from "react-icons/bi";
 
 function saudacaoPorHorario() {
@@ -23,13 +21,15 @@ const cards = [
     icon: MdOutlineSpaceDashboard,
     href: "/dashboard",
     titulo: "Dashboard",
-    descricao: "Tenha a visão geral de quantos produtos entraram e saíram do seu estoque",
+    descricao:
+      "Tenha a visão geral de quantos produtos entraram e saíram do seu estoque",
   },
   {
     icon: RiAlarmWarningLine,
     href: "/avisos",
     titulo: "Avisos de validade",
-    descricao: "Acompanhe a validade de todos os seus produtos, incluindo produtos com validade próxima",
+    descricao:
+      "Acompanhe a validade de todos os seus produtos, incluindo produtos com validade próxima",
   },
   {
     icon: TbEaseOutControlPoint,
@@ -41,8 +41,16 @@ const cards = [
     icon: BiDonateHeart,
     href: "/doe",
     titulo: "Doe",
-    descricao: "Escolha produtos para doação, sem custos, diretamente para o Mesa Brasil",
-  }
+    descricao:
+      "Escolha produtos para doação, sem custos, diretamente para o Mesa Brasil",
+  },
+  {
+    icon: MdOutlineAppRegistration,
+    href: "/cadastro",
+    titulo: "Cadastro de produtos",
+    descricao:
+      "Cadastre novos produtos no sistema, incluindo informações detalhadas",
+  },
 ];
 
 export default async function Home() {
@@ -60,8 +68,8 @@ export default async function Home() {
       </h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {cards.map((card, idx) => (
-          <Card 
-            key={idx} 
+          <Card
+            key={idx}
             className="cursor-pointer transition hover:shadow-lg h-full"
           >
             <Link href={card.href} className="flex flex-col h-full">
@@ -70,7 +78,9 @@ export default async function Home() {
                 <CardTitle className="text-center">{card.titulo}</CardTitle>
               </CardHeader>
               <CardContent className="mt-2 flex-grow flex items-center">
-                <p className="text-center text-muted-foreground">{card.descricao}</p>
+                <p className="text-center text-muted-foreground">
+                  {card.descricao}
+                </p>
               </CardContent>
             </Link>
           </Card>

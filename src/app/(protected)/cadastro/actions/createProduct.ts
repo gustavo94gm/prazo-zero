@@ -1,24 +1,32 @@
 "use server";
 
 import { createClient } from "@/app/lib/supabase/server";
-import { productFormSchema, type ProductFormData } from "../utils/productFormSchema";
+import {
+  productFormSchema,
+  type ProductFormData,
+} from "../utils/productFormSchema";
 import { CreateProductResponse } from "../types/forms";
+import { generateMercadoReference } from "../utils/mercadoUtils";
 
-export async function createProduct(formData: ProductFormData): Promise<CreateProductResponse> {
+export async function createProduct(
+  formData: ProductFormData
+): Promise<CreateProductResponse> {
   try {
     const validatedData = productFormSchema.parse(formData);
-    
+
     const supabase = await createClient();
-    
+
     const { data: userData, error: userError } = await supabase.auth.getUser();
-    
+
     if (userError || !userData.user) {
       return {
         success: false,
         message: "Usuário não autenticado",
-        error: "UNAUTHORIZED"
+        error: "UNAUTHORIZED",
       };
     }
+
+    const mercadoReference = generateMercadoReference(userData.user.id);
 
     const { data, error } = await supabase
       .from("produtos")
@@ -30,7 +38,7 @@ export async function createProduct(formData: ProductFormData): Promise<CreatePr
         ean: validatedData.ean,
         peso_do_produto: validatedData.peso_do_produto,
         data_de_cadastro: new Date().toISOString(),
-        mercado_reference: userData.user.id
+        mercado_reference: mercadoReference,
       })
       .select("id, nome_do_produto")
       .single();
@@ -40,30 +48,29 @@ export async function createProduct(formData: ProductFormData): Promise<CreatePr
         return {
           success: false,
           message: "Produto com este EAN já existe",
-          error: "DUPLICATE_EAN"
+          error: "DUPLICATE_EAN",
         };
       }
-      
+
       console.error("Erro ao criar produto:", error);
       return {
         success: false,
         message: "Erro interno do servidor",
-        error: "SERVER_ERROR"
+        error: "SERVER_ERROR",
       };
     }
 
     return {
       success: true,
       message: "Produto cadastrado com sucesso!",
-      data
+      data,
     };
-
   } catch (error: any) {
     if (error.name === "ZodError") {
       return {
         success: false,
         message: "Dados inválidos",
-        error: "VALIDATION_ERROR"
+        error: "VALIDATION_ERROR",
       };
     }
 
@@ -71,7 +78,7 @@ export async function createProduct(formData: ProductFormData): Promise<CreatePr
     return {
       success: false,
       message: "Erro inesperado",
-      error: "UNEXPECTED_ERROR"
+      error: "UNEXPECTED_ERROR",
     };
   }
 }
