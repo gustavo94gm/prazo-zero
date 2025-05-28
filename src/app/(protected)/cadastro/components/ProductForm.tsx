@@ -2,6 +2,8 @@
 
 import { UseFormReturn } from "react-hook-form";
 import { CalendarDays, Package, Hash, Weight, Scale } from "lucide-react";
+import { GoNumber } from "react-icons/go";
+import { MdDriveFileRenameOutline } from "react-icons/md";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -54,7 +56,9 @@ export function ProductForm({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="nome_do_produto">Nome do Produto *</Label>
+              <Label htmlFor="nome_do_produto" className="flex items-center gap-2">
+                <MdDriveFileRenameOutline className="h-4 w-4" />
+                Nome do Produto *</Label>
               <Input
                 {...register("nome_do_produto")}
                 id="nome_do_produto"
@@ -116,16 +120,16 @@ export function ProductForm({
                 htmlFor="quantidade_em_estoque"
                 className="flex items-center gap-2"
               >
-                <Scale className="h-4 w-4" />
+                <GoNumber className="h-4 w-4" />
                 Quantidade em Estoque *
               </Label>
               <Input
                 {...register("quantidade_em_estoque", { valueAsNumber: true })}
                 id="quantidade_em_estoque"
                 type="number"
-                step="0.01"
-                min="0.01"
-                placeholder="Ex: 50.5"
+                step="1"
+                min="1"
+                placeholder="Ex: 50"
                 disabled={!isFormEnabled}
               />
               {errors.quantidade_em_estoque && (

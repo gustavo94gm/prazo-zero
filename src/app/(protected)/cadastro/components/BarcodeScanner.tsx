@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Camera, X } from "lucide-react";
+import { LuCamera, LuX } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,7 +38,7 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button type="button" variant="outline" className="w-full">
-          <Camera className="mr-2 h-4 w-4" />
+          <LuCamera className="mr-2 h-4 w-4" />
           Escanear Código de Barras
         </Button>
       </DialogTrigger>
@@ -54,7 +54,7 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
           {!isScanning && !cameraError && (
             <div className="text-center space-y-4">
               <div className="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center">
-                <Camera className="h-12 w-12 text-gray-400" />
+                <LuCamera className="h-12 w-12 text-gray-400" />
               </div>
               <p className="text-sm text-gray-600">
                 Clique no botão abaixo para iniciar o escaneamento
@@ -68,7 +68,7 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
           {isScanning && (
             <div className="text-center space-y-4">
               <div className="mx-auto w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center animate-pulse">
-                <Camera className="h-12 w-12 text-blue-500" />
+                <LuCamera className="h-12 w-12 text-blue-500" />
               </div>
               <p className="text-sm text-blue-600">
                 Escaneando... Posicione o código de barras na câmera
@@ -82,7 +82,7 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
           {cameraError && (
             <div className="text-center space-y-4">
               <div className="mx-auto w-24 h-24 bg-red-100 rounded-full flex items-center justify-center">
-                <X className="h-12 w-12 text-red-500" />
+                <LuX className="h-12 w-12 text-red-500" />
               </div>
               <div className="space-y-2">
                 <p className="text-sm font-medium text-red-600">Erro na Câmera</p>

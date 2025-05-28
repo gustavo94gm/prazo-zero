@@ -3,13 +3,13 @@
 import { useState, useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
 import {
-  Camera,
-  Search,
-  Loader2,
-  CheckCircle,
-  XCircle,
-  QrCode,
-} from "lucide-react";
+  LuCamera,
+  LuSearch,
+  LuLoader,
+  LuQrCode,
+} from "react-icons/lu";
+import { FaCheckCircle } from "react-icons/fa";
+import { GoXCircle } from "react-icons/go";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -94,16 +94,16 @@ export function EANInput({
 
   const getStatusIcon = () => {
     if (isLoading) {
-      return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />;
+      return <LuLoader className="h-4 w-4 animate-spin text-blue-500" />;
     }
     if (eanValue && eanValue.length === 13 && isValidEAN(eanValue)) {
       if (searchResult) {
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <FaCheckCircle className="h-4 w-4 text-green-500" />;
       } else {
-        return <XCircle className="h-4 w-4 text-orange-500" />;
+        return <GoXCircle className="h-4 w-4 text-orange-500" />;
       }
     }
-    return <Search className="h-4 w-4 text-gray-400" />;
+    return <LuSearch className="h-4 w-4 text-gray-400" />;
   };
 
   const getStatusMessage = () => {
@@ -141,13 +141,13 @@ export function EANInput({
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button type="button" variant="outline" size="icon">
-                <Camera className="h-4 w-4" />
+                <LuCamera className="h-4 w-4" />
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <QrCode className="h-5 w-5" />
+                  <LuQrCode className="h-5 w-5" />
                   Escanear Código de Barras
                 </DialogTitle>
                 <DialogDescription>
@@ -158,7 +158,7 @@ export function EANInput({
               <div className="space-y-4">
                 {!isScanning ? (
                   <Button onClick={handleScan} className="w-full">
-                    <Camera className="mr-2 h-4 w-4" />
+                    <LuCamera className="mr-2 h-4 w-4" />
                     Iniciar Câmera
                   </Button>
                 ) : (
@@ -168,7 +168,7 @@ export function EANInput({
                       className="w-full h-64 bg-black rounded-lg flex items-center justify-center"
                     >
                       <div className="text-white text-center">
-                        <Camera className="h-8 w-8 mx-auto mb-2" />
+                        <LuCamera className="h-8 w-8 mx-auto mb-2" />
                         <p>Posicione o código de barras na câmera</p>
                       </div>
                     </div>
@@ -202,12 +202,12 @@ export function EANInput({
         <div className="flex items-center gap-2">
           {searchResult ? (
             <Badge className="bg-green-50 text-green-700 border-green-200">
-              <CheckCircle className="mr-1 h-3 w-3" />
+              <FaCheckCircle className="mr-1 h-3 w-3" />
               {statusMessage}
             </Badge>
           ) : (
             <Badge className="bg-orange-50 text-orange-700 border-orange-200">
-              <XCircle className="mr-1 h-3 w-3" />
+              <GoXCircle className="mr-1 h-3 w-3" />
               {statusMessage}
             </Badge>
           )}

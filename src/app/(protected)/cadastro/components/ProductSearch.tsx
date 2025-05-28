@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
-import { Search, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { LuSearch, LuLoader, LuCircle } from "react-icons/lu";
+import { FaCheckCircle } from "react-icons/fa";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -41,16 +42,16 @@ export function ProductSearch({ form, onProductFound }: ProductSearchProps) {
 
   const getStatusIcon = () => {
     if (isLoading) {
-      return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />;
+      return <LuLoader className="h-4 w-4 animate-spin text-blue-500" />;
     }
     if (eanValue && isValidEan) {
       if (searchResult) {
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <FaCheckCircle className="h-4 w-4 text-green-500" />;
       } else {
-        return <XCircle className="h-4 w-4 text-orange-500" />;
+        return <LuCircle className="h-4 w-4 text-orange-500" />;
       }
     }
-    return <Search className="h-4 w-4 text-gray-400" />;
+    return <LuSearch className="h-4 w-4 text-gray-400" />;
   };
 
   const getStatusMessage = () => {
