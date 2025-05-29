@@ -4,12 +4,20 @@ export interface ProductSearchResult {
   ean: string;
 }
 
+export interface ProductInfo {
+  ean: string;
+  nome_do_produto: string;
+  peso_do_produto: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface CreateProductResponse {
   success: boolean;
   message: string;
   data?: {
     id: number;
-    nome_do_produto: string;
+    produto_ean: string;
   };
   error?: string;
 }

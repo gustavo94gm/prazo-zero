@@ -6,10 +6,32 @@ Implementar um sistema completo de cadastro de produtos com integração ao Supa
 
 ## Estrutura de Dados
 
-### Tabela `produtos` (Supabase)
+### Tabela `produtos_info` (Supabase) - Nova Tabela de Informações Básicas
+
+ean
+text (PK)
+string
 
 nome_do_produto
 text
+string
+
+peso_do_produto
+double precision
+number
+
+created_at
+timestamp with time zone
+string
+
+updated_at
+timestamp with time zone
+string
+
+### Tabela `produtos` (Supabase) - Modificada
+
+produto_ean
+text (FK -> produtos_info.ean)
 string
 
 mercado_reference
@@ -32,14 +54,6 @@ quantidade_em_estoque
 double precision
 number
 
-ean
-text
-string
-
-peso_do_produto
-double precision
-number
-
 ### Tabela `mercados` (Supabase)
 
 nome_cliente
@@ -54,7 +68,7 @@ created_at
 timestamp with time zone
 string
 
-## Tabela `produtos_logs` (Supabase)
+### Tabela `produtos_logs` (Supabase)
 
 id
 bigint
