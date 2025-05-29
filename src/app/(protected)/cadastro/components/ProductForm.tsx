@@ -1,7 +1,7 @@
 "use client";
 
 import { UseFormReturn } from "react-hook-form";
-import { CalendarDays, Package, Hash, Weight, Scale } from "lucide-react";
+import { LuCalendarDays, LuPackage, LuHash, LuWeight } from "react-icons/lu";
 import { GoNumber } from "react-icons/go";
 import { MdDriveFileRenameOutline } from "react-icons/md";
 import { Input } from "@/components/ui/input";
@@ -41,7 +41,7 @@ export function ProductForm({
     <Card className={!isFormEnabled ? "opacity-50" : ""}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Package className="h-5 w-5" />
+          <LuPackage className="h-5 w-5" />
           Informações do Produto
         </CardTitle>
         <CardDescription>
@@ -77,7 +77,7 @@ export function ProductForm({
                 htmlFor="data_de_validade_do_produto"
                 className="flex items-center gap-2"
               >
-                <CalendarDays className="h-4 w-4" />
+                <LuCalendarDays className="h-4 w-4" />
                 Data de Validade *
               </Label>
               <Input
@@ -99,7 +99,7 @@ export function ProductForm({
                 htmlFor="lote_do_produto"
                 className="flex items-center gap-2"
               >
-                <Hash className="h-4 w-4" />
+                <LuHash className="h-4 w-4" />
                 Lote do Produto *
               </Label>
               <Input
@@ -144,7 +144,7 @@ export function ProductForm({
                 htmlFor="peso_do_produto"
                 className="flex items-center gap-2"
               >
-                <Weight className="h-4 w-4" />
+                <LuWeight className="h-4 w-4" />
                 Peso (kg) *
               </Label>
               <Input

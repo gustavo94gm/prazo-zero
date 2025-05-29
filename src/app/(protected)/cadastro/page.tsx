@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { Toaster } from "react-hot-toast";
-import { Plus } from "lucide-react";
+import { LuPlus } from "react-icons/lu";
 import {
   Card,
   CardContent,
@@ -59,7 +59,7 @@ function ProductRegistrationContent() {
             <Card className="bg-blue-50 border-blue-200">
               <CardContent>
                 <div className="flex items-start gap-3">
-                  <Plus className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <LuPlus className="h-5 w-5 text-blue-600 mt-0.5" />
                   <div className="space-y-1">
                     <h4 className="text-sm font-medium text-blue-900">
                       Dica / Observação
