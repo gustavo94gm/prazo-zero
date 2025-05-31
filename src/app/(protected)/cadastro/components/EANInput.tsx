@@ -1,29 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
-import {
-  LuCamera,
-  LuSearch,
-  LuLoader,
-  LuQrCode,
-} from "react-icons/lu";
+import { LuSearch, LuLoader } from "react-icons/lu";
 import { FaCheckCircle } from "react-icons/fa";
 import { GoXCircle } from "react-icons/go";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { useProductSearch } from "../hooks/useProductSearch";
-import { useBarcodeScanner } from "../hooks/useBarcodeScanner";
 import { formatEAN, isValidEAN } from "../utils/eanValidator";
 import { ProductFormData } from "../utils/productFormSchema";
 
@@ -40,10 +25,7 @@ export function EANInput({
   onProductFound,
   onEANValidated,
 }: EANInputProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { searchResult, isLoading, searchByEan } = useProductSearch();
-  const { isScanning, cameraError, startScanning, stopScanning } =
-    useBarcodeScanner();
 
   const eanValue = form.watch("ean");
 
@@ -78,19 +60,6 @@ export function EANInput({
       onProductFound(searchResult || null);
     }
   }, [searchResult, onProductFound, eanValue]);
-
-  const handleScan = async () => {
-    await startScanning((code) => {
-      form.setValue("ean", code);
-      setIsDialogOpen(false);
-      stopScanning();
-    });
-  };
-
-  const handleDialogClose = () => {
-    stopScanning();
-    setIsDialogOpen(false);
-  };
 
   const getStatusIcon = () => {
     if (isLoading) {
@@ -137,58 +106,6 @@ export function EANInput({
               {getStatusIcon()}
             </div>
           </div>
-
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button type="button" variant="outline" size="icon">
-                <LuCamera className="h-4 w-4" />
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <LuQrCode className="h-5 w-5" />
-                  Escanear Código de Barras
-                </DialogTitle>
-                <DialogDescription>
-                  Posicione o código de barras na frente da câmera para
-                  escaneá-lo automaticamente.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4">
-                {!isScanning ? (
-                  <Button onClick={handleScan} className="w-full">
-                    <LuCamera className="mr-2 h-4 w-4" />
-                    Iniciar Câmera
-                  </Button>
-                ) : (
-                  <div className="space-y-4">
-                    <div
-                      id="scanner-container"
-                      className="w-full h-64 bg-black rounded-lg flex items-center justify-center"
-                    >
-                      <div className="text-white text-center">
-                        <LuCamera className="h-8 w-8 mx-auto mb-2" />
-                        <p>Posicione o código de barras na câmera</p>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={handleDialogClose}
-                      variant="outline"
-                      className="w-full"
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                )}
-                {cameraError && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200">
-                    <p className="text-sm text-red-600">{cameraError}</p>
-                  </div>
-                )}
-              </div>
-            </DialogContent>
-          </Dialog>
         </div>
 
         {form.formState.errors.ean && (

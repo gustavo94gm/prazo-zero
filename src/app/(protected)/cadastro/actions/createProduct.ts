@@ -87,8 +87,9 @@ export async function createProduct(
         produto_ean: data.produto_ean,
       },
     };
-  } catch (error: any) {
-    if (error.name === "ZodError") {
+  } catch (error: unknown) {
+    const errorName = (error as Error)?.name;
+    if (errorName === "ZodError") {
       return {
         success: false,
         message: "Dados inválidos",
