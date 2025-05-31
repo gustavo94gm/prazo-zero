@@ -86,16 +86,33 @@ export const useProductStore = create<ProductStore>((set, get) => ({
       try {
         const { data: products, error } = await supabase
           .from("produtos")
-          .select("*")
+          .select(
+            `
+            *,
+            produtos_info (
+              ean,
+              nome_do_produto,
+              peso_do_produto
+            )
+          `
+          )
           .order("id", { ascending: false });
 
         if (error) throw error;
 
         if (products) {
+          // Normalizar os dados para manter compatibilidade
+          const normalizedProducts = products.map((product) => ({
+            ...product,
+            nome_do_produto: product.produtos_info?.nome_do_produto || "",
+            peso_do_produto: product.produtos_info?.peso_do_produto || 0,
+            ean: product.produtos_info?.ean || product.produto_ean,
+          }));
+
           console.log(
-            `Carregados ${products.length} produtos iniciais do banco de dados`
+            `Carregados ${normalizedProducts.length} produtos iniciais do banco de dados`
           );
-          get().setProducts(products);
+          get().setProducts(normalizedProducts);
         }
       } catch (error) {
         console.error("Erro ao carregar produtos:", error);
@@ -105,6 +122,35 @@ export const useProductStore = create<ProductStore>((set, get) => ({
           forceUpdateTimestamp: Date.now(),
         });
       }
+    };
+
+    const fetchProductWithInfo = async (productId: number) => {
+      const { data: product, error } = await supabase
+        .from("produtos")
+        .select(
+          `
+          *,
+          produtos_info (
+            ean,
+            nome_do_produto,
+            peso_do_produto
+          )
+        `
+        )
+        .eq("id", productId)
+        .single();
+
+      if (error) {
+        console.error("Erro ao buscar produto com informações:", error);
+        return null;
+      }
+
+      return {
+        ...product,
+        nome_do_produto: product.produtos_info?.nome_do_produto || "",
+        peso_do_produto: product.produtos_info?.peso_do_produto || 0,
+        ean: product.produtos_info?.ean || product.produto_ean,
+      };
     };
 
     console.log("Criando novo canal Realtime");
@@ -117,7 +163,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
           schema: "public",
           table: "produtos",
         },
-        (payload) => {
+        async (payload) => {
           let idToLog = "desconhecido";
 
           if (
@@ -146,16 +192,23 @@ export const useProductStore = create<ProductStore>((set, get) => ({
 
           switch (payload.eventType) {
             case "INSERT":
+              const rawNewProduct = payload.new as Product;
+
+              // Buscar dados completos com JOIN
+              const newProductComplete = await fetchProductWithInfo(
+                rawNewProduct.id
+              );
+              if (!newProductComplete) break;
+
               const { alertDays } = get();
-              const newProduct = payload.new as Product;
 
               try {
                 let status: "normal" | "near_expiration" | "expired" = "normal";
                 let daysUntilExpiration = 0;
 
-                if (newProduct.data_de_validade_do_produto) {
+                if (newProductComplete.data_de_validade_do_produto) {
                   daysUntilExpiration = calculateDaysUntilExpiration(
-                    newProduct.data_de_validade_do_produto
+                    newProductComplete.data_de_validade_do_produto
                   );
 
                   if (daysUntilExpiration < 0) {
@@ -166,15 +219,15 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 }
 
                 const existingProductIndex = currentProducts.findIndex(
-                  (p) => p.id === newProduct.id
+                  (p) => p.id === newProductComplete.id
                 );
 
                 if (existingProductIndex >= 0) {
                   console.log(
-                    `Produto ID ${newProduct.id} já existe no estado, atualizando`
+                    `Produto ID ${newProductComplete.id} já existe no estado, atualizando`
                   );
                   const newProductWithStatus: ProductWithStatus = {
-                    ...newProduct,
+                    ...newProductComplete,
                     status,
                     daysUntilExpiration,
                   };
@@ -182,10 +235,10 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                   updatedProducts[existingProductIndex] = newProductWithStatus;
                 } else {
                   console.log(
-                    `Adicionando novo produto ID ${newProduct.id} ao estado`
+                    `Adicionando novo produto ID ${newProductComplete.id} ao estado`
                   );
                   const newProductWithStatus: ProductWithStatus = {
-                    ...newProduct,
+                    ...newProductComplete,
                     status,
                     daysUntilExpiration,
                   };
@@ -194,28 +247,35 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 }
 
                 toast.success(
-                  `Novo produto adicionado: ${newProduct.nome_do_produto}`
+                  `Novo produto adicionado: ${newProductComplete.nome_do_produto}`
                 );
               } catch (error) {
                 console.error("Erro ao processar novo produto:", error);
                 updatedProducts = [
-                  { ...newProduct, status: "normal" as const },
+                  { ...newProductComplete, status: "normal" as const },
                   ...currentProducts,
                 ];
               }
               break;
 
             case "UPDATE":
-              const updatedProduct = payload.new as Product;
+              const rawUpdatedProduct = payload.new as Product;
+
+              // Buscar dados completos com JOIN
+              const updatedProductComplete = await fetchProductWithInfo(
+                rawUpdatedProduct.id
+              );
+              if (!updatedProductComplete) break;
+
               const { alertDays: currentAlertDays } = get();
 
               try {
                 let status: "normal" | "near_expiration" | "expired" = "normal";
                 let daysUntilExpiration = 0;
 
-                if (updatedProduct.data_de_validade_do_produto) {
+                if (updatedProductComplete.data_de_validade_do_produto) {
                   daysUntilExpiration = calculateDaysUntilExpiration(
-                    updatedProduct.data_de_validade_do_produto
+                    updatedProductComplete.data_de_validade_do_produto
                   );
 
                   if (daysUntilExpiration < 0) {
@@ -226,24 +286,24 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 }
 
                 const updatedProductWithStatus: ProductWithStatus = {
-                  ...updatedProduct,
+                  ...updatedProductComplete,
                   status,
                   daysUntilExpiration,
                 };
 
                 const existingProductIndex = currentProducts.findIndex(
-                  (p) => p.id === updatedProduct.id
+                  (p) => p.id === updatedProductComplete.id
                 );
 
                 if (existingProductIndex >= 0) {
                   console.log(
-                    `Atualizando produto ID ${updatedProduct.id} no estado`
+                    `Atualizando produto ID ${updatedProductComplete.id} no estado`
                   );
                   updatedProducts[existingProductIndex] =
                     updatedProductWithStatus;
                 } else {
                   console.log(
-                    `Produto ID ${updatedProduct.id} não encontrado, adicionando ao estado`
+                    `Produto ID ${updatedProductComplete.id} não encontrado, adicionando ao estado`
                   );
                   updatedProducts = [
                     updatedProductWithStatus,
@@ -252,7 +312,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 }
 
                 toast.success(
-                  `Produto atualizado: ${updatedProduct.nome_do_produto}`
+                  `Produto atualizado: ${updatedProductComplete.nome_do_produto}`
                 );
               } catch (error) {
                 console.error(
@@ -260,8 +320,8 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                   error
                 );
                 updatedProducts = currentProducts.map((p) =>
-                  p.id === updatedProduct.id
-                    ? { ...updatedProduct, status: p.status }
+                  p.id === updatedProductComplete.id
+                    ? { ...updatedProductComplete, status: p.status }
                     : p
                 );
               }
