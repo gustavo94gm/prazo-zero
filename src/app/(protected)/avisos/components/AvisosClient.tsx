@@ -61,6 +61,9 @@ export default function AvisosClient() {
 
       return {
         ...product,
+        nome_do_produto: product.nome_do_produto || "",
+        ean: product.ean || product.produto_ean,
+        peso_do_produto: product.peso_do_produto || 0,
         status,
         daysUntilExpiration,
       };
