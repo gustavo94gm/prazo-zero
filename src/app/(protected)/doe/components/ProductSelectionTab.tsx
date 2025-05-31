@@ -1,12 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef } from 'react';
-import { useReactTable, getCoreRowModel, getPaginationRowModel, getSortedRowModel, getFilteredRowModel } from "@tanstack/react-table";
+import React, { useEffect, useRef } from "react";
+import {
+  useReactTable,
+  getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  getFilteredRowModel,
+} from "@tanstack/react-table";
 import { donationColumns } from "./columns";
 import { useDonation } from "../context/DonationContext";
 import { Product } from "@/types/product";
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -24,42 +30,44 @@ interface ProductSelectionTabProps {
 
 export function ProductSelectionTab({ produtos }: ProductSelectionTabProps) {
   const { selectedProducts, setSelectedProducts, goToNextTab } = useDonation();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [rowSelection, setRowSelection] = useState<Record<number, boolean>>({});
   const [filteredProdutos, setFilteredProdutos] = useState<Product[]>([]);
-  
+
   // Ref para controlar atualização de estados e evitar loops infinitos
   const isUpdatingFromSelection = useRef(false);
 
   // Filtra produtos apenas com estoque positivo e pelo termo de busca
   useEffect(() => {
-    const filtered = produtos.filter(p => 
-      p.quantidade_em_estoque > 0 && 
-      p.nome_do_produto.toLowerCase().includes(searchTerm.toLowerCase())
+    const filtered = produtos.filter(
+      (p) =>
+        p.quantidade_em_estoque > 0 &&
+        (p.nome_do_produto || "")
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase())
     );
     setFilteredProdutos(filtered);
   }, [produtos, searchTerm]);
-  
+
   // Inicializa a seleção apenas quando os produtos filtrados mudam
   // Sem depender de selectedProducts para evitar ciclo infinito
   useEffect(() => {
     // Evita acionar outro useEffect ao definir rowSelection
     isUpdatingFromSelection.current = true;
-    
+
     const selection: Record<number, boolean> = {};
     filteredProdutos.forEach((produto, index) => {
-      if (selectedProducts.some(p => p.id === produto.id)) {
+      if (selectedProducts.some((p) => p.id === produto.id)) {
         selection[index] = true;
       }
     });
-    
+
     setRowSelection(selection);
-    
+
     // Restaura a flag depois que a atualização foi processada
     setTimeout(() => {
       isUpdatingFromSelection.current = false;
     }, 0);
-    
   }, [filteredProdutos, selectedProducts]);
 
   const table = useReactTable({
@@ -80,13 +88,13 @@ export function ProductSelectionTab({ produtos }: ProductSelectionTabProps) {
       },
     },
   });
-  
+
   // Apenas atualiza selectedProducts quando rowSelection muda
   // e não está sendo atualizado pelo efeito anterior
   useEffect(() => {
     if (!isUpdatingFromSelection.current) {
       const selectedRows = table.getFilteredSelectedRowModel().rows;
-      const products = selectedRows.map(row => row.original);
+      const products = selectedRows.map((row) => row.original);
       setSelectedProducts(products);
     }
   }, [rowSelection, table, setSelectedProducts]);
@@ -140,14 +148,20 @@ export function ProductSelectionTab({ produtos }: ProductSelectionTabProps) {
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={donationColumns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={donationColumns.length}
+                  className="h-24 text-center"
+                >
                   Nenhum produto encontrado.
                 </TableCell>
               </TableRow>
@@ -179,7 +193,7 @@ export function ProductSelectionTab({ produtos }: ProductSelectionTabProps) {
             {table.getPageCount()}
           </span>
         </div>
-        
+
         <Button onClick={handleNext} disabled={selectedProducts.length === 0}>
           Próximo: Informar Quantidade
         </Button>
