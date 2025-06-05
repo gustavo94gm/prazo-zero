@@ -38,7 +38,7 @@ export function LabelPrinter({
     barcodes.forEach((canvas, index) => {
       try {
         // Garantir que o canvas tenha dimensões
-        canvas.width = 120;
+        canvas.width = 40;
         canvas.height = 40;
 
         // Usar o LOTE do produto no código de barras

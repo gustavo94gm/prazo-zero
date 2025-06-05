@@ -97,7 +97,14 @@ export function EANInput({
   };
 
   const statusMessage = getStatusMessage();
+  const handleResult = (codigo: string) => {
+    console.log("Código lido:", codigo);
+    // Fazer algo com o código
+  };
 
+  const handleError = (error: string) => {
+    console.error("Erro no scanner:", error);
+  };
   return (
     <div className="space-y-4">
       <div className="space-y-2">
@@ -150,12 +157,7 @@ export function EANInput({
         </div>
       )}
 
-      <BarcodeReader
-        isOpen={isReaderOpen}
-        onClose={closeReader}
-        onBarcodeRead={handleBarcodeRead}
-        placeholder="Código EAN será preenchido automaticamente após a leitura"
-      />
+      <BarcodeReader onResult={handleResult} onError={handleError} />
     </div>
   );
 }

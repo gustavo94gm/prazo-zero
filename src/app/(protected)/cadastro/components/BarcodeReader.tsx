@@ -1,395 +1,247 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import { useEffect, useRef, useState } from "react";
+import { Html5Qrcode } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FaCamera, FaCameraRetro, FaSync } from "react-icons/fa";
 
 interface BarcodeReaderProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onBarcodeRead: (result: string) => void;
-  placeholder?: string;
+  onResult: (data: string) => void;
+  onError?: (error: string) => void;
 }
 
-export function BarcodeReader({
-  isOpen,
-  onClose,
-  onBarcodeRead,
-  placeholder = "Código de barras será preenchido automaticamente",
-}: BarcodeReaderProps) {
-  const [scannedResult, setScannedResult] = useState<string>("");
+interface CameraDevice {
+  id: string;
+  label: string;
+}
+
+export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
   const [isScanning, setIsScanning] = useState(false);
-  const [scannerError, setScannerError] = useState<string>("");
+  const [cameras, setCameras] = useState<CameraDevice[]>([]);
+  const [currentCameraIndex, setCurrentCameraIndex] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
 
-  // Refs para controle
-  const scannerRef = useRef<Html5Qrcode | null>(null);
-  const isComponentMounted = useRef(true);
-  const cleanupInProgress = useRef(false);
-  const scannerElementId = useRef(
-    `barcode-reader-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-  ).current;
+  const html5QrCodeRef = useRef<Html5Qrcode | null>(null);
+  const readerId = "barcode-reader";
 
-  // Função de sucesso do scan
-  const handleScanSuccess = useCallback(
-    (decodedText: string) => {
-      if (!isComponentMounted.current || cleanupInProgress.current) return;
-
-      console.log("📷 Código escaneado com sucesso:", decodedText);
-      setScannedResult(decodedText);
-
-      // Parar scanner e enviar resultado
-      stopScanner().then(() => {
-        if (isComponentMounted.current) {
-          onBarcodeRead(decodedText);
-          onClose();
-        }
-      });
-    },
-    [onBarcodeRead, onClose]
-  );
-
-  // Função de erro do scan (não precisamos fazer nada especial)
-  const handleScanFailure = useCallback((error: string) => {
-    // Apenas logar erros importantes
-    if (
-      !error.includes("QR code parse error") &&
-      !error.includes("NotFoundException") &&
-      !error.includes("No MultiFormat Readers")
-    ) {
-      console.log("📷 Erro de scan:", error);
-    }
+  useEffect(() => {
+    checkCameraPermission();
+    return () => {
+      stopScanning();
+    };
   }, []);
 
-  // Função para parar o scanner de forma segura
-  const stopScanner = useCallback(async () => {
-    if (cleanupInProgress.current || !scannerRef.current) {
-      return Promise.resolve();
-    }
-
-    cleanupInProgress.current = true;
-    console.log("🛑 Parando scanner...");
-
+  const checkCameraPermission = async () => {
     try {
-      if (scannerRef.current.isScanning) {
-        await scannerRef.current.stop();
-        console.log("✅ Scanner parado com sucesso");
-      }
-    } catch (error) {
-      console.log("⚠️ Erro ao parar scanner (ignorando):", error);
-    } finally {
-      setIsScanning(false);
-      cleanupInProgress.current = false;
-    }
-  }, []);
-
-  // Função para limpar completamente o scanner
-  const clearScanner = useCallback(async () => {
-    if (cleanupInProgress.current) {
-      return Promise.resolve();
-    }
-
-    cleanupInProgress.current = true;
-    console.log("🧹 Limpando scanner...");
-
-    try {
-      if (scannerRef.current) {
-        // Parar primeiro se estiver rodando
-        if (scannerRef.current.isScanning) {
-          await scannerRef.current.stop();
-        }
-
-        // Limpar o scanner
-        scannerRef.current.clear();
-        console.log("✅ Scanner limpo com sucesso");
-      }
-    } catch (error) {
-      console.log("⚠️ Erro durante limpeza (ignorando):", error);
-    } finally {
-      scannerRef.current = null;
-      setIsScanning(false);
-      cleanupInProgress.current = false;
-
-      // Fallback: limpar DOM manualmente
-      setTimeout(() => {
-        const element = document.getElementById(scannerElementId);
-        if (element) {
-          element.innerHTML = "";
-        }
-      }, 100);
-    }
-  }, [scannerElementId]);
-
-  // Função para verificar e solicitar permissões
-  const requestCameraPermissions = useCallback(async () => {
-    try {
-      console.log("🔐 Solicitando permissões da câmera...");
-
-      // Verificar se getUserMedia está disponível
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("getUserMedia não suportado");
+      if (
+        !(
+          "mediaDevices" in navigator &&
+          "getUserMedia" in navigator.mediaDevices
+        )
+      ) {
+        throw new Error("Camera não suportada neste navegador");
       }
 
-      // Solicitar permissão explicitamente usando getUserMedia
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-      });
-
-      // Parar o stream imediatamente (só queríamos a permissão)
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       stream.getTracks().forEach((track) => track.stop());
 
-      console.log("✅ Permissões da câmera concedidas");
       setHasPermission(true);
-      return true;
-    } catch (error: any) {
-      console.error("❌ Erro ao solicitar permissões:", error);
+      await getCameraDevices();
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro ao acessar a câmera";
+      setError(errorMessage);
       setHasPermission(false);
-
-      let errorMessage = "Erro ao acessar a câmera.";
-
-      if (error.name === "NotAllowedError") {
-        errorMessage =
-          "Permissão da câmera negada. Clique no ícone da câmera na barra de endereços para permitir.";
-      } else if (error.name === "NotFoundError") {
-        errorMessage = "Nenhuma câmera encontrada no dispositivo.";
-      } else if (error.name === "NotReadableError") {
-        errorMessage = "Câmera está sendo usada por outro aplicativo.";
-      } else if (error.message.includes("getUserMedia não suportado")) {
-        errorMessage = "Câmera não suportada. Use HTTPS ou localhost.";
-      }
-
-      setScannerError(errorMessage);
-      return false;
+      onError?.(errorMessage);
     }
-  }, []);
+  };
 
-  // Função para iniciar o scanner
-  const startScanner = useCallback(async () => {
-    if (!isOpen || !isComponentMounted.current || cleanupInProgress.current)
-      return;
+  const getCameraDevices = async () => {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices
+        .filter((device) => device.kind === "videoinput")
+        .map((device) => ({
+          id: device.deviceId,
+          label: device.label || `Câmera ${device.deviceId.slice(0, 8)}`,
+        }));
 
-    console.log("🚀 Iniciando scanner...");
-    setIsScanning(true);
-    setScannerError("");
-
-    // Primeiro solicitar permissões explicitamente
-    const hasPermissionGranted = await requestCameraPermissions();
-    if (!hasPermissionGranted) {
-      setIsScanning(false);
-      return;
+      setCameras(videoDevices);
+    } catch (err) {
+      console.error("Erro ao obter dispositivos de câmera:", err);
     }
+  };
 
-    // Aguardar um pouco para o DOM estar pronto
-    await new Promise((resolve) => setTimeout(resolve, 300));
+  const startScanning = async () => {
+    if (html5QrCodeRef.current || !hasPermission || cameras.length === 0)
+      return;
 
     try {
-      const element = document.getElementById(scannerElementId);
-      if (!element || !isComponentMounted.current) {
-        console.log("❌ Elemento não encontrado");
-        setIsScanning(false);
-        return;
-      }
+      setError(null);
 
-      // Criar novo scanner
-      scannerRef.current = new Html5Qrcode(scannerElementId);
+      const html5QrCode = new Html5Qrcode(readerId);
+      html5QrCodeRef.current = html5QrCode;
 
-      // Configuração da câmera
+      const currentCamera = cameras[currentCameraIndex];
       const config = {
         fps: 10,
-        qrbox: { width: 300, height: 300 },
-        formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13],
+        qrbox: { width: 250, height: 250 },
         aspectRatio: 1.0,
-        disableFlip: false,
       };
 
-      // Iniciar scanning com câmera (agora com permissão já concedida)
-      await scannerRef.current.start(
-        { facingMode: "environment" }, // Usar câmera traseira
+      await html5QrCode.start(
+        { deviceId: { exact: currentCamera.id } },
         config,
-        handleScanSuccess,
-        handleScanFailure
+        (decodedText) => {
+          onResult(decodedText);
+        },
+        (errorMessage) => {
+          console.log("Erro de leitura (normal):", errorMessage);
+        }
       );
 
-      console.log("✅ Scanner iniciado com sucesso");
-    } catch (error: any) {
-      console.error("❌ Erro ao iniciar scanner:", error);
-
-      let errorMessage = "Erro ao inicializar a câmera.";
-
-      if (error.name === "NotAllowedError") {
-        errorMessage =
-          "Permissão da câmera negada. Permitir acesso à câmera nas configurações do navegador.";
-        setHasPermission(false);
-      } else if (error.name === "NotFoundError") {
-        errorMessage = "Nenhuma câmera encontrada no dispositivo.";
-      } else if (error.name === "NotReadableError") {
-        errorMessage = "Câmera está sendo usada por outro aplicativo.";
-      }
-
-      setScannerError(errorMessage);
-      setIsScanning(false);
-      scannerRef.current = null;
+      setIsScanning(true);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro ao iniciar o scanner";
+      setError(errorMessage);
+      onError?.(errorMessage);
+      html5QrCodeRef.current = null;
     }
-  }, [
-    isOpen,
-    scannerElementId,
-    handleScanSuccess,
-    handleScanFailure,
-    requestCameraPermissions,
-  ]);
+  };
 
-  // Effect para resetar estados quando modal abre/fecha
-  useEffect(() => {
-    if (isOpen) {
-      // Reset estados quando modal abre
-      setHasPermission(null);
-      setScannerError("");
-      setScannedResult("");
+  const stopScanning = async () => {
+    if (!html5QrCodeRef.current) return;
+
+    try {
+      await html5QrCodeRef.current.stop();
+      html5QrCodeRef.current.clear();
+      html5QrCodeRef.current = null;
       setIsScanning(false);
-    } else {
-      // Limpar quando modal fecha
-      stopScanner();
-      clearScanner();
+    } catch (err) {
+      console.error("Erro ao parar o scanner:", err);
     }
-  }, [isOpen, stopScanner, clearScanner]);
+  };
 
-  // Cleanup ao desmontar componente
-  useEffect(() => {
-    return () => {
-      console.log("🔄 Componente sendo desmontado");
-      isComponentMounted.current = false;
-      clearScanner();
-    };
-  }, [clearScanner]);
+  const switchCamera = async () => {
+    if (cameras.length <= 1) return;
+
+    await stopScanning();
+
+    const nextIndex = (currentCameraIndex + 1) % cameras.length;
+    setCurrentCameraIndex(nextIndex);
+
+    setTimeout(() => {
+      startScanning();
+    }, 100);
+  };
+
+  const requestPermission = async () => {
+    setError(null);
+    await checkCameraPermission();
+  };
+
+  if (hasPermission === null) {
+    return (
+      <Card className="w-full max-w-md mx-auto">
+        <CardHeader>
+          <CardTitle>Carregando Scanner</CardTitle>
+          <CardDescription>Verificando permissões da câmera...</CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  if (hasPermission === false) {
+    return (
+      <Card className="w-full max-w-md mx-auto">
+        <CardHeader>
+          <CardTitle>Permissão Necessária</CardTitle>
+          <CardDescription>
+            Precisamos acessar sua câmera para ler códigos de barras
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          <Button onClick={requestPermission} className="w-full">
+            <FaCamera className="mr-2 h-4 w-4" />
+            Permitir Acesso à Câmera
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Scanner de Código de Barras</DialogTitle>
-        </DialogHeader>
+    <Card className="w-full max-w-md mx-auto">
+      <CardHeader>
+        <CardTitle>Scanner de Código de Barras</CardTitle>
+        <CardDescription>
+          Posicione o código de barras dentro da área de leitura
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-        <div className="space-y-4">
-          {/* Campo de entrada manual */}
-          <div className="space-y-2">
-            <Label htmlFor="manual-input">
-              Ou digite o código manualmente:
-            </Label>
-            <Input
-              id="manual-input"
-              placeholder={placeholder}
-              value={scannedResult}
-              onChange={(e) => setScannedResult(e.target.value)}
-            />
-          </div>
+        <div id={readerId} className="w-full" />
 
-          {/* Container do scanner */}
-          <div className="space-y-2">
-            <Label>Scanner da Câmera:</Label>
-            <div className="border rounded-lg p-4 min-h-[300px] flex items-center justify-center">
-              {/* Estado inicial - sem permissão ainda */}
-              {hasPermission === null && !isScanning && (
-                <div className="text-center">
-                  <p className="text-muted-foreground mb-4">
-                    Clique no botão abaixo para permitir acesso à câmera.
-                    <br />
-                    <small className="text-xs opacity-70">
-                      Aparecerá um popup do navegador solicitando permissão.
-                    </small>
-                  </p>
-                  <Button onClick={startScanner} size="lg" className="mb-2">
-                    🔓 Permitir Acesso à Câmera
-                  </Button>
-                  <p className="text-xs text-muted-foreground">
-                    💡 Use localhost ou HTTPS para melhor compatibilidade
-                  </p>
-                </div>
-              )}
-
-              {/* Permissão negada */}
-              {hasPermission === false && (
-                <div className="text-center">
-                  <p className="text-red-500 mb-4 font-medium">
-                    {scannerError}
-                  </p>
-                  <p className="text-xs text-muted-foreground mb-4">
-                    🔍 Se não apareceu popup, clique no ícone de câmera/cadeado
-                    na barra de endereços
-                  </p>
-                  <Button onClick={startScanner} variant="outline">
-                    🔄 Tentar Novamente
-                  </Button>
-                </div>
-              )}
-
-              {/* Permissão concedida, iniciando scanner */}
-              {hasPermission === true && !isScanning && (
-                <div className="text-center">
-                  <p className="text-green-600 mb-4 font-medium">
-                    ✅ Permissão concedida! Iniciando câmera...
-                  </p>
-                  <div className="animate-pulse">
-                    <div className="w-8 h-8 bg-green-200 rounded-full mx-auto"></div>
-                  </div>
-                </div>
-              )}
-
-              {/* Scanner ativo */}
-              {isScanning && (
-                <div className="w-full">
-                  <div className="w-full h-full relative">
-                    <div className="w-full h-full">
-                      <div id={scannerElementId} className="w-full" />
-                    </div>
-                    <div className="text-center mt-2">
-                      <p className="text-xs text-muted-foreground">
-                        📱 Aponte a câmera para o código de barras
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Erro durante o scanning */}
-              {scannerError && hasPermission === true && !isScanning && (
-                <div className="text-center">
-                  <p className="text-red-500 mb-4 font-medium">
-                    {scannerError}
-                  </p>
-                  <Button onClick={startScanner} variant="outline">
-                    🔄 Tentar Novamente
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Botões de ação */}
-          <div className="flex gap-2 justify-end">
-            <Button variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-            {scannedResult && (
-              <Button
-                onClick={() => {
-                  onBarcodeRead(scannedResult);
-                  onClose();
-                }}
-              >
-                Usar Código
-              </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={isScanning ? stopScanning : startScanning}
+            disabled={cameras.length === 0}
+            variant={isScanning ? "destructive" : "default"}
+            className="flex-1"
+          >
+            {isScanning ? (
+              <>
+                <FaCameraRetro className="mr-2 h-4 w-4" />
+                Parar Scanner
+              </>
+            ) : (
+              <>
+                <FaCamera className="mr-2 h-4 w-4" />
+                Iniciar Scanner
+              </>
             )}
-          </div>
+          </Button>
+
+          {cameras.length > 1 && (
+            <Button
+              onClick={switchCamera}
+              disabled={!isScanning}
+              variant="outline"
+              size="icon"
+            >
+              <FaSync className="h-4 w-4" />
+            </Button>
+          )}
         </div>
-      </DialogContent>
-    </Dialog>
+
+        {cameras.length > 0 && (
+          <p className="text-sm text-muted-foreground text-center">
+            Câmera: {cameras[currentCameraIndex]?.label}
+            {cameras.length > 1 &&
+              ` (${currentCameraIndex + 1}/${cameras.length})`}
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
