@@ -67,7 +67,7 @@ export async function createProduct(
         data_de_cadastro: new Date().toISOString(),
         mercado_reference: mercadoReference,
       })
-      .select("id, produto_ean")
+      .select("id, produto_ean, lote_do_produto, quantidade_em_estoque")
       .single();
 
     if (error) {
@@ -85,6 +85,9 @@ export async function createProduct(
       data: {
         id: data.id,
         produto_ean: data.produto_ean,
+        lote_do_produto: data.lote_do_produto,
+        nome_do_produto: validatedData.nome_do_produto,
+        quantidade_em_estoque: data.quantidade_em_estoque,
       },
     };
   } catch (error: unknown) {
