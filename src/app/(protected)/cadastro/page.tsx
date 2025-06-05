@@ -13,6 +13,7 @@ import {
 import { useProductForm } from "./hooks/useProductForm";
 import { ProductForm } from "./components/ProductForm";
 import { EANInput } from "./components/EANInput";
+import { LabelPrinter } from "./components/LabelPrinter";
 
 function ProductRegistrationContent() {
   const {
@@ -20,9 +21,12 @@ function ProductRegistrationContent() {
     onSubmit,
     handleProductFound,
     handleEANValidated,
+    handleLabelPrinterClose,
     isSubmitting,
     isFormEnabled,
     searchResult,
+    showLabelPrinter,
+    labelData,
   } = useProductForm();
 
   return (
@@ -86,6 +90,17 @@ function ProductRegistrationContent() {
               searchResult={searchResult}
             />
           </div>
+          {/* Modal de impressão de etiquetas */}
+          {showLabelPrinter && labelData && (
+            <LabelPrinter
+              isOpen={showLabelPrinter}
+              onClose={handleLabelPrinterClose}
+              lote={labelData.lote}
+              quantidade={labelData.quantidade}
+              nomeProduto={labelData.nomeProduto}
+              ean={labelData.ean}
+            />
+          )}
         </div>
       </div>
     </div>

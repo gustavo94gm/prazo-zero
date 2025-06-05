@@ -18,6 +18,9 @@ export interface CreateProductResponse {
   data?: {
     id: number;
     produto_ean: string;
+    lote_do_produto: string;
+    nome_do_produto: string;
+    quantidade_em_estoque: number;
   };
   error?: string;
 }

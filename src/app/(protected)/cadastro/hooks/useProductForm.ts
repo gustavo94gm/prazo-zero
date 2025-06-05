@@ -17,6 +17,13 @@ export function useProductForm() {
     nome_do_produto: string;
     peso_do_produto: number;
   } | null>(null);
+  const [showLabelPrinter, setShowLabelPrinter] = useState(false);
+  const [labelData, setLabelData] = useState<{
+    lote: string;
+    quantidade: number;
+    nomeProduto: string;
+    ean: string;
+  } | null>(null);
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema),
@@ -33,8 +40,18 @@ export function useProductForm() {
   const createProductMutation = useMutation({
     mutationFn: createProduct,
     onSuccess: (response) => {
-      if (response.success) {
+      if (response.success && response.data) {
         toast.success(response.message);
+
+        // Mostrar modal de impressão de etiquetas
+        setLabelData({
+          lote: response.data.lote_do_produto,
+          quantidade: response.data.quantidade_em_estoque,
+          nomeProduto: response.data.nome_do_produto,
+          ean: response.data.produto_ean,
+        });
+        setShowLabelPrinter(true);
+
         form.reset();
         setIsFormEnabled(false);
         setSearchResult(null);
@@ -73,13 +90,21 @@ export function useProductForm() {
     }
   };
 
+  const handleLabelPrinterClose = () => {
+    setShowLabelPrinter(false);
+    setLabelData(null);
+  };
+
   return {
     form,
     onSubmit,
     handleProductFound,
     handleEANValidated,
+    handleLabelPrinterClose,
     isSubmitting: createProductMutation.isPending,
     isFormEnabled,
     searchResult,
+    showLabelPrinter,
+    labelData,
   };
 }

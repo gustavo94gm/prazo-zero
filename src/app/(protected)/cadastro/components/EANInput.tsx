@@ -2,15 +2,18 @@
 
 import { useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
-import { LuSearch, LuLoader } from "react-icons/lu";
+import { LuSearch, LuLoader, LuScanLine } from "react-icons/lu";
 import { FaCheckCircle } from "react-icons/fa";
 import { GoXCircle } from "react-icons/go";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useProductSearch } from "../hooks/useProductSearch";
 import { formatEAN, isValidEAN } from "../utils/eanValidator";
 import { ProductFormData } from "../utils/productFormSchema";
+import { BarcodeReader } from "./BarcodeReader";
+import { useBarcodeReader } from "../hooks/useBarcodeReader";
 
 interface EANInputProps {
   form: UseFormReturn<ProductFormData>;
@@ -26,6 +29,12 @@ export function EANInput({
   onEANValidated,
 }: EANInputProps) {
   const { searchResult, isLoading, searchByEan } = useProductSearch();
+
+  const { isReaderOpen, openReader, closeReader, handleBarcodeRead } =
+    useBarcodeReader((result) => {
+      console.log("Código de barras lido:", result);
+      form.setValue("ean", result);
+    });
 
   const eanValue = form.watch("ean");
 
@@ -88,7 +97,14 @@ export function EANInput({
   };
 
   const statusMessage = getStatusMessage();
+  const handleResult = (codigo: string) => {
+    console.log("Código lido:", codigo);
+    // Fazer algo com o código
+  };
 
+  const handleError = (error: string) => {
+    console.error("Erro no scanner:", error);
+  };
   return (
     <div className="space-y-4">
       <div className="space-y-2">
@@ -106,6 +122,16 @@ export function EANInput({
               {getStatusIcon()}
             </div>
           </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={openReader}
+            className="shrink-0"
+            title="Escanear código de barras"
+          >
+            <LuScanLine className="h-4 w-4" />
+          </Button>
         </div>
 
         {form.formState.errors.ean && (
@@ -130,6 +156,8 @@ export function EANInput({
           )}
         </div>
       )}
+
+      <BarcodeReader onResult={handleResult} onError={handleError} />
     </div>
   );
 }
