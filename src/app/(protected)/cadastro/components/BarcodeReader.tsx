@@ -42,23 +42,63 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
 
   const checkCameraPermission = async () => {
     try {
-      if (
-        !(
-          "mediaDevices" in navigator &&
-          "getUserMedia" in navigator.mediaDevices
-        )
-      ) {
-        throw new Error("Camera não suportada neste navegador");
+      // Verificações mais robustas para suporte a câmera
+      if (!navigator.mediaDevices) {
+        throw new Error("API MediaDevices não suportada neste navegador");
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (!navigator.mediaDevices.getUserMedia) {
+        throw new Error("API getUserMedia não suportada neste navegador");
+      }
+
+      // Verificar se estamos em contexto seguro (HTTPS ou localhost)
+      const isSecureContext =
+        window.isSecureContext ||
+        location.protocol === "https:" ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1";
+
+      if (!isSecureContext) {
+        throw new Error(
+          "Câmera requer conexão segura (HTTPS). Acesse via HTTPS para usar a câmera no celular."
+        );
+      }
+
+      // Tentar acessar a câmera com configurações específicas para mobile
+      const constraints = {
+        video: {
+          facingMode: "environment", // Câmera traseira por padrão
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       stream.getTracks().forEach((track) => track.stop());
 
       setHasPermission(true);
       await getCameraDevices();
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Erro ao acessar a câmera";
+      console.error("Erro ao verificar permissão da câmera:", err);
+
+      let errorMessage = "Erro ao acessar a câmera";
+
+      if (err instanceof Error) {
+        if (err.name === "NotAllowedError") {
+          errorMessage =
+            "Permissão da câmera negada. Por favor, permita o acesso à câmera.";
+        } else if (err.name === "NotFoundError") {
+          errorMessage = "Nenhuma câmera encontrada neste dispositivo.";
+        } else if (err.name === "NotSupportedError") {
+          errorMessage = "Câmera não suportada neste navegador.";
+        } else if (err.name === "SecurityError") {
+          errorMessage =
+            "Erro de segurança. Certifique-se de estar usando HTTPS.";
+        } else {
+          errorMessage = err.message;
+        }
+      }
+
       setError(errorMessage);
       setHasPermission(false);
       onError?.(errorMessage);
@@ -70,14 +110,34 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const videoDevices = devices
         .filter((device) => device.kind === "videoinput")
-        .map((device) => ({
+        .map((device, index) => ({
           id: device.deviceId,
-          label: device.label || `Câmera ${device.deviceId.slice(0, 8)}`,
+          label: device.label || `Câmera ${index + 1}`,
         }));
 
       setCameras(videoDevices);
+
+      // Priorizar câmera traseira em dispositivos móveis
+      const isLikelyMobile =
+        /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        );
+      if (isLikelyMobile && videoDevices.length > 1) {
+        // Tentar encontrar câmera traseira (environment)
+        const backCameraIndex = videoDevices.findIndex(
+          (camera) =>
+            camera.label.toLowerCase().includes("back") ||
+            camera.label.toLowerCase().includes("rear") ||
+            camera.label.toLowerCase().includes("environment")
+        );
+
+        if (backCameraIndex !== -1) {
+          setCurrentCameraIndex(backCameraIndex);
+        }
+      }
     } catch (err) {
       console.error("Erro ao obter dispositivos de câmera:", err);
+      setError("Erro ao listar câmeras disponíveis");
     }
   };
 
@@ -92,24 +152,99 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
       html5QrCodeRef.current = html5QrCode;
 
       const currentCamera = cameras[currentCameraIndex];
+
+      // Configurações otimizadas para mobile baseadas no ScanApp
       const config = {
         fps: 10,
-        qrbox: { width: 250, height: 250 },
+        qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
+          // Função similar ao ScanApp para calcular o qrbox responsivo
+          const minEdgePercentage = 0.7;
+          const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+          const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+
+          return {
+            width: Math.min(qrboxSize, 300),
+            height: Math.min(qrboxSize, 300),
+          };
+        },
         aspectRatio: 1.0,
+        // Usar BarcodeDetector nativo se disponível (melhor performance)
+        useBarCodeDetectorIfSupported: true,
+        // Otimizações específicas para mobile
+        rememberLastUsedCamera: true,
+        showTorchButtonIfSupported: true,
+        showZoomSliderIfSupported: true,
+        defaultZoomValueIfSupported: 1.0,
       };
 
       await html5QrCode.start(
         { deviceId: { exact: currentCamera.id } },
         config,
         (decodedText) => {
+          console.log("QR Code detectado:", decodedText);
           onResult(decodedText);
         },
         (errorMessage) => {
-          console.log("Erro de leitura (normal):", errorMessage);
+          // Erros de leitura são normais durante o scanning
+          console.debug("Erro de leitura (normal):", errorMessage);
         }
       );
 
       setIsScanning(true);
+    } catch (err) {
+      console.error("Erro ao iniciar scanner:", err);
+
+      let errorMessage = "Erro ao iniciar o scanner";
+
+      if (err instanceof Error) {
+        if (err.message.includes("OverconstrainedError")) {
+          errorMessage =
+            "Configurações da câmera não suportadas. Tentando configuração alternativa...";
+          // Tentar novamente com configuração mais simples
+          setTimeout(() => startScanningWithFallback(), 1000);
+          return;
+        } else {
+          errorMessage = err.message;
+        }
+      }
+
+      setError(errorMessage);
+      onError?.(errorMessage);
+      html5QrCodeRef.current = null;
+    }
+  };
+
+  // Configuração de fallback para dispositivos com restrições
+  const startScanningWithFallback = async () => {
+    if (html5QrCodeRef.current || !hasPermission || cameras.length === 0)
+      return;
+
+    try {
+      const html5QrCode = new Html5Qrcode(readerId);
+      html5QrCodeRef.current = html5QrCode;
+
+      const currentCamera = cameras[currentCameraIndex];
+
+      // Configuração mais simples para dispositivos com restrições
+      const fallbackConfig = {
+        fps: 5,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0,
+      };
+
+      await html5QrCode.start(
+        { deviceId: { exact: currentCamera.id } },
+        fallbackConfig,
+        (decodedText) => {
+          onResult(decodedText);
+        },
+        (errorMessage) => {
+          console.debug("Erro de leitura (normal):", errorMessage);
+        }
+      );
+
+      setIsScanning(true);
+      setError(null);
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Erro ao iniciar o scanner";
@@ -162,18 +297,38 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
   }
 
   if (hasPermission === false) {
+    const isSecureContext =
+      window.isSecureContext ||
+      location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
+
     return (
       <Card className="w-full max-w-md mx-auto">
         <CardHeader>
           <CardTitle>Permissão Necessária</CardTitle>
           <CardDescription>
-            Precisamos acessar sua câmera para ler códigos de barras
+            Precisamos acessar sua câmera para ler códigos de barras.
+            {!isSecureContext && (
+              <span className="block mt-2 text-orange-600 font-medium">
+                ⚠️ Para usar no celular, acesse via HTTPS
+              </span>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {error && (
             <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>
+                {error}
+                {!isSecureContext && (
+                  <div className="mt-2 text-sm">
+                    <strong>Dica:</strong> Se você está acessando do celular,
+                    substitua <code>http://</code> por <code>https://</code> na
+                    URL ou configure seu servidor para usar HTTPS.
+                  </div>
+                )}
+              </AlertDescription>
             </Alert>
           )}
           <Button onClick={requestPermission} className="w-full">
@@ -235,11 +390,19 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
         </div>
 
         {cameras.length > 0 && (
-          <p className="text-sm text-muted-foreground text-center">
-            Câmera: {cameras[currentCameraIndex]?.label}
-            {cameras.length > 1 &&
-              ` (${currentCameraIndex + 1}/${cameras.length})`}
-          </p>
+          <div className="text-sm text-muted-foreground text-center space-y-1">
+            <p>
+              Câmera: {cameras[currentCameraIndex]?.label}
+              {cameras.length > 1 &&
+                ` (${currentCameraIndex + 1}/${cameras.length})`}
+            </p>
+            <p>
+              Contexto:{" "}
+              {window.isSecureContext
+                ? "🔒 Seguro (HTTPS)"
+                : "⚠️ Inseguro (HTTP)"}
+            </p>
+          </div>
         )}
       </CardContent>
     </Card>
