@@ -30,11 +30,10 @@ export function EANInput({
 }: EANInputProps) {
   const { searchResult, isLoading, searchByEan } = useProductSearch();
 
-  const { isReaderOpen, openReader, closeReader, handleBarcodeRead } =
-    useBarcodeReader((result) => {
-      console.log("Código de barras lido:", result);
-      form.setValue("ean", result);
-    });
+  const { openReader } = useBarcodeReader((result) => {
+    console.log("Código de barras lido:", result);
+    form.setValue("ean", result);
+  });
 
   const eanValue = form.watch("ean");
 
