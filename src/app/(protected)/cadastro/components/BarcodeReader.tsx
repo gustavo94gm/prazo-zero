@@ -11,11 +11,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { FaCamera, FaCameraRetro, FaSync } from "react-icons/fa";
+import { FaCamera, FaCameraRetro, FaSync, FaTimes } from "react-icons/fa";
 
 interface BarcodeReaderProps {
   onResult: (data: string) => void;
   onError?: (error: string) => void;
+  onClose?: () => void;
 }
 
 interface CameraDevice {
@@ -23,7 +24,11 @@ interface CameraDevice {
   label: string;
 }
 
-export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
+export function BarcodeReader({
+  onResult,
+  onError,
+  onClose,
+}: BarcodeReaderProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [cameras, setCameras] = useState<CameraDevice[]>([]);
   const [currentCameraIndex, setCurrentCameraIndex] = useState(0);
@@ -39,6 +44,12 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
       stopScanning();
     };
   }, []);
+
+  useEffect(() => {
+    if (hasPermission && cameras.length > 0 && !isScanning) {
+      startScanning();
+    }
+  }, [hasPermission, cameras.length]);
 
   const checkCameraPermission = async () => {
     try {
@@ -342,11 +353,23 @@ export function BarcodeReader({ onResult, onError }: BarcodeReaderProps) {
 
   return (
     <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle>Scanner de Código de Barras</CardTitle>
-        <CardDescription>
-          Posicione o código de barras dentro da área de leitura
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <div>
+          <CardTitle>Scanner de Código de Barras</CardTitle>
+          <CardDescription>
+            Posicione o código de barras dentro da área de leitura
+          </CardDescription>
+        </div>
+        {onClose && (
+          <Button
+            onClick={onClose}
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+          >
+            <FaTimes className="h-4 w-4" />
+          </Button>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (

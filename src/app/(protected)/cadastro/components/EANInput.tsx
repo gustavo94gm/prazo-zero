@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
-import { LuSearch, LuLoader, LuScanLine } from "react-icons/lu";
+import { LuSearch, LuLoader, LuScanBarcode } from "react-icons/lu";
 import { FaCheckCircle } from "react-icons/fa";
 import { GoXCircle } from "react-icons/go";
 import { Input } from "@/components/ui/input";
@@ -30,10 +30,11 @@ export function EANInput({
 }: EANInputProps) {
   const { searchResult, isLoading, searchByEan } = useProductSearch();
 
-  const { openReader } = useBarcodeReader((result) => {
-    console.log("Código de barras lido:", result);
-    form.setValue("ean", result);
-  });
+  const { isReaderOpen, openReader, closeReader, handleBarcodeRead } =
+    useBarcodeReader((result) => {
+      console.log("Código de barras lido:", result);
+      form.setValue("ean", result);
+    });
 
   const eanValue = form.watch("ean");
 
@@ -98,7 +99,8 @@ export function EANInput({
   const statusMessage = getStatusMessage();
   const handleResult = (codigo: string) => {
     console.log("Código lido:", codigo);
-    // Fazer algo com o código
+    handleBarcodeRead(codigo);
+    closeReader();
   };
 
   const handleError = (error: string) => {
@@ -129,7 +131,7 @@ export function EANInput({
             className="shrink-0"
             title="Escanear código de barras"
           >
-            <LuScanLine className="h-4 w-4" />
+            <LuScanBarcode className="h-4 w-4" />
           </Button>
         </div>
 
@@ -156,7 +158,13 @@ export function EANInput({
         </div>
       )}
 
-      <BarcodeReader onResult={handleResult} onError={handleError} />
+      {isReaderOpen && (
+        <BarcodeReader
+          onResult={handleResult}
+          onError={handleError}
+          onClose={closeReader}
+        />
+      )}
     </div>
   );
 }
