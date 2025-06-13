@@ -30,7 +30,6 @@ import * as Typography from "@/app/components/Typography";
 import { useSidebar } from "@/components/ui/sidebar";
 import { AiOutlineHome } from "react-icons/ai";
 import { BiDonateHeart } from "react-icons/bi";
-import { title } from "process";
 
 interface User {
   name: string | null;
