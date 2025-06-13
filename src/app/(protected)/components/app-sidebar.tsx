@@ -9,6 +9,7 @@ import {
   LuMap,
   LuChartPie,
   LuLayoutDashboard,
+  LuTags,
   // LuUsers,
   // LuSettings,
 } from "react-icons/lu";
@@ -29,6 +30,7 @@ import * as Typography from "@/app/components/Typography";
 import { useSidebar } from "@/components/ui/sidebar";
 import { AiOutlineHome } from "react-icons/ai";
 import { BiDonateHeart } from "react-icons/bi";
+import { title } from "process";
 
 interface User {
   name: string | null;
@@ -57,6 +59,8 @@ const data = {
   navMain: [
     { title: "Home", url: "/home", icon: AiOutlineHome },
     { title: "Dashboard", url: "/dashboard", icon: LuLayoutDashboard },
+    { title: "Cadastro de Produtos", url: "/cadastro", icon: LuChartPie },
+    { title: "Geração de Etiquetas", url: "/etiquetas", icon: LuTags },
     // { title: "Usuários", url: "/users", icon: LuUsers },
     { title: "Doações", url: "/doe", icon: BiDonateHeart },
     // {
