@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { LuMail, LuLoader, LuCheck, LuX, LuArrowLeft } from "react-icons/lu";
 import * as Typography from "@/app/components/Typography";
@@ -17,42 +17,45 @@ export default function VerifyMagicLinkContent() {
   );
   const email = searchParams.get("email") || "";
 
+  const verifyMagicLink = useCallback(
+    async (token: string) => {
+      setLoading(true);
+      try {
+        const { error } = await authClient.magicLink.verify({
+          query: { token },
+        });
+
+        if (error) {
+          setStatus("error");
+          toast.error(error.message || "Link inválido ou expirado");
+          return;
+        }
+
+        setStatus("success");
+        toast.success("Login realizado com sucesso!");
+
+        // Redirecionar após um breve delay
+        setTimeout(() => {
+          router.push("/home");
+        }, 1500);
+      } catch (error) {
+        console.error("Erro ao verificar magic link:", error);
+        setStatus("error");
+        toast.error("Erro ao verificar o link");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [router]
+  );
+
   useEffect(() => {
     // Verificar se há um token na URL (quando o usuário clica no magic link)
     const token = searchParams.get("token");
     if (token) {
       verifyMagicLink(token);
     }
-  }, [searchParams]);
-
-  const verifyMagicLink = async (token: string) => {
-    setLoading(true);
-    try {
-      const { data, error } = await authClient.magicLink.verify({
-        query: { token },
-      });
-
-      if (error) {
-        setStatus("error");
-        toast.error(error.message || "Link inválido ou expirado");
-        return;
-      }
-
-      setStatus("success");
-      toast.success("Login realizado com sucesso!");
-
-      // Redirecionar após um breve delay
-      setTimeout(() => {
-        router.push("/home");
-      }, 1500);
-    } catch (error) {
-      console.error("Erro ao verificar magic link:", error);
-      setStatus("error");
-      toast.error("Erro ao verificar o link");
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [searchParams, verifyMagicLink]);
 
   const resendMagicLink = async () => {
     if (!email) {
@@ -62,7 +65,7 @@ export default function VerifyMagicLinkContent() {
 
     setLoading(true);
     try {
-      const { data, error } = await authClient.signIn.magicLink({
+      const { error } = await authClient.signIn.magicLink({
         email,
         callbackURL: "/home",
       });

@@ -88,7 +88,7 @@ export default function VerifyOTPContent() {
 
     setLoading(true);
     try {
-      const { data, error } = await authClient.signIn.emailOtp({
+      const { error } = await authClient.signIn.emailOtp({
         email,
         otp: otpCode,
       });
@@ -151,7 +151,7 @@ export default function VerifyOTPContent() {
 
     setResendLoading(true);
     try {
-      const { data, error } = await authClient.emailOtp.sendVerificationOtp({
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
       });

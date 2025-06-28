@@ -34,7 +34,7 @@ export default function LoginMethodSelector({
   const handleMagicLink = async () => {
     setLoading("magic-link");
     try {
-      const { data, error } = await authClient.signIn.magicLink({
+      const { error } = await authClient.signIn.magicLink({
         email,
         callbackURL: "/home",
       });
@@ -54,7 +54,7 @@ export default function LoginMethodSelector({
       }
 
       toast.success("Magic link enviado para seu email!");
-      router.push(`/auth/verify-magic-link?email=${encodeURIComponent(email)}`);
+      router.push(`/verify-magic-link?email=${encodeURIComponent(email)}`);
     } catch (error) {
       console.error("Erro ao enviar magic link:", error);
       toast.error("Erro ao enviar magic link");
@@ -66,7 +66,7 @@ export default function LoginMethodSelector({
   const handleOTP = async () => {
     setLoading("otp");
     try {
-      const { data, error } = await authClient.emailOtp.sendVerificationOtp({
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
       });
@@ -86,7 +86,7 @@ export default function LoginMethodSelector({
       }
 
       toast.success("Código OTP enviado para seu email!");
-      router.push(`/auth/verify-otp?email=${encodeURIComponent(email)}`);
+      router.push(`/verify-otp?email=${encodeURIComponent(email)}`);
     } catch (error) {
       console.error("Erro ao enviar OTP:", error);
       toast.error("Erro ao enviar código OTP");

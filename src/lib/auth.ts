@@ -54,7 +54,7 @@ export const auth = betterAuth({
 
   plugins: [
     magicLink({
-      sendMagicLink: async ({ email, token, url }, request) => {
+      sendMagicLink: async ({ email, token, url }) => {
         try {
           await sendMagicLinkEmail({ email, url, token });
           console.log("Magic link enviado com sucesso para:", email);

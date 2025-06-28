@@ -21,7 +21,6 @@ export interface SendOTPEmailParams {
 export async function sendMagicLinkEmail({
   email,
   url,
-  token,
 }: SendMagicLinkEmailParams) {
   try {
     const { data, error } = await resend.emails.send({

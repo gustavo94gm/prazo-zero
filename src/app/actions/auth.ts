@@ -10,9 +10,3 @@ export async function logout() {
   });
   redirect("/sign-in");
 }
-
-export async function getSession() {
-  return await auth.api.getSession({
-    headers: await headers(),
-  });
-}

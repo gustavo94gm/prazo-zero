@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LuLoader, LuMail, LuArrowRight } from "react-icons/lu";
+import { LuLoader, LuArrowRight } from "react-icons/lu";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -15,7 +15,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { useTurnstile } from "@/app/providers/TurnstileProvider";
