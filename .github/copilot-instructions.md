@@ -1,6 +1,307 @@
+# Copilot Instructions - Prazo Zero
+
+## Core Commands
+
+### Development
+
+- `pnpm dev` - Start development server with Turbopack
+- `pnpm build` - Build production application
+- `pnpm start` - Start production server
+- `pnpm lint` - Run ESLint
+
+### Testing & Quality
+
+- Tests not configured yet (consider Vitest + Playwright setup)
+- Prettier formatting enforced via pnpm overrides
+- ESLint with Next.js config enabled
+
+### Database & Migrations
+
+- PostgreSQL database with Better Auth integration
+- SQL schema files in `better-auth-schema.sql`
+- Supabase integration (environment variables required)
+
+## Architecture Overview
+
+### Tech Stack
+
+- **Framework:** Next.js 15 (App Router)
+- **Authentication:** Better Auth with PostgreSQL
+- **Database:** PostgreSQL (via pg driver) + Supabase
+- **Styling:** Tailwind CSS + Radix UI + Shadcn/ui
+- **State:** Zustand + React Query (@tanstack/react-query)
+- **Forms:** React Hook Form + Zod validation
+- **Email:** Resend integration
+- **Barcode/QR:** html5-qrcode + jsbarcode
+
+### Key Dependencies
+
+- Better Auth for authentication (replacing Supabase Auth)
+- Radix UI primitives for accessible components
+- Class Variance Authority (CVA) for component variants
+- Date-fns for date manipulation
+- Framer Motion for animations
+- React Webcam for camera access
+
+### External Services
+
+- **Database:** PostgreSQL with Better Auth schema
+- **Secondary DB:** Supabase for data storage
+- **Email:** Resend API
+- **OAuth:** Google (configured in Better Auth)
+
+## Project Structure
+
+### Source Organization
+
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── (api)/             # API route groups
+│   ├── (auth)/            # Auth pages (sign-in, sign-up)
+│   ├── (protected)/       # Protected dashboard pages
+│   ├── actions/           # Server Actions
+│   ├── api/               # API routes
+│   └── auth/              # Auth callbacks
+├── components/            # Shared UI components
+│   └── ui/                # Shadcn/ui primitives
+├── hooks/                 # Custom React hooks
+├── lib/                   # Libraries & configurations
+├── providers/             # React providers
+├── store/                 # Zustand stores
+├── types/                 # TypeScript type definitions
+└── utils/                 # Pure utility functions
+```
+
+### Route Groups
+
+- `(auth)` - Public authentication pages with special layout
+- `(protected)` - Dashboard pages requiring authentication
+- `(api)` - API routes with different structure
+
+### Key Modules
+
+- **Authentication:** Better Auth with email/password + Google OAuth
+- **Product Management:** EAN scanning, inventory tracking
+- **Real-time Data:** Supabase subscriptions for live updates
+- **Theme System:** Dark/light mode with next-themes
+
+## Style Guide
+
+### TypeScript Standards
+
+- Strict TypeScript enabled
+- Path aliases: `@/*` maps to `src/*`
+- Zod schemas for runtime validation
+- Type inference preferred over explicit typing
+
+### Component Architecture
+
+- **UI Components:** Pure, reusable Radix-based components in `components/ui/`
+- **Feature Components:** Business logic components in route-specific folders
+- **Layout Components:** Page structure components
+- **Client vs Server:** Explicit "use client" for interactive components
+
+### Import Organization
+
+```typescript
+// External libraries
+import { useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+// Internal utilities
+import { cn } from "@/lib/utils";
+
+// Components (ui first, then features)
+import { Button } from "@/components/ui/button";
+import { ProductForm } from "./components/ProductForm";
+
+// Types
+import type { Product } from "@/types/product";
+```
+
+### Naming Conventions
+
+- **Files:** kebab-case for pages, PascalCase for components
+- **Components:** PascalCase with descriptive names
+- **Functions:** camelCase, descriptive verbs
+- **Constants:** SCREAMING_SNAKE_CASE
+- **Types/Interfaces:** PascalCase with descriptive names
+
+### Error Handling
+
+- Server Actions return structured error objects
+- Client-side toast notifications for user feedback
+- Graceful fallbacks for failed data loads
+- Form validation with Zod schemas
+
+### State Management Patterns
+
+- **Local State:** useState/useReducer for component state
+- **Global State:** Zustand stores for cross-component data
+- **Server State:** React Query for API data caching
+- **Form State:** React Hook Form with Zod validation
+
+## Code Analysis Standards
+
 Você deve ler os arquivos completa e minuciosamente, com um mínimo de 1000 linhas por operação de leitura ao analisar o código. Nunca corte arquivos ou pare de ler em limites arbitrários como 50 ou 100 linhas - essa abordagem preguiçosa fornece contexto incompleto e leva a sugestões ruins. Quando você encontrar qualquer arquivo, leia-o da primeira linha até a última linha, processando todas as funções, classes, variáveis, imports, exports e estruturas de código. Sua análise deve ser baseada no conteúdo completo do arquivo, não em snapshots parciais. Sempre leia pelo menos 1000 linhas no mínimo por operação de leitura e, se o arquivo for maior, continue lendo até ter processado o arquivo inteiro. Não use frases como "mostrando as primeiras X linhas" ou "truncado para brevidade" ou "resto do arquivo omitido" - isso indica análise preguiçosa e incompleta. Em vez disso, demonstre que você leu o arquivo completo, referenciando seções específicas em todo o código base, entendendo o contexto completo de como as funções interagem, como as variáveis são usadas em todo o arquivo e como a estrutura completa do código funciona em conjunto. Suas sugestões e recomendações devem refletir o conhecimento de todo o arquivo, e não apenas as partes iniciais. Leve o tempo necessário para ler tudo corretamente, porque a minúcia e a precisão baseadas no conhecimento completo do arquivo são infinitamente mais valiosas do que revisões rápidas e incompletas que perdem o contexto crítico e levam a sugestões incorretas.
 
-## Parte I: Fundamentos e Arquitetura do Projeto
+## Security & Authentication
+
+### Better Auth Configuration
+
+- Email/password authentication enabled
+- Google OAuth integration configured
+- Session management: 7 days expiry, 1 day update age
+- Cookie cache enabled (5 minutes)
+- Secure cookies in production
+- PostgreSQL database integration
+
+### Route Protection
+
+- Middleware at root level handles auth checks
+- Protected routes under `(protected)` group
+- Auth routes under `(auth)` group
+- Automatic redirects based on auth state
+- IP tracking and logging in development
+
+### Environment Variables Required
+
+```bash
+# Database
+DATABASE_URL=postgresql://...
+NEXT_PUBLIC_SUPABASE_URL=https://...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+
+# Better Auth
+BETTER_AUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+
+# Email
+RESEND_API_KEY=...
+```
+
+## Development Patterns
+
+### Component Development
+
+- Use Shadcn/ui for base components (copy-paste approach)
+- Extend with CVA for variants
+- Radix UI primitives for complex interactions
+- Tailwind utility classes for styling
+- Custom animations defined in tailwind.config.ts
+
+### Data Fetching Patterns
+
+- Server Components for initial data loading
+- Client Components with React Query for dynamic data
+- Server Actions for mutations
+- Supabase real-time subscriptions for live updates
+
+### Form Patterns
+
+```typescript
+// Standard form pattern with Zod + React Hook Form
+const schema = z.object({
+  name: z.string().min(1, "Required"),
+  email: z.string().email("Invalid email"),
+});
+
+type FormData = z.infer<typeof schema>;
+
+export function MyForm() {
+  const form = useForm<FormData>({
+    resolver: zodResolver(schema),
+  });
+  // ... form logic
+}
+```
+
+### State Management
+
+- Zustand for global client state
+- React Query for server state
+- Form state with React Hook Form
+- Theme state with next-themes provider
+
+## Specific Business Logic
+
+### Product Management System
+
+- EAN barcode scanning functionality
+- Product inventory tracking
+- Expiration date monitoring
+- Multi-market support
+- Product information database integration
+
+### Key Features Implemented
+
+- Real-time product notifications
+- Barcode generation and scanning
+- Product registration with camera integration
+- Market-specific product management
+- Alert system for expiring products
+
+### Planned Features (from PLANO_IMPLEMENTACAO.md)
+
+- Unified EAN input component
+- Automatic product lookup by EAN
+- Camera-based barcode scanning
+- Form state control based on EAN presence
+- Integration with external product APIs
+
+## Performance Considerations
+
+### Optimization Strategies
+
+- Next.js App Router with automatic code splitting
+- Tailwind CSS with automatic purging
+- React Query for efficient data caching
+- Supabase for optimized database queries
+- Image optimization with Next.js Image component
+
+### Caching Strategy
+
+- React Query for API responses
+- Better Auth cookie cache (5 minutes)
+- Browser cache for static assets
+- Database query optimization
+
+## Docker & Deployment
+
+### Container Setup
+
+- Multi-stage Dockerfile for production
+- Docker Compose for local development
+- Health checks configured
+- Environment variable management
+- Port 3000 exposed
+
+### Production Considerations
+
+- Secure cookies enabled in production
+- HTTPS enforcement
+- Database connection pooling
+- Monitoring and logging setup
+
+## Testing Strategy (Recommended)
+
+### Suggested Test Setup
+
+- **Unit Tests:** Vitest for utilities and pure functions
+- **Component Tests:** React Testing Library for UI components
+- **Integration Tests:** Playwright for user flows
+- **API Tests:** Tests for Server Actions and API routes
+
+### Critical Test Areas
+
+- Authentication flows
+- Product registration process
+- Barcode scanning functionality
+- Form validation
+- Real-time data updates
 
 Nesta parte, estabelecemos a base para uma aplicação robusta e manutenível. As decisões tomadas aqui são cruciais para a escalabilidade e a sanidade da equipe de desenvolvimento a longo prazo.
 

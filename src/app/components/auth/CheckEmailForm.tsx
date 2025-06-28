@@ -48,7 +48,7 @@ export function CheckEmailForm({ email }: CheckEmailFormProps) {
 
     setLoading(true);
     try {
-      const result = await signInWithMagicLink(email, turnstileToken);
+      const result = await signInWithMagicLink(email);
 
       if (!result.success) {
         toast.error(result.error || "Erro ao reenviar o link de acesso");

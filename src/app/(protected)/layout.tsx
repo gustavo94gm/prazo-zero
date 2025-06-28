@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/app/lib/supabase/server";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { ReactQueryProvider } from "@/components/providers/react-query-provider";
 import { AppSidebarContainer } from "./components/app-sidebar-container";
 import { AppNavbarContainer } from "./components/app-navbar-container";
@@ -11,30 +12,18 @@ export default async function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (!session || !user) {
+  if (!session) {
     console.log(
       "[ProtectedLayout] Usuário não autenticado, redirecionando para /sign-in"
     );
     redirect("/sign-in");
   }
 
-  if (userError) {
-    console.error("[ProtectedLayout] Erro ao verificar usuário:", userError);
-    redirect("/sign-in");
-  }
-
-  console.log(`[ProtectedLayout] Usuário autenticado: ${user.id}`);
+  console.log(`[ProtectedLayout] Usuário autenticado: ${session.user.id}`);
 
   return (
     <ReactQueryProvider>

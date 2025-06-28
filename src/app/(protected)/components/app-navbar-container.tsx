@@ -1,14 +1,13 @@
-import { createClient } from "@/app/lib/supabase/server";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { AppNavbar } from "./app-navbar";
 
 export async function AppNavbarContainer() {
-  const supabase = await createClient();
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session?.user) {
     return null;
   }
 

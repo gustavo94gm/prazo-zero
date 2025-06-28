@@ -1,40 +1,17 @@
-import { createClient } from '@/app/lib/supabase/client'
-import { useEffect, useState } from 'react'
-import { User } from '@supabase/supabase-js'
+import { useSession } from "@/lib/auth-client";
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-  const supabase = createClient()
+  const { data: session, isPending, error } = useSession();
 
-  useEffect(() => {
-    // Adicionar log para depuração de sessões
-    console.log('[useAuth] Verificando usuário autenticado...')
-    
-    // Usando getUser para verificar autenticação de forma segura
-    supabase.auth.getUser().then(({ data: { user }, error }) => {
-      if (error) {
-        console.error('[useAuth] Erro ao verificar usuário:', error)
-      } else {
-        console.log('[useAuth] Status de autenticação:', user ? 'Autenticado' : 'Não autenticado')
-      }
-      
-      setUser(user ?? null)
-      setLoading(false)
-    })
+  const user = session?.user ?? null;
+  const loading = isPending;
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        console.log(`[useAuth] Evento de autenticação: ${event}`)
-        setUser(session?.user ?? null)
-        setLoading(false)
-      }
-    )
+  // Log para depuração
+  console.log("[useAuth] Better Auth status:", {
+    user: user ? "Autenticado" : "Não autenticado",
+    loading,
+    error,
+  });
 
-    return () => {
-      subscription.unsubscribe()
-    }
-  }, [supabase])
-
-  return { user, loading }
+  return { user, loading, error };
 }

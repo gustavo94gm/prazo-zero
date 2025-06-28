@@ -1,22 +1,11 @@
-import { createClient } from "@/app/lib/supabase/server";
 import { NextResponse } from "next/server";
 
+// Callback específico para Email Verification do Better Auth
+// O Better Auth gerencia automaticamente callbacks do OAuth via [...all]/route.ts
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const token_hash = requestUrl.searchParams.get("token_hash");
-  const type = requestUrl.searchParams.get("type");
 
-  if (token_hash && type) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({
-      token_hash,
-      type: type as "email" | "recovery" | "invite",
-    });
-
-    if (!error) {
-      return NextResponse.redirect(new URL("/home", requestUrl.origin));
-    }
-  }
-
-  return NextResponse.redirect(new URL("/sign-in", requestUrl.origin));
+  // Para Better Auth, redirecionamos para a rota principal de auth
+  // que irá processar o callback adequadamente
+  return NextResponse.redirect(new URL("/home", requestUrl.origin));
 }
