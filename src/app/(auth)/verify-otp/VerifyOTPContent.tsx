@@ -101,9 +101,11 @@ export default function VerifyOTPContent() {
           toast.error(
             "Esta conta não existe. Você precisa criar uma conta primeiro."
           );
-          // Redirecionar para a página de registro após 2 segundos
+          // Redirecionar para a página de login na aba de cadastro após 2 segundos
           setTimeout(() => {
-            router.push(`/sign-up?email=${encodeURIComponent(email)}`);
+            router.push(
+              `/sign-in?tab=signup&email=${encodeURIComponent(email)}`
+            );
           }, 2000);
           return;
         }

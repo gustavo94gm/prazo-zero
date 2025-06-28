@@ -96,7 +96,7 @@ export default function LoginMethodSelector({
   };
 
   const handleCreateAccount = () => {
-    router.push(`/sign-up?email=${encodeURIComponent(email)}`);
+    router.push(`/sign-in?tab=signup&email=${encodeURIComponent(email)}`);
   };
 
   return (
