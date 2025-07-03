@@ -25,7 +25,7 @@ export function mapProductFromDatabase(product: DatabaseProduct) {
     ean: product.produtos_info?.ean || product.produto_ean,
 
     // Campos de compatibilidade para não quebrar o código existente
-    data_de_validade_do_produto: product.data_de_validade,
-    lote_do_produto: product.lote,
+    data_de_validade_do_produto: product.data_de_validade, // Para componentes que ainda usam nome antigo
+    lote_do_produto: product.lote, // Para componentes que ainda usam nome antigo
   };
 }

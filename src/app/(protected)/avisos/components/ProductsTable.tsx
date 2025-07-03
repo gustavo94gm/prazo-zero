@@ -14,8 +14,8 @@ import { LuPackageSearch } from "react-icons/lu";
 interface ProductWithStatus {
   id: number;
   nome_do_produto: string;
-  data_de_validade_do_produto: string;
-  lote_do_produto: string;
+  data_de_validade: string; // Campo atualizado
+  lote: string; // Campo atualizado
   quantidade_em_estoque: number;
   ean: string;
   peso_do_produto: number;
@@ -112,12 +112,13 @@ export function ProductsTable({
                   </TableCell>
                   <TableCell>
                     <div className="text-gray-900">
-                      {formatDateBR(product.data_de_validade_do_produto)}
+                      {formatDateBR(product.data_de_validade)}{" "}
+                      {/* Campo atualizado */}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="text-gray-900">
-                      {product.lote_do_produto || "N/A"}
+                      {product.lote || "N/A"} {/* Campo atualizado */}
                     </div>
                   </TableCell>
                   <TableCell className="text-gray-900">
@@ -177,7 +178,7 @@ export function ProductsTable({
                             <span className="font-medium text-gray-600">
                               Lote:
                             </span>{" "}
-                            {product.lote_do_produto || "N/A"}
+                            {product.lote || "N/A"} {/* Campo atualizado */}
                           </p>
                           <p>
                             <span className="font-medium text-gray-600">
@@ -189,7 +190,8 @@ export function ProductsTable({
                             <span className="font-medium text-gray-600">
                               Data de Validade:
                             </span>{" "}
-                            {formatDateBR(product.data_de_validade_do_produto)}
+                            {formatDateBR(product.data_de_validade)}{" "}
+                            {/* Campo atualizado */}
                           </p>
                           <p className="mt-2">
                             <span

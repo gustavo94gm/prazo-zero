@@ -5,8 +5,8 @@ import { ProductStatusBadge } from "@/app/(protected)/avisos/components/ProductS
 interface ProductWithStatus {
   id: number;
   nome_do_produto: string;
-  data_de_validade_do_produto: string;
-  lote_do_produto: string;
+  data_de_validade: string; // Campo atualizado
+  lote: string; // Campo atualizado
   quantidade_em_estoque: number;
   ean: string;
   peso_do_produto: number;
@@ -100,7 +100,7 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                 <div className="flex justify-between border-b border-gray-200 pb-2">
                   <span className="text-gray-600">Lote</span>
                   <span className="font-medium">
-                    {product.lote_do_produto || "N/A"}
+                    {product.lote || "N/A"} {/* Campo atualizado */}
                   </span>
                 </div>
                 <div className="flex justify-between border-b border-gray-200 pb-2">
@@ -112,7 +112,8 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                 <div className="flex justify-between border-b border-gray-200 pb-2">
                   <span className="text-gray-600">Data de Validade</span>
                   <span className="font-medium">
-                    {formatDateBR(product.data_de_validade_do_produto)}
+                    {formatDateBR(product.data_de_validade)}{" "}
+                    {/* Campo atualizado */}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -122,8 +123,8 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                       product.status === "expired"
                         ? "text-red-600"
                         : product.status === "near_expiration"
-                        ? "text-yellow-600"
-                        : "text-green-600"
+                          ? "text-yellow-600"
+                          : "text-green-600"
                     }`}
                   >
                     {product.status === "expired"
@@ -131,8 +132,8 @@ export function ProductDetail({ product, onClose }: ProductDetailProps) {
                           product.daysUntilExpiration || 0
                         )} dias`
                       : product.status === "near_expiration"
-                      ? `Vence em ${product.daysUntilExpiration} dias`
-                      : `Vence em ${product.daysUntilExpiration} dias`}
+                        ? `Vence em ${product.daysUntilExpiration} dias`
+                        : `Vence em ${product.daysUntilExpiration} dias`}
                   </span>
                 </div>
               </div>

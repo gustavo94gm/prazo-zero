@@ -113,7 +113,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
           console.log(
             `Carregados ${normalizedProducts.length} produtos iniciais do banco de dados`
           );
-          get().setProducts(normalizedProducts);
+          get().setProducts(normalizedProducts as unknown as Product[]);
         }
       } catch (error) {
         console.error("Erro ao carregar produtos:", error);
@@ -215,29 +215,29 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 }
 
                 const existingProductIndex = currentProducts.findIndex(
-                  (p) => p.id === newProductComplete.id
+                  (p) => p.id === (newProductComplete as unknown as Product).id
                 );
 
                 if (existingProductIndex >= 0) {
                   console.log(
-                    `Produto ID ${newProductComplete.id} já existe no estado, atualizando`
+                    `Produto ID ${(newProductComplete as unknown as Product).id} já existe no estado, atualizando`
                   );
                   const newProductWithStatus: ProductWithStatus = {
                     ...newProductComplete,
                     status,
                     daysUntilExpiration,
-                  };
+                  } as unknown as ProductWithStatus;
 
                   updatedProducts[existingProductIndex] = newProductWithStatus;
                 } else {
                   console.log(
-                    `Adicionando novo produto ID ${newProductComplete.id} ao estado`
+                    `Adicionando novo produto ID ${(newProductComplete as unknown as Product).id} ao estado`
                   );
                   const newProductWithStatus: ProductWithStatus = {
                     ...newProductComplete,
                     status,
                     daysUntilExpiration,
-                  };
+                  } as unknown as ProductWithStatus;
 
                   updatedProducts = [newProductWithStatus, ...currentProducts];
                 }
@@ -248,7 +248,10 @@ export const useProductStore = create<ProductStore>((set, get) => ({
               } catch (error) {
                 console.error("Erro ao processar novo produto:", error);
                 updatedProducts = [
-                  { ...newProductComplete, status: "normal" as const },
+                  {
+                    ...newProductComplete,
+                    status: "normal" as const,
+                  } as unknown as ProductWithStatus,
                   ...currentProducts,
                 ];
               }
@@ -285,21 +288,22 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                   ...updatedProductComplete,
                   status,
                   daysUntilExpiration,
-                };
+                } as unknown as ProductWithStatus;
 
                 const existingProductIndex = currentProducts.findIndex(
-                  (p) => p.id === updatedProductComplete.id
+                  (p) =>
+                    p.id === (updatedProductComplete as unknown as Product).id
                 );
 
                 if (existingProductIndex >= 0) {
                   console.log(
-                    `Atualizando produto ID ${updatedProductComplete.id} no estado`
+                    `Atualizando produto ID ${(updatedProductComplete as unknown as Product).id} no estado`
                   );
                   updatedProducts[existingProductIndex] =
                     updatedProductWithStatus;
                 } else {
                   console.log(
-                    `Produto ID ${updatedProductComplete.id} não encontrado, adicionando ao estado`
+                    `Produto ID ${(updatedProductComplete as unknown as Product).id} não encontrado, adicionando ao estado`
                   );
                   updatedProducts = [
                     updatedProductWithStatus,
@@ -316,8 +320,11 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                   error
                 );
                 updatedProducts = currentProducts.map((p) =>
-                  p.id === updatedProductComplete.id
-                    ? { ...updatedProductComplete, status: p.status }
+                  p.id === (updatedProductComplete as unknown as Product).id
+                    ? ({
+                        ...updatedProductComplete,
+                        status: p.status,
+                      } as unknown as ProductWithStatus)
                     : p
                 );
               }
