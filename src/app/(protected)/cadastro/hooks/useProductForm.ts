@@ -29,8 +29,8 @@ export function useProductForm() {
     resolver: zodResolver(productFormSchema),
     defaultValues: {
       nome_do_produto: "",
-      data_de_validade_do_produto: "",
-      lote_do_produto: "",
+      data_de_validade: "",
+      lote: "",
       quantidade_em_estoque: 0,
       ean: "",
       peso_do_produto: 0,
@@ -45,7 +45,7 @@ export function useProductForm() {
 
         // Mostrar modal de impressão de etiquetas
         setLabelData({
-          lote: response.data.lote_do_produto,
+          lote: response.data.lote,
           quantidade: response.data.quantidade_em_estoque,
           nomeProduto: response.data.nome_do_produto,
           ean: response.data.produto_ean,
