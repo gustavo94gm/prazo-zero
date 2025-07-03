@@ -1,11 +1,11 @@
 export interface Product {
   id: number;
+  mercado_id: number;
   produto_ean: string;
-  data_de_validade_do_produto: string;
-  lote_do_produto: string;
+  data_de_validade: string; // Alterado conforme o schema
+  lote: string; // Alterado conforme o schema
   quantidade_em_estoque: number;
   data_de_cadastro: string;
-  mercado_reference?: number;
   produtos_info?: {
     ean: string;
     nome_do_produto: string;

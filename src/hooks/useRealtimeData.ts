@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSupabase } from "@/providers/SupabaseProvider";
 import { logAction } from "@/app/actions/logAction";
+import { mapProductFromDatabase } from "@/utils/productMapper";
 import type { Product } from "@/types/product";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
@@ -37,19 +38,14 @@ export function useRealtimeData() {
         return null;
       }
 
-      return {
-        ...product,
-        nome_do_produto: product.produtos_info?.nome_do_produto || "",
-        peso_do_produto: product.produtos_info?.peso_do_produto || 0,
-        ean: product.produtos_info?.ean || product.produto_ean,
-      };
+      return mapProductFromDatabase(product);
     };
 
     const channel = supabase
-      .channel("public:produtos")
+      .channel("loja:produtos")
       .on<RealtimePostgresChangesPayload<Product>>(
         "postgres_changes",
-        { event: "*", schema: "public", table: "produtos" },
+        { event: "*", schema: "loja", table: "produtos" },
         async (payload) => {
           const recordNew = payload.new as Product;
           const recordOld = payload.old as Product | undefined;
@@ -137,12 +133,7 @@ export function useRealtimeData() {
         if (error) throw error;
 
         // Normalizar os dados para manter compatibilidade
-        const normalizedProducts = (products || []).map((product) => ({
-          ...product,
-          nome_do_produto: product.produtos_info?.nome_do_produto || "",
-          peso_do_produto: product.produtos_info?.peso_do_produto || 0,
-          ean: product.produtos_info?.ean || product.produto_ean,
-        }));
+        const normalizedProducts = (products || []).map(mapProductFromDatabase);
 
         setData(normalizedProducts || []);
         logAction("fetch", { count: normalizedProducts?.length || 0 });
