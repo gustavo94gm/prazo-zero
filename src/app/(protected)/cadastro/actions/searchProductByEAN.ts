@@ -2,6 +2,7 @@
 
 import { createClient } from "@/app/lib/supabase/server";
 import { ProductSearchResult } from "../types/forms";
+import { getCurrentUser } from "./getCurrentUser";
 
 export async function searchProductByEAN(
   ean: string
@@ -9,17 +10,16 @@ export async function searchProductByEAN(
   try {
     console.log("Buscando produto por EAN:", ean);
 
-    const supabase = await createClient();
-
-    // Verificar se o usuário está autenticado
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-
-    if (userError || !userData.user) {
-      console.error("Usuário não autenticado:", userError);
+    // Verificar se o usuário está autenticado usando Better Auth
+    const user = await getCurrentUser();
+    if (!user) {
+      console.error("Usuário não autenticado");
       throw new Error("Usuário não autenticado");
     }
 
     console.log("Usuário autenticado, buscando na tabela produtos_info...");
+
+    const supabase = await createClient();
 
     // Buscar informações básicas do produto na tabela produtos_info
     const { data, error } = await supabase

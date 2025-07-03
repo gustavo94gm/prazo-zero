@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSupabase } from "@/providers/SupabaseProvider";
 import { logAction } from "@/app/actions/logAction";
+import { mapProductFromDatabase } from "@/utils/productMapper";
 import type { Product } from "@/types/product";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
@@ -37,16 +38,11 @@ export function useRealtimeData() {
         return null;
       }
 
-      return {
-        ...product,
-        nome_do_produto: product.produtos_info?.nome_do_produto || "",
-        peso_do_produto: product.produtos_info?.peso_do_produto || 0,
-        ean: product.produtos_info?.ean || product.produto_ean,
-      };
+      return mapProductFromDatabase(product);
     };
 
     const channel = supabase
-      .channel("public:produtos")
+      .channel("produtos")
       .on<RealtimePostgresChangesPayload<Product>>(
         "postgres_changes",
         { event: "*", schema: "public", table: "produtos" },
@@ -62,11 +58,14 @@ export function useRealtimeData() {
               fetchProductWithInfo(recordNew.id).then((fullProduct) => {
                 if (fullProduct) {
                   setData((current) => {
+                    const mappedProduct = fullProduct as unknown as Product & {
+                      id: number;
+                    };
                     const exists = current.find(
-                      (item) => item.id === fullProduct.id
+                      (item) => item.id === mappedProduct.id
                     );
                     if (!exists) {
-                      return [...current, fullProduct];
+                      return [...current, fullProduct as unknown as Product];
                     }
                     return current;
                   });
@@ -79,9 +78,13 @@ export function useRealtimeData() {
               fetchProductWithInfo(recordNew.id).then((fullProduct) => {
                 if (fullProduct) {
                   setData((current) =>
-                    current.map((item) =>
-                      item.id === fullProduct.id ? fullProduct : item
-                    )
+                    current.map((item) => {
+                      const mappedProduct =
+                        fullProduct as unknown as Product & { id: number };
+                      return item.id === mappedProduct.id
+                        ? (fullProduct as unknown as Product)
+                        : item;
+                    })
                   );
                 }
               });
@@ -137,14 +140,9 @@ export function useRealtimeData() {
         if (error) throw error;
 
         // Normalizar os dados para manter compatibilidade
-        const normalizedProducts = (products || []).map((product) => ({
-          ...product,
-          nome_do_produto: product.produtos_info?.nome_do_produto || "",
-          peso_do_produto: product.produtos_info?.peso_do_produto || 0,
-          ean: product.produtos_info?.ean || product.produto_ean,
-        }));
+        const normalizedProducts = (products || []).map(mapProductFromDatabase);
 
-        setData(normalizedProducts || []);
+        setData((normalizedProducts as unknown as Product[]) || []);
         logAction("fetch", { count: normalizedProducts?.length || 0 });
       } catch (error) {
         console.error("Error fetching initial products:", error);

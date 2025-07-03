@@ -1,22 +1,22 @@
-import { createClient } from "@/app/lib/supabase/server"
-import { AppSidebar } from "./app-sidebar"
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { AppSidebar } from "./app-sidebar";
 
 export async function AppSidebarContainer() {
-  const supabase = await createClient()
-  
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-  if (!user) {
-    return null
+  if (!session?.user) {
+    return null;
   }
 
+  const user = session.user;
   const userData = {
-    name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Usuário',
+    name: user.name || user.email?.split("@")[0] || "Usuário",
     email: user.email || null,
-    avatar_url: user.user_metadata?.avatar_url || null,
-  }
+    avatar_url: user.image || null,
+  };
 
-  return <AppSidebar user={userData} />
-} 
+  return <AppSidebar user={userData} />;
+}

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createClient } from "@/app/lib/supabase/client";
 import { calculateDaysUntilExpiration } from "@/utils/dateUtils";
+import { mapProductFromDatabase } from "@/utils/productMapper";
 import { RealtimeChannel } from "@supabase/supabase-js";
 import toast from "react-hot-toast";
 
@@ -19,12 +20,17 @@ const getStoredAlertDays = (): number => {
 interface Product {
   id: number;
   nome_do_produto: string;
-  data_de_validade_do_produto: string;
-  lote_do_produto: string;
+  data_de_validade: string;
+  lote: string;
   quantidade_em_estoque: number;
   ean: string;
   peso_do_produto: number;
   data_de_cadastro: string;
+  mercado_id: number;
+  produto_ean: string;
+  // Campos de compatibilidade
+  data_de_validade_do_produto?: string;
+  lote_do_produto?: string;
 }
 
 interface ProductWithStatus extends Product {
@@ -102,17 +108,12 @@ export const useProductStore = create<ProductStore>((set, get) => ({
 
         if (products) {
           // Normalizar os dados para manter compatibilidade
-          const normalizedProducts = products.map((product) => ({
-            ...product,
-            nome_do_produto: product.produtos_info?.nome_do_produto || "",
-            peso_do_produto: product.produtos_info?.peso_do_produto || 0,
-            ean: product.produtos_info?.ean || product.produto_ean,
-          }));
+          const normalizedProducts = products.map(mapProductFromDatabase);
 
           console.log(
             `Carregados ${normalizedProducts.length} produtos iniciais do banco de dados`
           );
-          get().setProducts(normalizedProducts);
+          get().setProducts(normalizedProducts as unknown as Product[]);
         }
       } catch (error) {
         console.error("Erro ao carregar produtos:", error);
@@ -145,12 +146,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
         return null;
       }
 
-      return {
-        ...product,
-        nome_do_produto: product.produtos_info?.nome_do_produto || "",
-        peso_do_produto: product.produtos_info?.peso_do_produto || 0,
-        ean: product.produtos_info?.ean || product.produto_ean,
-      };
+      return mapProductFromDatabase(product);
     };
 
     console.log("Criando novo canal Realtime");
@@ -160,7 +156,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
         "postgres_changes",
         {
           event: "*",
-          schema: "public",
+          schema: "loja",
           table: "produtos",
         },
         async (payload) => {
@@ -206,9 +202,9 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 let status: "normal" | "near_expiration" | "expired" = "normal";
                 let daysUntilExpiration = 0;
 
-                if (newProductComplete.data_de_validade_do_produto) {
+                if (newProductComplete.data_de_validade) {
                   daysUntilExpiration = calculateDaysUntilExpiration(
-                    newProductComplete.data_de_validade_do_produto
+                    newProductComplete.data_de_validade
                   );
 
                   if (daysUntilExpiration < 0) {
@@ -219,29 +215,29 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 }
 
                 const existingProductIndex = currentProducts.findIndex(
-                  (p) => p.id === newProductComplete.id
+                  (p) => p.id === (newProductComplete as unknown as Product).id
                 );
 
                 if (existingProductIndex >= 0) {
                   console.log(
-                    `Produto ID ${newProductComplete.id} já existe no estado, atualizando`
+                    `Produto ID ${(newProductComplete as unknown as Product).id} já existe no estado, atualizando`
                   );
                   const newProductWithStatus: ProductWithStatus = {
                     ...newProductComplete,
                     status,
                     daysUntilExpiration,
-                  };
+                  } as unknown as ProductWithStatus;
 
                   updatedProducts[existingProductIndex] = newProductWithStatus;
                 } else {
                   console.log(
-                    `Adicionando novo produto ID ${newProductComplete.id} ao estado`
+                    `Adicionando novo produto ID ${(newProductComplete as unknown as Product).id} ao estado`
                   );
                   const newProductWithStatus: ProductWithStatus = {
                     ...newProductComplete,
                     status,
                     daysUntilExpiration,
-                  };
+                  } as unknown as ProductWithStatus;
 
                   updatedProducts = [newProductWithStatus, ...currentProducts];
                 }
@@ -252,7 +248,10 @@ export const useProductStore = create<ProductStore>((set, get) => ({
               } catch (error) {
                 console.error("Erro ao processar novo produto:", error);
                 updatedProducts = [
-                  { ...newProductComplete, status: "normal" as const },
+                  {
+                    ...newProductComplete,
+                    status: "normal" as const,
+                  } as unknown as ProductWithStatus,
                   ...currentProducts,
                 ];
               }
@@ -273,9 +272,9 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                 let status: "normal" | "near_expiration" | "expired" = "normal";
                 let daysUntilExpiration = 0;
 
-                if (updatedProductComplete.data_de_validade_do_produto) {
+                if (updatedProductComplete.data_de_validade) {
                   daysUntilExpiration = calculateDaysUntilExpiration(
-                    updatedProductComplete.data_de_validade_do_produto
+                    updatedProductComplete.data_de_validade
                   );
 
                   if (daysUntilExpiration < 0) {
@@ -289,21 +288,22 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                   ...updatedProductComplete,
                   status,
                   daysUntilExpiration,
-                };
+                } as unknown as ProductWithStatus;
 
                 const existingProductIndex = currentProducts.findIndex(
-                  (p) => p.id === updatedProductComplete.id
+                  (p) =>
+                    p.id === (updatedProductComplete as unknown as Product).id
                 );
 
                 if (existingProductIndex >= 0) {
                   console.log(
-                    `Atualizando produto ID ${updatedProductComplete.id} no estado`
+                    `Atualizando produto ID ${(updatedProductComplete as unknown as Product).id} no estado`
                   );
                   updatedProducts[existingProductIndex] =
                     updatedProductWithStatus;
                 } else {
                   console.log(
-                    `Produto ID ${updatedProductComplete.id} não encontrado, adicionando ao estado`
+                    `Produto ID ${(updatedProductComplete as unknown as Product).id} não encontrado, adicionando ao estado`
                   );
                   updatedProducts = [
                     updatedProductWithStatus,
@@ -320,8 +320,11 @@ export const useProductStore = create<ProductStore>((set, get) => ({
                   error
                 );
                 updatedProducts = currentProducts.map((p) =>
-                  p.id === updatedProductComplete.id
-                    ? { ...updatedProductComplete, status: p.status }
+                  p.id === (updatedProductComplete as unknown as Product).id
+                    ? ({
+                        ...updatedProductComplete,
+                        status: p.status,
+                      } as unknown as ProductWithStatus)
                     : p
                 );
               }
@@ -393,12 +396,12 @@ export const useProductStore = create<ProductStore>((set, get) => ({
 
     const productsWithStatus = products.map((product) => {
       try {
-        if (!product.nome_do_produto || !product.data_de_validade_do_produto) {
+        if (!product.nome_do_produto || !product.data_de_validade) {
           return { ...product, status: "normal" as const };
         }
 
         const daysUntilExpiration = calculateDaysUntilExpiration(
-          product.data_de_validade_do_produto
+          product.data_de_validade
         );
         let status: "normal" | "near_expiration" | "expired" = "normal";
 
@@ -433,7 +436,9 @@ export const useProductStore = create<ProductStore>((set, get) => ({
       }>(
         (acc, product) => {
           const daysUntilExpiration = calculateDaysUntilExpiration(
-            product.data_de_validade_do_produto
+            product.data_de_validade ||
+              product.data_de_validade_do_produto ||
+              ""
           );
 
           if (daysUntilExpiration < 0) {
@@ -480,7 +485,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
     }>(
       (acc, product) => {
         const daysUntilExpiration = calculateDaysUntilExpiration(
-          product.data_de_validade_do_produto
+          product.data_de_validade || product.data_de_validade_do_produto || ""
         );
 
         if (daysUntilExpiration < 0) {

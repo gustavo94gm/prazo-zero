@@ -29,17 +29,23 @@ export const NotificationsDropdown = function NotificationsDropdown() {
   }, [store]);
 
   const expiringToday = products.filter((product) => {
-    const normalizedDate = normalizeDate(product.data_de_validade_do_produto);
+    const normalizedDate = normalizeDate(
+      product.data_de_validade_do_produto || product.data_de_validade
+    );
     return isToday(normalizedDate);
   });
 
   const filteredNotifications = {
     expired: notifications.expired.filter((product) => {
-      const normalizedDate = normalizeDate(product.data_de_validade_do_produto);
+      const normalizedDate = normalizeDate(
+        product.data_de_validade_do_produto || product.data_de_validade
+      );
       return !isToday(normalizedDate);
     }),
     nearExpiration: notifications.nearExpiration.filter((product) => {
-      const normalizedDate = normalizeDate(product.data_de_validade_do_produto);
+      const normalizedDate = normalizeDate(
+        product.data_de_validade_do_produto || product.data_de_validade
+      );
       return !isToday(normalizedDate);
     }),
   };
@@ -176,7 +182,9 @@ export const NotificationsDropdown = function NotificationsDropdown() {
                     <span className="text-xs text-muted-foreground">
                       Venceu{" "}
                       {formatExpirationDate(
-                        product.data_de_validade_do_produto
+                        product.data_de_validade_do_produto ||
+                          product.data_de_validade ||
+                          ""
                       )}
                     </span>
                   </DropdownMenuItem>

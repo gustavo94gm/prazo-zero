@@ -6,7 +6,8 @@ import {
   type ProductFormData,
 } from "../utils/productFormSchema";
 import { CreateProductResponse } from "../types/forms";
-// import { generateMercadoReference } from "../utils/mercadoUtils"; // TEMPORÁRIO: comentado
+import { getCurrentUser } from "./getCurrentUser";
+import { getOrCreateDefaultMarket } from "./getMarket";
 
 export async function createProduct(
   formData: ProductFormData
@@ -14,11 +15,9 @@ export async function createProduct(
   try {
     const validatedData = productFormSchema.parse(formData);
 
-    const supabase = await createClient();
-
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-
-    if (userError || !userData.user) {
+    // Verificar se o usuário está autenticado usando Better Auth
+    const user = await getCurrentUser();
+    if (!user) {
       return {
         success: false,
         message: "Usuário não autenticado",
@@ -26,8 +25,10 @@ export async function createProduct(
       };
     }
 
-    // TEMPORÁRIO: usar valor fixo para mercado_reference
-    const mercadoReference = 843377551;
+    const supabase = await createClient();
+
+    // Obter ou criar mercado padrão
+    const mercadoId = await getOrCreateDefaultMarket();
 
     // Verificar se as informações básicas do produto existem na produtos_info
     const { data: productInfo } = await supabase
@@ -60,14 +61,13 @@ export async function createProduct(
     const { data, error } = await supabase
       .from("produtos")
       .insert({
+        mercado_id: mercadoId,
         produto_ean: validatedData.ean,
-        data_de_validade_do_produto: validatedData.data_de_validade_do_produto,
-        lote_do_produto: validatedData.lote_do_produto,
+        data_de_validade: validatedData.data_de_validade,
+        lote: validatedData.lote,
         quantidade_em_estoque: validatedData.quantidade_em_estoque,
-        data_de_cadastro: new Date().toISOString(),
-        mercado_reference: mercadoReference,
       })
-      .select("id, produto_ean, lote_do_produto, quantidade_em_estoque")
+      .select("id, produto_ean, lote, quantidade_em_estoque")
       .single();
 
     if (error) {
@@ -85,7 +85,7 @@ export async function createProduct(
       data: {
         id: data.id,
         produto_ean: data.produto_ean,
-        lote_do_produto: data.lote_do_produto,
+        lote: data.lote,
         nome_do_produto: validatedData.nome_do_produto,
         quantidade_em_estoque: data.quantidade_em_estoque,
       },

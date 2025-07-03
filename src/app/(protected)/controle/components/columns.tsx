@@ -18,11 +18,11 @@ import {
 export type Produto = {
   id: number;
   produto_ean: string;
-  data_de_validade_do_produto: string;
-  lote_do_produto: string;
+  data_de_validade: string; // Campo atualizado
+  lote: string; // Campo atualizado
   quantidade_em_estoque: number;
   data_de_cadastro: string;
-  mercado_reference?: number;
+  mercado_id?: number; // Campo atualizado
   produtos_info?: {
     ean: string;
     nome_do_produto: string;
@@ -31,6 +31,10 @@ export type Produto = {
   nome_do_produto?: string;
   peso_do_produto?: number;
   ean?: string;
+  // Campos de compatibilidade
+  data_de_validade_do_produto?: string;
+  lote_do_produto?: string;
+  mercado_reference?: number;
 };
 
 interface SortButtonProps<TData> {
@@ -132,7 +136,9 @@ export const columns: ColumnDef<Produto>[] = [
       <SortButton column={column}>Estado do Produto</SortButton>
     ),
     accessorFn: (row) => {
-      return calculateDaysUntilExpiration(row.data_de_validade_do_produto);
+      return calculateDaysUntilExpiration(
+        row.data_de_validade_do_produto || row.data_de_validade || ""
+      );
     },
     cell: ({ row, table }) => {
       const dateValue = row.getValue("data_de_validade_do_produto");

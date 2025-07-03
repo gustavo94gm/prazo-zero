@@ -9,18 +9,19 @@ export const productFormSchema = z.object({
     .min(0.01, "Peso mínimo é 0.01"),
   ean: z.string().regex(/^\d{13}$/, "EAN deve ter exatamente 13 dígitos"),
 
-  // Campos específicos da tabela produtos
-  data_de_validade_do_produto: z.string().refine((date) => {
+  // Campos específicos da tabela produtos (novos nomes de acordo com o schema)
+  data_de_validade: z.string().refine((date) => {
     const inputDate = new Date(date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return inputDate > today;
   }, "Data deve ser futura"),
-  lote_do_produto: z.string().min(1, "Lote é obrigatório"),
+  lote: z.string().min(1, "Lote é obrigatório"),
   quantidade_em_estoque: z
     .number()
+    .int("Quantidade deve ser um número inteiro")
     .positive("Quantidade deve ser positiva")
-    .min(0.01, "Quantidade mínima é 0.01"),
+    .min(1, "Quantidade mínima é 1"),
 });
 
 export type ProductFormData = z.infer<typeof productFormSchema>;

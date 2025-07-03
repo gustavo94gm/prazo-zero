@@ -16,8 +16,8 @@ import { calculateDaysUntilExpiration } from "@/utils/dateUtils";
 export type ProductWithStatus = {
   id: number;
   nome_do_produto: string;
-  data_de_validade_do_produto: string;
-  lote_do_produto: string;
+  data_de_validade: string; // Campo atualizado
+  lote: string; // Campo atualizado
   quantidade_em_estoque: number;
   ean: string;
   peso_do_produto: number;
@@ -49,7 +49,7 @@ export default function AvisosClient() {
   const products = useMemo(() => {
     return realtimeProducts.map((product) => {
       const daysUntilExpiration = calculateDaysUntilExpiration(
-        product.data_de_validade_do_produto
+        product.data_de_validade // Campo atualizado
       );
       let status: "normal" | "near_expiration" | "expired" = "normal";
 
@@ -106,7 +106,7 @@ export default function AvisosClient() {
       filtered = filtered.filter(
         (product) =>
           product.nome_do_produto.toLowerCase().includes(searchLower) ||
-          product.lote_do_produto?.toLowerCase().includes(searchLower) ||
+          product.lote?.toLowerCase().includes(searchLower) || // Campo atualizado
           product.ean?.toLowerCase().includes(searchLower)
       );
     }

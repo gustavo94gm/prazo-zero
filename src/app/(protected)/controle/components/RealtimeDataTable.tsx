@@ -2,12 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useRealtimeData } from "@/hooks/useRealtimeData";
-import { DataTableProps } from "./data-table";
-import { columns } from "./columns";
-import type { Product } from "@/types/product";
+import { columns, type Produto } from "./columns";
 import { useState, useMemo } from "react";
 
-const DataTable = dynamic<DataTableProps<Product>>(
+const DataTable = dynamic(
   () => import("./data-table").then((mod) => mod.DataTable),
   { ssr: false, loading: () => <div>Carregando dados...</div> }
 );
@@ -22,7 +20,7 @@ export function RealtimeDataTable() {
         (item.nome_do_produto || "")
           .toLowerCase()
           .includes(searchTerm.toLowerCase())
-      ),
+      ) as Produto[], // Casting para o tipo correto
     [data, searchTerm]
   );
 
@@ -33,7 +31,13 @@ export function RealtimeDataTable() {
   return (
     <div>
       <h2 className="text-xl font-semibold mb-4">Dados em Tempo Real</h2>
-      <DataTable columns={columns} data={filteredData} setData={() => {}} />
+      <DataTable
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        columns={columns as any}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data={filteredData as any}
+        setData={() => {}}
+      />
     </div>
   );
 }

@@ -56,9 +56,13 @@ export function ProductForm({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="nome_do_produto" className="flex items-center gap-2">
+              <Label
+                htmlFor="nome_do_produto"
+                className="flex items-center gap-2"
+              >
                 <MdDriveFileRenameOutline className="h-4 w-4" />
-                Nome do Produto *</Label>
+                Nome do Produto *
+              </Label>
               <Input
                 {...register("nome_do_produto")}
                 id="nome_do_produto"
@@ -74,44 +78,39 @@ export function ProductForm({
 
             <div className="space-y-2">
               <Label
-                htmlFor="data_de_validade_do_produto"
+                htmlFor="data_de_validade"
                 className="flex items-center gap-2"
               >
                 <LuCalendarDays className="h-4 w-4" />
                 Data de Validade *
               </Label>
               <Input
-                {...register("data_de_validade_do_produto")}
-                id="data_de_validade_do_produto"
+                {...register("data_de_validade")}
+                id="data_de_validade"
                 type="date"
                 min={new Date().toISOString().split("T")[0]}
                 disabled={!isFormEnabled}
               />
-              {errors.data_de_validade_do_produto && (
+              {errors.data_de_validade && (
                 <p className="text-sm text-red-500">
-                  {errors.data_de_validade_do_produto.message}
+                  {errors.data_de_validade.message}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label
-                htmlFor="lote_do_produto"
-                className="flex items-center gap-2"
-              >
+              <Label htmlFor="lote" className="flex items-center gap-2">
                 <LuHash className="h-4 w-4" />
                 Lote do Produto *
               </Label>
               <Input
-                {...register("lote_do_produto")}
-                id="lote_do_produto"
+                {...register("lote")}
+                id="lote"
                 placeholder="Ex: L2024001"
                 disabled={!isFormEnabled}
               />
-              {errors.lote_do_produto && (
-                <p className="text-sm text-red-500">
-                  {errors.lote_do_produto.message}
-                </p>
+              {errors.lote && (
+                <p className="text-sm text-red-500">{errors.lote.message}</p>
               )}
             </div>
 

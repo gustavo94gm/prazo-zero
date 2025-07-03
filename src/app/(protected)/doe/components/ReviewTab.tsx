@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useDonation } from "../context/DonationContext";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -18,25 +24,32 @@ import { LuBadgeCheck, LuLoader, LuPackageCheck } from "react-icons/lu";
 import { sendDonationEmail } from "../actions/sendDonationEmail";
 
 export function ReviewTab() {
-  const { donationProducts, collectionData, goToPreviousTab, reset } = useDonation();
+  const { donationProducts, collectionData, goToPreviousTab, reset } =
+    useDonation();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [result, setResult] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   // Calcula o total de itens doados
-  const totalItems = donationProducts.reduce((acc, item) => acc + item.quantity, 0);
+  const totalItems = donationProducts.reduce(
+    (acc, item) => acc + item.quantity,
+    0
+  );
 
   const handleSubmission = async () => {
     setIsSubmitting(true);
     setResult(null);
-    
+
     try {
       const response = await sendDonationEmail({
         donationProducts,
         collectionData,
       });
-      
+
       setResult(response);
-      
+
       if (response.success) {
         // Limpa os dados após submissão bem-sucedida
         setTimeout(() => {
@@ -44,13 +57,14 @@ export function ReviewTab() {
         }, 3000);
       }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error 
-        ? error.message 
-        : "Ocorreu um erro ao processar sua doação. Tente novamente.";
-      
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Ocorreu um erro ao processar sua doação. Tente novamente.";
+
       setResult({
         success: false,
-        message: errorMessage
+        message: errorMessage,
       });
     } finally {
       setIsSubmitting(false);
@@ -67,7 +81,8 @@ export function ReviewTab() {
           </div>
           <h2 className="text-2xl font-bold mb-2">Doação Confirmada!</h2>
           <p className="text-muted-foreground mb-6">
-            Agradecemos sua contribuição. Entraremos em contato para organizar a coleta.
+            Agradecemos sua contribuição. Entraremos em contato para organizar a
+            coleta.
           </p>
           <Button onClick={() => reset()}>Fazer nova doação</Button>
         </CardContent>
@@ -102,9 +117,18 @@ export function ReviewTab() {
                       {item.product.nome_do_produto}
                     </TableCell>
                     <TableCell>
-                      {format(new Date(item.product.data_de_validade_do_produto), "dd/MM/yyyy", {
-                        locale: ptBR,
-                      })}
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      {format(
+                        new Date(
+                          item.product.data_de_validade ||
+                            (item.product as any).data_de_validade_do_produto ||
+                            ""
+                        ),
+                        "dd/MM/yyyy",
+                        {
+                          locale: ptBR,
+                        }
+                      )}
                     </TableCell>
                     <TableCell>{item.quantity}</TableCell>
                   </TableRow>
@@ -126,7 +150,9 @@ export function ReviewTab() {
           <h3 className="font-semibold text-lg mb-3">Dados de Coleta</h3>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div className="py-1">
-              <dt className="font-medium text-muted-foreground">Responsável:</dt>
+              <dt className="font-medium text-muted-foreground">
+                Responsável:
+              </dt>
               <dd>{collectionData.name}</dd>
             </div>
             <div className="py-1">
@@ -138,9 +164,12 @@ export function ReviewTab() {
               <dd>{collectionData.phone}</dd>
             </div>
             <div className="py-1">
-              <dt className="font-medium text-muted-foreground">Endereço completo:</dt>
+              <dt className="font-medium text-muted-foreground">
+                Endereço completo:
+              </dt>
               <dd>
-                {collectionData.address}, {collectionData.city} - {collectionData.state}, {collectionData.zip}
+                {collectionData.address}, {collectionData.city} -{" "}
+                {collectionData.state}, {collectionData.zip}
               </dd>
             </div>
           </dl>
@@ -153,17 +182,19 @@ export function ReviewTab() {
         )}
       </CardContent>
       <CardFooter className="flex justify-between">
-        <Button variant="outline" onClick={goToPreviousTab} disabled={isSubmitting}>
+        <Button
+          variant="outline"
+          onClick={goToPreviousTab}
+          disabled={isSubmitting}
+        >
           Voltar: Dados de Coleta
         </Button>
-        <Button 
-          onClick={handleSubmission} 
+        <Button
+          onClick={handleSubmission}
           disabled={isSubmitting}
           className="relative"
         >
-          {isSubmitting && (
-            <LuLoader className="mr-2 h-4 w-4 animate-spin" />
-          )}
+          {isSubmitting && <LuLoader className="mr-2 h-4 w-4 animate-spin" />}
           {isSubmitting ? "Enviando..." : "Confirmar Doação"}
         </Button>
       </CardFooter>
