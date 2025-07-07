@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Tipo que define as operações possíveis nos logs
  */
