@@ -17,10 +17,18 @@ import {
 } from "../utils/fieldFormatters";
 import { ProductLog, ProductLogChange } from "../types/productLogs";
 
-export function ProductLogsSideBySide() {
-  const { logs, isLoading, refetch, isRealtimeConnected } =
-    useRealtimeProductLogs();
-  const [selectedLogId, setSelectedLogId] = useState<number | null>(null);
+interface ProductLogsSideBySideProps {
+  initialLogs: ProductLog[];
+}
+
+export function ProductLogsSideBySide({
+  initialLogs,
+}: ProductLogsSideBySideProps) {
+  const { logs, refetch, isRealtimeConnected } =
+    useRealtimeProductLogs(initialLogs);
+  const [selectedLogId, setSelectedLogId] = useState<number | null>(
+    initialLogs.length > 0 ? initialLogs[0].id : null
+  );
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Data não informada";
@@ -77,17 +85,6 @@ export function ProductLogsSideBySide() {
   const getSelectedLog = () => {
     return logs.find((log) => log.id === selectedLogId) || null;
   };
-
-  if (isLoading) {
-    return (
-      <Card className="p-6">
-        <div className="flex flex-col justify-center items-center h-40">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
-          <p className="text-gray-500">Buscando logs de produtos...</p>
-        </div>
-      </Card>
-    );
-  }
 
   if (!logs || logs.length === 0) {
     return (

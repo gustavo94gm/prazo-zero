@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useCallback } from "react";
 import JsBarcode from "jsbarcode";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +28,7 @@ export function LabelPrinter({
 }: LabelPrinterProps) {
   const printRef = useRef<HTMLDivElement>(null);
 
-  const generateBarcodes = () => {
+  const generateBarcodes = useCallback(() => {
     if (!printRef.current) return;
 
     const barcodes = printRef.current.querySelectorAll("canvas");
@@ -56,7 +56,7 @@ export function LabelPrinter({
         console.error(`Erro no canvas ${index}:`, error);
       }
     });
-  };
+  }, [lote]);
 
   useEffect(() => {
     if (isOpen) {

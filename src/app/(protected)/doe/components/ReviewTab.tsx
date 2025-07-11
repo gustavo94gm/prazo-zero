@@ -117,11 +117,10 @@ export function ReviewTab() {
                       {item.product.nome_do_produto}
                     </TableCell>
                     <TableCell>
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                       {format(
                         new Date(
                           item.product.data_de_validade ||
-                            (item.product as any).data_de_validade_do_produto ||
+                            item.product.data_de_validade_do_produto ||
                             ""
                         ),
                         "dd/MM/yyyy",

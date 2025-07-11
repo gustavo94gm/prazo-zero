@@ -1,54 +1,28 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useSupabase } from "@/providers/SupabaseProvider";
-import { subscribeToProductsLogs } from "../ations/productsLogsClient";
+import { subscribeToProductsLogs } from "../actions/productsLogsClient";
 import { ProductLog } from "../types/productLogs";
 
-export function useRealtimeProductLogs() {
+export function useRealtimeProductLogs(initialLogs: ProductLog[]) {
   const supabase = useSupabase();
-  const [realtimeLogs, setRealtimeLogs] = useState<ProductLog[]>([]);
+  const [realtimeLogs, setRealtimeLogs] = useState<ProductLog[]>(initialLogs);
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
 
-  // Função para buscar logs diretamente do Supabase (client-side)
-  const fetchLogs = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
+  // A função refetch agora é apenas para re-sincronizar o estado, se necessário,
+  // mas a busca inicial foi removida. Uma recarga de página é a forma principal de refetch.
+  const refetch = () => {
+    // Idealmente, isso poderia chamar uma Server Action para buscar os dados novamente,
+    // mas por enquanto, manteremos simples, pois a busca principal está no servidor.
+    // window.location.reload(); // Opção mais simples
+    console.log("Refetch solicitado, mas a busca inicial agora é no servidor.");
+  };
 
-      console.log("Buscando logs do Supabase...");
-      const { data: produtos_logs, error } = await supabase
-        .from("produtos_logs")
-        .select("*")
-        .order("criado_em", { ascending: false });
-
-      if (error) {
-        console.error("Erro ao buscar logs de produtos:", error);
-        setError(new Error(error.message));
-        return;
-      }
-
-      console.log(`${produtos_logs?.length || 0} logs encontrados`);
-      setRealtimeLogs(produtos_logs as ProductLog[]);
-    } catch (err) {
-      console.error("Erro inesperado ao buscar logs:", err);
-      setError(err instanceof Error ? err : new Error("Erro desconhecido"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [supabase]);
-
-  // Buscar dados iniciais
-  useEffect(() => {
-    console.log("Iniciando busca inicial de logs...");
-    fetchLogs();
-  }, [fetchLogs]); // Configurar inscrição em tempo real
   useEffect(() => {
     console.log("Configurando canal Realtime para produtos_logs...");
 
-    const { unsubscribe } = subscribeToProductsLogs(supabase, (payload) => {
+    const subscription = subscribeToProductsLogs(supabase, (payload) => {
       setIsRealtimeConnected(true);
       console.log("Atualização em tempo real recebida:", payload);
 
@@ -82,15 +56,13 @@ export function useRealtimeProductLogs() {
 
     // Limpeza ao desmontar
     return () => {
-      unsubscribe();
+      subscription.unsubscribe();
     };
   }, [supabase]);
 
   return {
     logs: realtimeLogs,
-    isLoading,
-    error: error?.message,
     isRealtimeConnected,
-    refetch: fetchLogs,
+    refetch,
   };
 }

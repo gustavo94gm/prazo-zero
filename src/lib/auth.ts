@@ -88,6 +88,7 @@ export const auth = betterAuth({
     "http://localhost:3000",
     "https://prazozero.com.br",
     "https://accounts.google.com",
+    "http://localhost:3001",
   ],
 
   advanced: {

@@ -52,8 +52,7 @@ export function ProductsTable({
         (product) =>
           product.nome_do_produto?.toLowerCase().includes(searchLower) ||
           product.ean?.toLowerCase().includes(searchLower) ||
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          ((product as any).lote_do_produto || product.lote)
+          (product.lote_do_produto || product.lote)
             ?.toLowerCase()
             .includes(searchLower)
       );
@@ -212,8 +211,7 @@ export function ProductsTable({
                 {product.ean || "-"}
               </TableCell>
               <TableCell className="font-mono text-sm">
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                {(product as any).lote_do_produto || product.lote || "-"}
+                {product.lote_do_produto || product.lote || "-"}
               </TableCell>
               <TableCell className="text-center">
                 <Badge variant="default" className="font-mono">
@@ -221,9 +219,8 @@ export function ProductsTable({
                 </Badge>
               </TableCell>
               <TableCell>
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {formatDate(
-                  (product as any).data_de_validade_do_produto ||
+                  product.data_de_validade_do_produto ||
                     product.data_de_validade ||
                     ""
                 )}
@@ -234,10 +231,8 @@ export function ProductsTable({
                   size="sm"
                   variant="outline"
                   onClick={() => handleGenerateLabels(product)}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   disabled={
-                    isGenerating ||
-                    !((product as any).lote_do_produto || product.lote)
+                    isGenerating || !(product.lote_do_produto || product.lote)
                   }
                   className="flex items-center gap-2"
                 >

@@ -47,6 +47,7 @@ export function TurnstileWidget({
   theme = "light",
 }: TurnstileProps) {
   const turnstileRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
   const [widgetId, setWidgetId] = useState<string | null>(null);
   const [isScriptLoaded, setIsScriptLoaded] = useState(false);
   const [isWidgetRendered, setIsWidgetRendered] = useState(false);
@@ -140,6 +141,7 @@ export function TurnstileWidget({
         size: widgetSize === "custom" ? "normal" : widgetSize, // Tamanho do widget (compact ou normal)
       });
 
+      widgetIdRef.current = newWidgetId;
       setWidgetId(newWidgetId);
       globalWidgetId = newWidgetId;
       setIsWidgetRendered(true);
@@ -202,12 +204,13 @@ export function TurnstileWidget({
 
   // Limpa o widget quando o componente for desmontado
   useEffect(() => {
+    const currentWidgetId = widgetIdRef.current;
     return () => {
-      if (widgetId && window.turnstile) {
+      if (currentWidgetId && window.turnstile) {
         try {
-          window.turnstile.reset(widgetId);
+          window.turnstile.reset(currentWidgetId);
           if (window.turnstile.remove) {
-            window.turnstile.remove(widgetId);
+            window.turnstile.remove(currentWidgetId);
           }
           globalWidgetId = null;
           setIsWidgetRendered(false);
@@ -216,7 +219,7 @@ export function TurnstileWidget({
         }
       }
     };
-  }, [widgetId]);
+  }, [setIsWidgetRendered]);
 
   return (
     <div className="space-y-2">
