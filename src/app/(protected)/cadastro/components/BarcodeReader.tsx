@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,20 +38,43 @@ export function BarcodeReader({
   const html5QrCodeRef = useRef<Html5Qrcode | null>(null);
   const readerId = "barcode-reader";
 
-  useEffect(() => {
-    checkCameraPermission();
-    return () => {
-      stopScanning();
-    };
-  }, []);
+  const getCameraDevices = async () => {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices
+        .filter((device) => device.kind === "videoinput")
+        .map((device, index) => ({
+          id: device.deviceId,
+          label: device.label || `Câmera ${index + 1}`,
+        }));
 
-  useEffect(() => {
-    if (hasPermission && cameras.length > 0 && !isScanning) {
-      startScanning();
+      setCameras(videoDevices);
+
+      // Priorizar câmera traseira em dispositivos móveis
+      const isLikelyMobile =
+        /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        );
+      if (isLikelyMobile && videoDevices.length > 1) {
+        // Tentar encontrar câmera traseira (environment)
+        const backCameraIndex = videoDevices.findIndex(
+          (camera) =>
+            camera.label.toLowerCase().includes("back") ||
+            camera.label.toLowerCase().includes("rear") ||
+            camera.label.toLowerCase().includes("environment")
+        );
+
+        if (backCameraIndex !== -1) {
+          setCurrentCameraIndex(backCameraIndex);
+        }
+      }
+    } catch (err) {
+      console.error("Erro ao obter dispositivos de câmera:", err);
+      setError("Erro ao listar câmeras disponíveis");
     }
-  }, [hasPermission, cameras.length]);
+  };
 
-  const checkCameraPermission = async () => {
+  const checkCameraPermission = useCallback(async () => {
     try {
       // Verificações mais robustas para suporte a câmera
       if (!navigator.mediaDevices) {
@@ -114,45 +137,48 @@ export function BarcodeReader({
       setHasPermission(false);
       onError?.(errorMessage);
     }
-  };
+  }, [onError]);
 
-  const getCameraDevices = async () => {
+  const startScanningWithFallback = useCallback(async () => {
+    if (html5QrCodeRef.current || !hasPermission || cameras.length === 0)
+      return;
+
     try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const videoDevices = devices
-        .filter((device) => device.kind === "videoinput")
-        .map((device, index) => ({
-          id: device.deviceId,
-          label: device.label || `Câmera ${index + 1}`,
-        }));
+      const html5QrCode = new Html5Qrcode(readerId);
+      html5QrCodeRef.current = html5QrCode;
 
-      setCameras(videoDevices);
+      const currentCamera = cameras[currentCameraIndex];
 
-      // Priorizar câmera traseira em dispositivos móveis
-      const isLikelyMobile =
-        /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-          navigator.userAgent
-        );
-      if (isLikelyMobile && videoDevices.length > 1) {
-        // Tentar encontrar câmera traseira (environment)
-        const backCameraIndex = videoDevices.findIndex(
-          (camera) =>
-            camera.label.toLowerCase().includes("back") ||
-            camera.label.toLowerCase().includes("rear") ||
-            camera.label.toLowerCase().includes("environment")
-        );
+      // Configuração mais simples para dispositivos com restrições
+      const fallbackConfig = {
+        fps: 5,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0,
+      };
 
-        if (backCameraIndex !== -1) {
-          setCurrentCameraIndex(backCameraIndex);
+      await html5QrCode.start(
+        { deviceId: { exact: currentCamera.id } },
+        fallbackConfig,
+        (decodedText) => {
+          onResult(decodedText);
+        },
+        (errorMessage) => {
+          console.debug("Erro de leitura (normal):", errorMessage);
         }
-      }
-    } catch (err) {
-      console.error("Erro ao obter dispositivos de câmera:", err);
-      setError("Erro ao listar câmeras disponíveis");
-    }
-  };
+      );
 
-  const startScanning = async () => {
+      setIsScanning(true);
+      setError(null);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro ao iniciar o scanner";
+      setError(errorMessage);
+      onError?.(errorMessage);
+      html5QrCodeRef.current = null;
+    }
+  }, [cameras, currentCameraIndex, onResult, onError, hasPermission]);
+
+  const startScanning = useCallback(async () => {
     if (html5QrCodeRef.current || !hasPermission || cameras.length === 0)
       return;
 
@@ -223,49 +249,16 @@ export function BarcodeReader({
       onError?.(errorMessage);
       html5QrCodeRef.current = null;
     }
-  };
+  }, [
+    cameras,
+    currentCameraIndex,
+    onResult,
+    onError,
+    hasPermission,
+    startScanningWithFallback,
+  ]);
 
-  // Configuração de fallback para dispositivos com restrições
-  const startScanningWithFallback = async () => {
-    if (html5QrCodeRef.current || !hasPermission || cameras.length === 0)
-      return;
-
-    try {
-      const html5QrCode = new Html5Qrcode(readerId);
-      html5QrCodeRef.current = html5QrCode;
-
-      const currentCamera = cameras[currentCameraIndex];
-
-      // Configuração mais simples para dispositivos com restrições
-      const fallbackConfig = {
-        fps: 5,
-        qrbox: { width: 250, height: 250 },
-        aspectRatio: 1.0,
-      };
-
-      await html5QrCode.start(
-        { deviceId: { exact: currentCamera.id } },
-        fallbackConfig,
-        (decodedText) => {
-          onResult(decodedText);
-        },
-        (errorMessage) => {
-          console.debug("Erro de leitura (normal):", errorMessage);
-        }
-      );
-
-      setIsScanning(true);
-      setError(null);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Erro ao iniciar o scanner";
-      setError(errorMessage);
-      onError?.(errorMessage);
-      html5QrCodeRef.current = null;
-    }
-  };
-
-  const stopScanning = async () => {
+  const stopScanning = useCallback(async () => {
     if (!html5QrCodeRef.current) return;
 
     try {
@@ -276,7 +269,20 @@ export function BarcodeReader({
     } catch (err) {
       console.error("Erro ao parar o scanner:", err);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    checkCameraPermission();
+    return () => {
+      stopScanning();
+    };
+  }, [checkCameraPermission, stopScanning]);
+
+  useEffect(() => {
+    if (hasPermission && cameras.length > 0 && !isScanning) {
+      startScanning();
+    }
+  }, [hasPermission, cameras.length, isScanning, startScanning]);
 
   const switchCamera = async () => {
     if (cameras.length <= 1) return;
