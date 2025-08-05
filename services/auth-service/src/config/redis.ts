@@ -9,7 +9,6 @@ export const getRedisClient = async (): Promise<RedisClientType> => {
       url: config.redis.url,
       socket: {
         connectTimeout: 2000,
-        lazyConnect: true,
       },
     });
 

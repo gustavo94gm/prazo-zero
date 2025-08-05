@@ -1,5 +1,8 @@
 import Fastify from "fastify";
+import { configureCors } from "./middlewares/cors.js";
+import { configureSecurity } from "./middlewares/security.js";
 import healthRoutes from "./routes/health.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const buildApp = () => {
   const fastify = Fastify({
@@ -8,8 +11,27 @@ const buildApp = () => {
     },
   });
 
-  // Registrar rotas de health check
+  // Configurar parser de conteúdo
+  fastify.addContentTypeParser(
+    "application/json",
+    { parseAs: "string" },
+    function (req, body, done) {
+      try {
+        const json = JSON.parse(body as string);
+        done(null, json);
+      } catch (err) {
+        done(err as Error);
+      }
+    }
+  );
+
+  // Configurar middlewares de segurança e CORS
+  fastify.register(configureCors);
+  fastify.register(configureSecurity);
+
+  // Registrar rotas
   fastify.register(healthRoutes);
+  fastify.register(authRoutes);
 
   return fastify;
 };
