@@ -1,3 +1,12 @@
+// Log das variáveis de ambiente para debug
+console.log("Environment variables check:");
+console.log("- DATABASE_URL:", process.env.DATABASE_URL ? "SET" : "UNDEFINED");
+console.log("- REDIS_URL:", process.env.REDIS_URL ? "SET" : "UNDEFINED");
+console.log(
+  "- BETTER_AUTH_SECRET:",
+  process.env.BETTER_AUTH_SECRET ? "SET" : "UNDEFINED"
+);
+
 export const config = {
   server: {
     port: Number(process.env.PORT) || 3001,

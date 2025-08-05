@@ -1,3 +1,6 @@
+// Carregar variáveis de ambiente do arquivo .env
+import "dotenv/config";
+
 import buildApp from "./app.js";
 import { config } from "./config/index.js";
 import { closeDatabaseConnection } from "./config/database.js";
