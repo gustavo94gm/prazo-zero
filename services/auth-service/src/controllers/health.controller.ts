@@ -1,4 +1,6 @@
 import { FastifyRequest, FastifyReply } from "fastify";
+import { checkDatabaseConnection } from "../config/database.js";
+import { checkRedisConnection } from "../config/redis.js";
 
 export const healthCheck = async (
   request: FastifyRequest,
@@ -16,14 +18,18 @@ export const readinessCheck = async (
   request: FastifyRequest,
   reply: FastifyReply
 ) => {
-  // TODO: Implementar verificações de Redis e PostgreSQL
+  const dbStatus = await checkDatabaseConnection();
+  const redisStatus = await checkRedisConnection();
+
+  const isReady = dbStatus && redisStatus;
+
   return {
-    status: "ready",
+    status: isReady ? "ready" : "not_ready",
     timestamp: new Date().toISOString(),
     service: "auth-service",
     checks: {
-      database: "pending",
-      redis: "pending",
+      database: dbStatus ? "healthy" : "unhealthy",
+      redis: redisStatus ? "healthy" : "unhealthy",
     },
   };
 };
