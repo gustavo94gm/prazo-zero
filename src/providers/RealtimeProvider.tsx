@@ -1,31 +1,51 @@
 'use client'
 
-import { useEffect } from 'react'
-import { useProductStore, realtimeChannel } from '@/store/useProductStore'
-import { createClient } from '@/app/lib/supabase/client'
+import { useEffect } from 'react';
+import { useWebSocket } from './WebSocketProvider';
+import { useProductStore } from '@/store/useProductStoreNew';
+import toast from 'react-hot-toast';
 
-export default function RealtimeProvider({ children }: { children: React.ReactNode }) {
+export default function RealtimeProviderNew({ children }: { children: React.ReactNode }) {
+  const { isConnected, subscribe, unsubscribe } = useWebSocket();
+  const { refreshProducts } = useProductStore();
+
   useEffect(() => {
-    const initRealtime = async () => {
-      try {
-        console.log('Inicializando conexão Realtime global')
-        
-        useProductStore.getState().initializeRealtimeSubscription()
-      } catch (error) {
-        console.error('Erro ao inicializar Realtime:', error)
+    if (!isConnected) return;
+
+    console.log('🔄 Inicializando subscriptions de produtos...');
+
+    // Subscrever em mudanças de produtos
+    subscribe('produtos', ['INSERT', 'UPDATE', 'DELETE'], (message) => {
+      console.log('📦 Mudança em produto recebida:', message);
+
+      switch (message.event) {
+        case 'INSERT':
+          toast.success(`Novo produto adicionado: ${message.data?.nome_do_produto || 'Produto'}`);
+          break;
+        case 'UPDATE':
+          toast.success(`Produto atualizado: ${message.data?.nome_do_produto || 'Produto'}`);
+          break;
+        case 'DELETE':
+          toast.success('Produto removido com sucesso');
+          break;
       }
-    }
 
-    initRealtime()
+      // Recarregar produtos após qualquer mudança
+      refreshProducts();
+    });
 
+    // Subscrever em logs de produtos (opcional)
+    subscribe('produtos_logs', ['INSERT'], (message) => {
+      console.log('📝 Log de produto criado:', message);
+      // Aqui você pode implementar lógica específica para logs se necessário
+    });
+
+    // Cleanup na desmontagem
     return () => {
-      if (realtimeChannel) {
-        console.log('Desconectando canal Realtime')
-        const supabase = createClient()
-        supabase.removeChannel(realtimeChannel)
-      }
-    }
-  }, [])
+      unsubscribe('produtos');
+      unsubscribe('produtos_logs');
+    };
+  }, [isConnected, subscribe, unsubscribe, refreshProducts]);
 
-  return children
-} 
+  return <>{children}</>;
+}
