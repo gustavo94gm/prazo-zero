@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 interface WebSocketContextType {
   isConnected: boolean;
@@ -18,6 +18,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const [isConnected, setIsConnected] = useState(false);
   const [subscriptions, setSubscriptions] = useState<Map<string, (message: any) => void>>(new Map());
   const [connectionStats, setConnectionStats] = useState<{ totalClients: number; totalSubscriptions: number } | null>(null);
+  
+  // Use ref to store the current socket to avoid stale closures
+  const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -31,21 +34,25 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           console.log('🔌 WebSocket conectado');
           setIsConnected(true);
           setSocket(ws);
+          socketRef.current = ws;
 
           // Re-inscrever em todas as subscriptions ativas
-          subscriptions.forEach((callback, key) => {
-            const [table, ...events] = key.split(':');
-            if (ws && ws.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({
-                type: 'subscription',
-                data: {
-                  subscribe: {
-                    table,
-                    events: events
+          setSubscriptions(currentSubs => {
+            currentSubs.forEach((callback, key) => {
+              const [table, ...events] = key.split(':');
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                  type: 'subscription',
+                  data: {
+                    subscribe: {
+                      table,
+                      events: events
+                    }
                   }
-                }
-              }));
-            }
+                }));
+              }
+            });
+            return currentSubs;
           });
         };
 
@@ -91,6 +98,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           console.log('🔌 WebSocket desconectado');
           setIsConnected(false);
           setSocket(null);
+          socketRef.current = null;
 
           // Tentar reconectar após 3 segundos
           reconnectTimeout = setTimeout(() => {
@@ -138,14 +146,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     };
   }, []); // Dependências vazias - conectar apenas uma vez
 
-  const subscribe = (table: string, events: string[], callback: (message: any) => void) => {
+  const subscribe = useCallback((table: string, events: string[], callback: (message: any) => void) => {
     events.forEach(event => {
       const key = `${table}:${event}`;
       setSubscriptions(prev => new Map(prev.set(key, callback)));
 
       // Enviar subscription se conectado
-      if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({
+      if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
+        socketRef.current.send(JSON.stringify({
           type: 'subscription',
           data: {
             subscribe: {
@@ -156,9 +164,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         }));
       }
     });
-  };
+  }, []);
 
-  const unsubscribe = (table: string) => {
+  const unsubscribe = useCallback((table: string) => {
     setSubscriptions(prev => {
       const newMap = new Map(prev);
       // Remover todas as subscriptions da tabela
@@ -169,7 +177,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       }
       return newMap;
     });
-  };
+  }, []);
 
   const value: WebSocketContextType = {
     isConnected,

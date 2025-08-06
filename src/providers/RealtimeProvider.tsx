@@ -45,7 +45,7 @@ export default function RealtimeProvider({ children }: { children: React.ReactNo
       unsubscribe('produtos');
       unsubscribe('produtos_logs');
     };
-  }, [isConnected, subscribe, unsubscribe, refreshProducts]);
+  }, [isConnected]); // Removido subscribe, unsubscribe, refreshProducts das dependências
 
   return <>{children}</>;
 }
