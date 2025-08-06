@@ -2,15 +2,15 @@
 -- Este arquivo deve ser executado no banco de dados PostgreSQL
 
 -- Função para criar logs de produto automaticamente
-CREATE OR REPLACE FUNCTION loja.log_produto_changes()
+CREATE OR REPLACE FUNCTION app.log_produto_changes()
 RETURNS TRIGGER AS $$
 BEGIN
-    INSERT INTO loja.produtos_logs (
+    INSERT INTO app.produtos_logs (
         produto_id,
-        acao,
-        dados_anteriores,
+        operacao,
+        dados_antigos,
         dados_novos,
-        timestamp
+        criado_em
     ) VALUES (
         COALESCE(NEW.id, OLD.id),
         TG_OP,
@@ -24,14 +24,14 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger para produtos
-DROP TRIGGER IF EXISTS produtos_log_trigger ON loja.produtos;
+DROP TRIGGER IF EXISTS produtos_log_trigger ON app.produtos;
 CREATE TRIGGER produtos_log_trigger
-    AFTER INSERT OR UPDATE OR DELETE ON loja.produtos
+    AFTER INSERT OR UPDATE OR DELETE ON app.produtos
     FOR EACH ROW
-    EXECUTE FUNCTION loja.log_produto_changes();
+    EXECUTE FUNCTION app.log_produto_changes();
 
 -- Função para notificações NOTIFY (pode ser usada por um listener externo)
-CREATE OR REPLACE FUNCTION loja.notify_produto_changes()
+CREATE OR REPLACE FUNCTION app.notify_produto_changes()
 RETURNS TRIGGER AS $$
 DECLARE
     notification json;
@@ -51,14 +51,14 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger para notificações de produtos
-DROP TRIGGER IF EXISTS produtos_notify_trigger ON loja.produtos;
+DROP TRIGGER IF EXISTS produtos_notify_trigger ON app.produtos;
 CREATE TRIGGER produtos_notify_trigger
-    AFTER INSERT OR UPDATE OR DELETE ON loja.produtos
+    AFTER INSERT OR UPDATE OR DELETE ON app.produtos
     FOR EACH ROW
-    EXECUTE FUNCTION loja.notify_produto_changes();
+    EXECUTE FUNCTION app.notify_produto_changes();
 
 -- Função para notificações de logs
-CREATE OR REPLACE FUNCTION loja.notify_produto_log_changes()
+CREATE OR REPLACE FUNCTION app.notify_produto_log_changes()
 RETURNS TRIGGER AS $$
 DECLARE
     notification json;
@@ -77,11 +77,11 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger para notificações de logs
-DROP TRIGGER IF EXISTS produtos_logs_notify_trigger ON loja.produtos_logs;
+DROP TRIGGER IF EXISTS produtos_logs_notify_trigger ON app.produtos_logs;
 CREATE TRIGGER produtos_logs_notify_trigger
-    AFTER INSERT ON loja.produtos_logs
+    AFTER INSERT ON app.produtos_logs
     FOR EACH ROW
-    EXECUTE FUNCTION loja.notify_produto_log_changes();
+    EXECUTE FUNCTION app.notify_produto_log_changes();
 
 -- Verificar se as tabelas existem e criar índices se necessário
 CREATE INDEX IF NOT EXISTS idx_produtos_data_validade ON loja.produtos(data_de_validade);

@@ -22,8 +22,7 @@ const config = loadConfig();
 export async function buildApp() {
   const app = Fastify({
     logger: {
-      level: config.LOG_LEVEL,
-      prettyPrint: config.NODE_ENV === 'development'
+      level: config.LOG_LEVEL
     }
   });
 
@@ -56,9 +55,9 @@ export async function buildApp() {
 
   // WebSocket endpoint
   app.register(async function (fastify: any) {
-    fastify.get('/ws', { websocket: true }, (connection: any, req: any) => {
+    fastify.get('/ws', { websocket: true }, (socket: any, req: any) => {
       const clientId = generateUUID();
-      wsService.addClient(clientId, connection.socket);
+      wsService.addClient(clientId, socket);
     });
   });
 

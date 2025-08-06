@@ -5,7 +5,7 @@ export class ProductLogService {
   // Buscar todos os logs de produtos
   async getAllProductLogs(limit: number = 100, offset: number = 0): Promise<ProductLog[]> {
     const query = `
-      SELECT * FROM loja.produtos_logs
+      SELECT * FROM app.produtos_logs
       ORDER BY timestamp DESC
       LIMIT $1 OFFSET $2
     `;
@@ -17,7 +17,7 @@ export class ProductLogService {
   // Buscar logs por produto específico
   async getProductLogsByProductId(productId: number, limit: number = 50): Promise<ProductLog[]> {
     const query = `
-      SELECT * FROM loja.produtos_logs
+      SELECT * FROM app.produtos_logs
       WHERE produto_id = $1
       ORDER BY timestamp DESC
       LIMIT $2
@@ -30,7 +30,7 @@ export class ProductLogService {
   // Criar log de produto (usado pelos triggers)
   async createProductLog(productLog: Omit<ProductLog, 'id' | 'timestamp'>): Promise<ProductLog> {
     const query = `
-      INSERT INTO loja.produtos_logs (
+      INSERT INTO app.produtos_logs (
         produto_id,
         acao,
         dados_anteriores,
@@ -56,7 +56,7 @@ export class ProductLogService {
   // Limpar logs antigos (manutenção)
   async cleanOldLogs(daysToKeep: number = 90): Promise<number> {
     const query = `
-      DELETE FROM loja.produtos_logs
+      DELETE FROM app.produtos_logs
       WHERE timestamp < NOW() - INTERVAL '${daysToKeep} days'
     `;
     

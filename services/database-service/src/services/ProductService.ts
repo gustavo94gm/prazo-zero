@@ -14,9 +14,9 @@ export class ProductService {
         p.*,
         pi.ean,
         pi.nome_do_produto,
-        pi.peso_do_produto
-      FROM loja.produtos p
-      LEFT JOIN loja.produtos_info pi ON p.produto_ean = pi.ean
+        pi.peso as peso_do_produto
+      FROM app.produtos p
+      LEFT JOIN app.produtos_info pi ON p.produto_ean = pi.ean
       ORDER BY p.id DESC
     `;
     
@@ -31,9 +31,9 @@ export class ProductService {
         p.*,
         pi.ean,
         pi.nome_do_produto,
-        pi.peso_do_produto
-      FROM loja.produtos p
-      LEFT JOIN loja.produtos_info pi ON p.produto_ean = pi.ean
+        pi.peso as peso_do_produto
+      FROM app.produtos p
+      LEFT JOIN app.produtos_info pi ON p.produto_ean = pi.ean
       WHERE p.id = $1
     `;
     
@@ -48,9 +48,9 @@ export class ProductService {
         p.*,
         pi.ean,
         pi.nome_do_produto,
-        pi.peso_do_produto
-      FROM loja.produtos p
-      LEFT JOIN loja.produtos_info pi ON p.produto_ean = pi.ean
+        pi.peso as peso_do_produto
+      FROM app.produtos p
+      LEFT JOIN app.produtos_info pi ON p.produto_ean = pi.ean
       WHERE p.produto_ean = $1
       ORDER BY p.id DESC
     `;
@@ -62,7 +62,7 @@ export class ProductService {
   // Criar novo produto
   async createProduct(input: CreateProductInput): Promise<Product> {
     const query = `
-      INSERT INTO loja.produtos (
+      INSERT INTO app.produtos (
         data_de_validade,
         lote,
         quantidade_em_estoque,
@@ -105,7 +105,7 @@ export class ProductService {
     }
 
     const query = `
-      UPDATE loja.produtos 
+      UPDATE app.produtos
       SET ${fields.join(', ')}
       WHERE id = $${paramIndex}
       RETURNING *
@@ -118,7 +118,7 @@ export class ProductService {
 
   // Deletar produto
   async deleteProduct(id: number): Promise<boolean> {
-    const query = 'DELETE FROM loja.produtos WHERE id = $1';
+    const query = 'DELETE FROM app.produtos WHERE id = $1';
     const result = await pool.query(query, [id]);
     return (result.rowCount ?? 0) > 0;
   }
@@ -130,10 +130,10 @@ export class ProductService {
         p.*,
         pi.ean,
         pi.nome_do_produto,
-        pi.peso_do_produto,
+        pi.peso as peso_do_produto,
         (p.data_de_validade::date - CURRENT_DATE) as days_until_expiration
-      FROM loja.produtos p
-      LEFT JOIN loja.produtos_info pi ON p.produto_ean = pi.ean
+      FROM app.produtos p
+      LEFT JOIN app.produtos_info pi ON p.produto_ean = pi.ean
       WHERE p.data_de_validade::date <= CURRENT_DATE + INTERVAL '${days} days'
         AND p.data_de_validade::date >= CURRENT_DATE
       ORDER BY p.data_de_validade ASC
@@ -150,10 +150,10 @@ export class ProductService {
         p.*,
         pi.ean,
         pi.nome_do_produto,
-        pi.peso_do_produto,
+        pi.peso as peso_do_produto,
         (p.data_de_validade::date - CURRENT_DATE) as days_until_expiration
-      FROM loja.produtos p
-      LEFT JOIN loja.produtos_info pi ON p.produto_ean = pi.ean
+      FROM app.produtos p
+      LEFT JOIN app.produtos_info pi ON p.produto_ean = pi.ean
       WHERE p.data_de_validade::date < CURRENT_DATE
       ORDER BY p.data_de_validade DESC
     `;
