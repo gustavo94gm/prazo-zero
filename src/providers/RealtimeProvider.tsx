@@ -2,10 +2,10 @@
 
 import { useEffect } from 'react';
 import { useWebSocket } from './WebSocketProvider';
-import { useProductStore } from '@/store/useProductStoreNew';
+import { useProductStore } from '@/store/useProductStore';
 import toast from 'react-hot-toast';
 
-export default function RealtimeProviderNew({ children }: { children: React.ReactNode }) {
+export default function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const { isConnected, subscribe, unsubscribe } = useWebSocket();
   const { refreshProducts } = useProductStore();
 

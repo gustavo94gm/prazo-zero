@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
-import ClientRealtimeProvider from "@/providers/ClientRealtimeProvider";
-import { SupabaseProvider } from '@/providers/SupabaseProvider';
+import { WebSocketProvider } from "@/providers/WebSocketProvider";
+import RealtimeProvider from "@/providers/RealtimeProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -30,11 +30,11 @@ export default async function RootLayout({
       </head>
       <body className={inter.className}>
         <ReactQueryProvider>
-          <ClientRealtimeProvider>
-            <SupabaseProvider>
+          <WebSocketProvider>
+            <RealtimeProvider>
               {children}
-            </SupabaseProvider>
-          </ClientRealtimeProvider>
+            </RealtimeProvider>
+          </WebSocketProvider>
         </ReactQueryProvider>
         <Toaster />
       </body>
