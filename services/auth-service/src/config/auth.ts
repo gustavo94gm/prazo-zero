@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
+import { emailOTP, magicLink } from "better-auth/plugins";
 import { Pool } from "pg";
 import { config } from "./index.js";
+import { sendOTPEmail, sendMagicLinkEmail } from "../services/resend.js";
 
 // Configuração do pool PostgreSQL para o Better Auth
 const pool = new Pool({
@@ -18,9 +20,38 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
   },
+  plugins: [
+    emailOTP({
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        console.log(`Sending OTP ${otp} to ${email} for ${type}`);
+        try {
+          await sendOTPEmail({ email, otp, type });
+          console.log(`OTP sent successfully to ${email}`);
+        } catch (error) {
+          console.error(`Failed to send OTP to ${email}:`, error);
+          throw error;
+        }
+      },
+      expiresIn: 300, // 5 minutos em segundos
+    }),
+    magicLink({
+      sendMagicLink: async ({ email, token, url }, request) => {
+        console.log(`Sending magic link to ${email}: ${url}`);
+        try {
+          await sendMagicLinkEmail({ email, url, token });
+          console.log(`Magic link sent successfully to ${email}`);
+        } catch (error) {
+          console.error(`Failed to send magic link to ${email}:`, error);
+          throw error;
+        }
+      },
+      expiresIn: 300, // 5 minutos em segundos
+    }),
+  ],
   trustedOrigins: [
     "http://localhost:3001",
     "http://localhost:3000",
+    "http://localhost:3002",
     ...config.cors.origins,
   ],
   session: {

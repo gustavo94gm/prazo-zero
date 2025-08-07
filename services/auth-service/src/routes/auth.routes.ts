@@ -5,19 +5,24 @@ export default async function authRoutes(fastify: FastifyInstance) {
   // Log de debug para confirmar que as rotas estão sendo registradas
   fastify.log.info("Registering auth routes...");
 
-  // Registrar todas as rotas de autenticação do Better Auth usando route()
-  fastify.route({
-    method: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    url: "/api/auth/*",
-    handler: authHandler,
+  // Rota de teste para verificar se as rotas estão funcionando
+  fastify.get("/api/auth/test", async (request, reply) => {
+    return { message: "Auth route is working" };
   });
 
-  // Rota adicional para capturar /api/auth sem o wildcard
-  fastify.route({
-    method: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    url: "/api/auth",
-    handler: authHandler,
-  });
+  // Registrar handler para todas as rotas de auth do Better Auth
+  // Using specific methods instead of .all() to avoid OPTIONS conflict with CORS
+  fastify.get("/api/auth", authHandler);
+  fastify.post("/api/auth", authHandler);
+  fastify.put("/api/auth", authHandler);
+  fastify.delete("/api/auth", authHandler);
+  fastify.patch("/api/auth", authHandler);
+  
+  fastify.get("/api/auth/*", authHandler);
+  fastify.post("/api/auth/*", authHandler);
+  fastify.put("/api/auth/*", authHandler);
+  fastify.delete("/api/auth/*", authHandler);
+  fastify.patch("/api/auth/*", authHandler);
 
   fastify.log.info("Auth routes registered successfully");
 }
