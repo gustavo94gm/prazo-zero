@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { ReactQueryProvider } from "@/components/providers/react-query-provider";
+import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { AppSidebarContainer } from "./components/app-sidebar-container";
 import { AppNavbarContainer } from "./components/app-navbar-container";
 import { SidebarProvider } from "@/components/ui/sidebar";
