@@ -20,13 +20,33 @@ import { normalizeDate } from "@/utils/dateUtils";
 
 export const NotificationsDropdown = function NotificationsDropdown() {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  
   const store = useProductStore();
   const notifications = useProductStore((state) => state.notifications);
   const products = useProductStore((state) => state.products);
+  const isHydrated = useProductStore((state) => state.isHydrated);
+
+  // Handle hydration
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
-    store.initializeRealtimeSubscription();
-  }, [store]);
+    if (mounted && isHydrated) {
+      store.initializeRealtimeSubscription();
+    }
+  }, [store, mounted, isHydrated]);
+
+  // Don't render until hydrated to prevent hydration mismatches
+  if (!mounted || !isHydrated) {
+    return (
+      <Button variant="outline" className="flex items-center gap-2">
+        <LuBell className="h-5 w-5" />
+        <p className="max-sm:hidden">Notificações</p>
+      </Button>
+    );
+  }
 
   const expiringToday = products.filter((product) => {
     const normalizedDate = normalizeDate(

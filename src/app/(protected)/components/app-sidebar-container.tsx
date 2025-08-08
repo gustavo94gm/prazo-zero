@@ -1,11 +1,8 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getAuthServiceSession } from "@/lib/auth-service";
 import { AppSidebar } from "./app-sidebar";
 
 export async function AppSidebarContainer() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getAuthServiceSession();
 
   if (!session?.user) {
     return null;

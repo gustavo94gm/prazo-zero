@@ -6,8 +6,28 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { ModeToggle } from "@/components/mode-toggle";
-import NotificationsDropdown from "@/app/(protected)/components/notifications-dropdown";
+import dynamic from "next/dynamic";
+
+// Dynamically import components that cause hydration issues
+const ModeToggle = dynamic(() => import("@/components/mode-toggle").then(mod => ({ default: mod.ModeToggle })), {
+  ssr: false,
+  loading: () => (
+    <Button variant="outline" size="icon" className="text-muted-foreground">
+      <div className="h-[1.2rem] w-[1.2rem]" />
+      <span className="sr-only">Alternar tema</span>
+    </Button>
+  )
+});
+
+const NotificationsDropdown = dynamic(() => import("@/app/(protected)/components/notifications-dropdown"), {
+  ssr: false,
+  loading: () => (
+    <Button variant="outline" className="flex items-center gap-2">
+      <div className="h-5 w-5" />
+      <p className="max-sm:hidden">Notificações</p>
+    </Button>
+  )
+});
 
 export function AppNavbar() {
   const { state, toggleSidebar, setOpenMobile } = useSidebar();
