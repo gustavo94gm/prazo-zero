@@ -1,6 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { AUTH_ROUTES, DEFAULT_REDIRECT, PROTECTED_ROUTES } from "@/lib/routes";
+
+async function checkAuthWithService(request: NextRequest): Promise<boolean> {
+  try {
+    const authServiceUrl = process.env.NODE_ENV === "production" 
+      ? process.env.BETTER_AUTH_URL 
+      : "http://localhost:3001";
+
+    const response = await fetch(`${authServiceUrl}/api/auth/get-session`, {
+      headers: {
+        Cookie: request.headers.get("Cookie") || "",
+      },
+    });
+
+    if (response.ok) {
+      const session = await response.json();
+      return !!session?.user;
+    }
+    return false;
+  } catch (error) {
+    console.error("[Middleware] Error checking auth service:", error);
+    return false;
+  }
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,17 +35,12 @@ export async function middleware(request: NextRequest) {
 
   logDebug(`[Middleware] Processando: ${pathname}`);
 
-  let isAuthenticated = false;
-  try {
-    const session = await auth.api.getSession({ headers: request.headers });
-    isAuthenticated = !!session?.user;
-    if (isAuthenticated) {
-      logDebug(`[Middleware] Usuário autenticado: ${session?.user.id}`);
-    } else {
-      logDebug(`[Middleware] Nenhuma sessão válida encontrada`);
-    }
-  } catch (error) {
-    logDebug(`[Middleware] Erro ao verificar sessão: ${error}`);
+  const isAuthenticated = await checkAuthWithService(request);
+  
+  if (isAuthenticated) {
+    logDebug(`[Middleware] Usuário autenticado via auth service`);
+  } else {
+    logDebug(`[Middleware] Nenhuma sessão válida encontrada no auth service`);
   }
 
   const isProtectedRoute = PROTECTED_ROUTES.some((route) =>

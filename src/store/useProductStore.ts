@@ -1,17 +1,30 @@
 import { create } from "zustand";
 import { calculateDaysUntilExpiration } from "@/utils/dateUtils";
-import { useWebSocket } from "@/providers/WebSocketProvider";
 import toast from "react-hot-toast";
 
 const ALERT_DAYS_KEY = "alert-days-config";
 const DEFAULT_ALERT_DAYS = 14;
 
+// Client-only localStorage access to prevent hydration issues
 const getStoredAlertDays = (): number => {
+  if (typeof window === 'undefined') return DEFAULT_ALERT_DAYS;
+  
   try {
     const stored = localStorage.getItem(ALERT_DAYS_KEY);
     return stored ? Number(stored) : DEFAULT_ALERT_DAYS;
   } catch {
     return DEFAULT_ALERT_DAYS;
+  }
+};
+
+// Client-only localStorage write
+const setStoredAlertDays = (days: number): void => {
+  if (typeof window === 'undefined') return;
+  
+  try {
+    localStorage.setItem(ALERT_DAYS_KEY, days.toString());
+  } catch {
+    console.warn('Failed to save alert days to localStorage');
   }
 };
 
@@ -44,7 +57,7 @@ interface ProductStore {
   };
   alertDays: number;
   isLoading: boolean;
-  forceUpdateTimestamp: number;
+  isHydrated: boolean;
   
   // Actions
   setProducts: (products: Product[]) => void;
@@ -53,6 +66,7 @@ interface ProductStore {
   initializeRealtimeSubscription: () => () => void;
   getProducts: () => ProductWithStatus[];
   refreshProducts: () => Promise<void>;
+  hydrate: () => void;
 }
 
 let listeners: (() => void)[] = [];
@@ -63,9 +77,19 @@ export const useProductStore = create<ProductStore>((set, get) => ({
     nearExpiration: [],
     expired: [],
   },
-  alertDays: getStoredAlertDays(),
+  alertDays: DEFAULT_ALERT_DAYS, // Start with default, hydrate later
   isLoading: true,
-  forceUpdateTimestamp: Date.now(),
+  isHydrated: false,
+
+  hydrate: () => {
+    if (typeof window !== 'undefined') {
+      const storedAlertDays = getStoredAlertDays();
+      set({ 
+        alertDays: storedAlertDays,
+        isHydrated: true 
+      });
+    }
+  },
 
   getProducts: () => {
     const state = get();
@@ -74,7 +98,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
 
   setAlertDays: (days: number) => {
     console.log("Atualizando dias de alerta para:", days);
-    localStorage.setItem(ALERT_DAYS_KEY, days.toString());
+    setStoredAlertDays(days);
     set({ alertDays: days });
     get().updateProductStatus();
   },
@@ -96,10 +120,7 @@ export const useProductStore = create<ProductStore>((set, get) => ({
       console.error('Erro ao buscar produtos:', error);
       toast.error('Erro de conexão ao buscar produtos');
     } finally {
-      set({
-        isLoading: false,
-        forceUpdateTimestamp: Date.now(),
-      });
+      set({ isLoading: false });
     }
   },
 
@@ -111,8 +132,11 @@ export const useProductStore = create<ProductStore>((set, get) => ({
       listeners = [];
     };
 
-    // Carregar produtos iniciais
-    get().refreshProducts();
+    // Carregar produtos iniciais apenas se não estiver carregando
+    const state = get();
+    if (!state.isLoading) {
+      get().refreshProducts();
+    }
 
     return cleanup;
   },
@@ -150,7 +174,6 @@ export const useProductStore = create<ProductStore>((set, get) => ({
 
     set({
       products: productsWithStatus,
-      forceUpdateTimestamp: Date.now(),
     });
 
     const silentUpdate = () => {
@@ -257,10 +280,7 @@ export const subscribeToProductChanges = (
   listeners.push(callback);
 
   const unsubscribe = useProductStore.subscribe((state, prevState) => {
-    if (
-      state.forceUpdateTimestamp !== prevState.forceUpdateTimestamp ||
-      state.products !== prevState.products
-    ) {
+    if (state.products !== prevState.products) {
       callback();
     }
   });

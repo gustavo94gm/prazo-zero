@@ -6,7 +6,6 @@ import {
   HydrationBoundary,
   DehydratedState,
 } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState } from "react";
 
 interface Props {
@@ -33,12 +32,10 @@ export function ReactQueryProvider({ children, dehydratedState }: Props) {
       {dehydratedState ? (
         <HydrationBoundary state={dehydratedState}>
           {children}
-          <ReactQueryDevtools initialIsOpen={false} />
         </HydrationBoundary>
       ) : (
         <>
           {children}
-          <ReactQueryDevtools initialIsOpen={false} />
         </>
       )}
     </QueryClientProvider>

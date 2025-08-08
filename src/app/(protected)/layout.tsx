@@ -1,19 +1,17 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 import { ReactQueryProvider } from "@/components/providers/react-query-provider";
 import { AppSidebarContainer } from "./components/app-sidebar-container";
 import { AppNavbarContainer } from "./components/app-navbar-container";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { getAuthServiceSession } from "@/lib/auth-service";
+import { StoreHydrator } from "@/components/store-hydrator";
 
 export default async function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getAuthServiceSession();
 
   if (!session) {
     console.log(
@@ -27,6 +25,7 @@ export default async function ProtectedLayout({
   return (
     <ReactQueryProvider>
       <SidebarProvider>
+        <StoreHydrator />
         <div className="flex min-h-svh w-full overflow-hidden">
           <AppSidebarContainer />
           <div className="flex flex-1 flex-col overflow-hidden">

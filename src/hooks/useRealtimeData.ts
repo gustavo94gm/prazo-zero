@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useSupabase } from "@/providers/SupabaseProvider";
+import { useWebSocket } from "@/providers/WebSocketProvider";
+import { databaseClient } from "@/lib/database-client";
 import { logAction } from "@/app/actions/logAction";
 import { mapProductFromDatabase } from "@/utils/productMapper";
 import type { Product } from "@/types/product";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 export function useRealtimeData() {
-  const supabase = useSupabase();
+  const { isConnected, subscribe, unsubscribe } = useWebSocket();
   const [data, setData] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -17,133 +17,105 @@ export function useRealtimeData() {
   const hasLoggedUnsubscribe = useRef(false);
 
   useEffect(() => {
-    const fetchProductWithInfo = async (productId: number) => {
-      const { data: product, error } = await supabase
-        .from("produtos")
-        .select(
-          `
-          *,
-          produtos_info (
-            ean,
-            nome_do_produto,
-            peso_do_produto
-          )
-        `
-        )
-        .eq("id", productId)
-        .single();
+    if (!isConnected) return;
 
-      if (error) {
+    // Função para buscar produto completo via API do database service
+    const fetchProductWithInfo = async (productId: number) => {
+      try {
+        const response = await databaseClient.getProductById(productId);
+        if (response.success && response.data) {
+          return mapProductFromDatabase(response.data as any);
+        }
+        return null;
+      } catch (error) {
         console.error("Erro ao buscar produto com informações:", error);
         return null;
       }
-
-      return mapProductFromDatabase(product);
     };
 
-    const channel = supabase
-      .channel("produtos")
-      .on<RealtimePostgresChangesPayload<Product>>(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "produtos" },
-        async (payload) => {
-          const recordNew = payload.new as Product;
-          const recordOld = payload.old as Product | undefined;
+    // Callback para processar mudanças em produtos
+    const handleProductChange = async (message: any) => {
+      const { event, data: newData, old_data: oldData } = message;
 
-          setData((current) => {
-            let updated = [...current];
+      setData((current) => {
+        let updated = [...current];
 
-            if (payload.eventType === "INSERT" && recordNew) {
-              // Para INSERT, buscar dados completos com JOIN
-              fetchProductWithInfo(recordNew.id).then((fullProduct) => {
-                if (fullProduct) {
-                  setData((current) => {
-                    const mappedProduct = fullProduct as unknown as Product & {
-                      id: number;
-                    };
-                    const exists = current.find(
-                      (item) => item.id === mappedProduct.id
-                    );
-                    if (!exists) {
-                      return [...current, fullProduct as unknown as Product];
-                    }
-                    return current;
-                  });
+        if (event === "INSERT" && newData) {
+          // Para INSERT, buscar dados completos
+          fetchProductWithInfo(newData.id).then((fullProduct) => {
+            if (fullProduct) {
+              setData((current) => {
+                const productWithId = fullProduct as any;
+                const exists = current.find((item) => item.id === productWithId.id);
+                if (!exists) {
+                  return [...current, productWithId as Product];
                 }
+                return current;
               });
             }
-
-            if (payload.eventType === "UPDATE" && recordNew) {
-              // Para UPDATE, buscar dados completos com JOIN
-              fetchProductWithInfo(recordNew.id).then((fullProduct) => {
-                if (fullProduct) {
-                  setData((current) =>
-                    current.map((item) => {
-                      const mappedProduct =
-                        fullProduct as unknown as Product & { id: number };
-                      return item.id === mappedProduct.id
-                        ? (fullProduct as unknown as Product)
-                        : item;
-                    })
-                  );
-                }
-              });
-            }
-
-            if (payload.eventType === "DELETE" && recordOld) {
-              updated = updated.filter((item) => item.id !== recordOld.id);
-              return updated;
-            }
-
-            return updated;
           });
-
-          if (!hasLoggedRealtime.current) {
-            logAction("realtime_update", {
-              event: payload.eventType,
-              record: recordNew,
-              oldRecord: recordOld,
-            });
-            hasLoggedRealtime.current = true;
-          }
         }
-      )
-      .subscribe();
+
+        if (event === "UPDATE" && newData) {
+          // Para UPDATE, buscar dados completos
+          fetchProductWithInfo(newData.id).then((fullProduct) => {
+            if (fullProduct) {
+              setData((current) =>
+                current.map((item) => {
+                  const productWithId = fullProduct as any;
+                  return item.id === productWithId.id ? (productWithId as Product) : item;
+                })
+              );
+            }
+          });
+        }
+
+        if (event === "DELETE" && oldData) {
+          updated = updated.filter((item) => item.id !== oldData.id);
+          return updated;
+        }
+
+        return updated;
+      });
+
+      if (!hasLoggedRealtime.current) {
+        logAction("realtime_update", {
+          event,
+          record: newData,
+          oldRecord: oldData,
+        });
+        hasLoggedRealtime.current = true;
+      }
+    };
+
+    // Inscrever-se em mudanças de produtos
+    subscribe("produtos", ["INSERT", "UPDATE", "DELETE"], handleProductChange);
 
     return () => {
-      supabase.removeChannel(channel);
+      unsubscribe("produtos");
       if (!hasLoggedUnsubscribe.current) {
         logAction("unsubscribe", {});
         hasLoggedUnsubscribe.current = true;
       }
     };
-  }, [supabase]);
+  }, [isConnected, subscribe, unsubscribe]);
 
   useEffect(() => {
     // Fetch initial products data
     const fetchInitialData = async () => {
       try {
-        const { data: products, error } = await supabase
-          .from("produtos")
-          .select(
-            `
-            *,
-            produtos_info (
-              ean,
-              nome_do_produto,
-              peso_do_produto
-            )
-          `
-          )
-          .order("id", { ascending: false });
+        const response = await databaseClient.getAllProducts();
+        
+        if (response.success && response.data) {
+          // Normalizar os dados para manter compatibilidade
+          const productsArray = Array.isArray(response.data) ? response.data : [response.data];
+          const normalizedProducts = productsArray.map((product: any) => mapProductFromDatabase(product));
 
-        if (error) throw error;
-
-        // Normalizar os dados para manter compatibilidade
-        const normalizedProducts = (products || []).map(mapProductFromDatabase);
-
-        setData((normalizedProducts as unknown as Product[]) || []);
-        logAction("fetch", { count: normalizedProducts?.length || 0 });
+          setData((normalizedProducts as Product[]) || []);
+          logAction("fetch", { count: normalizedProducts?.length || 0 });
+        } else {
+          console.error("Error fetching initial products:", response.error);
+        }
       } catch (error) {
         console.error("Error fetching initial products:", error);
       } finally {
@@ -152,7 +124,7 @@ export function useRealtimeData() {
     };
 
     fetchInitialData();
-  }, [supabase]);
+  }, []);
 
   return { data, isLoading };
 }
