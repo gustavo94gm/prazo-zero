@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { createClient } from "@/app/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TbEaseOutControlPoint } from "react-icons/tb";
 import { RiAlarmWarningLine } from "react-icons/ri";
@@ -54,17 +53,13 @@ const cards = [
 ];
 
 export default async function Home() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const nome = user?.user_metadata?.full_name || user?.email || "Usuário";
+  
   const saudacao = saudacaoPorHorario();
 
   return (
     <div className="container mx-auto py-8">
       <h1 className="text-2xl text-center font-bold mb-4">
-        {saudacao}, {nome}
+        {saudacao}, 
       </h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {cards.map((card, idx) => (
