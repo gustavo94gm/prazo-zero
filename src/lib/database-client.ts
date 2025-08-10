@@ -1,11 +1,31 @@
 // Configuração do cliente para comunicação com database-service
 const DATABASE_SERVICE_URL = process.env.DATABASE_SERVICE_URL || 'http://localhost:3002';
 
-interface ApiResponse<T = any> {
+interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
   count?: number;
+}
+
+interface CreateProductPayload {
+  produto_ean: string;
+  mercado_id: number;
+  data_de_validade: string;
+  lote: string;
+  quantidade_em_estoque: number;
+  nome_do_produto?: string;
+  peso_do_produto?: string | number;
+}
+
+interface UpdateProductPayload {
+  produto_ean?: string;
+  mercado_id?: number;
+  data_de_validade?: string;
+  lote?: string;
+  quantidade_em_estoque?: number;
+  nome_do_produto?: string;
+  peso_do_produto?: string | number;
 }
 
 class DatabaseServiceClient {
@@ -60,14 +80,14 @@ class DatabaseServiceClient {
     return this.request('/api/products/expired');
   }
 
-  async createProduct(product: any) {
+  async createProduct(product: CreateProductPayload) {
     return this.request('/api/products', {
       method: 'POST',
       body: JSON.stringify(product),
     });
   }
 
-  async updateProduct(id: number, product: any) {
+  async updateProduct(id: number, product: UpdateProductPayload) {
     return this.request(`/api/products/${id}`, {
       method: 'PUT',
       body: JSON.stringify(product),

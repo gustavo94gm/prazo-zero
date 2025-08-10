@@ -5,7 +5,10 @@ export async function getAuthServiceSession() {
     const headersList = await headers();
     const cookieHeader = headersList.get('cookie') || '';
     
-    const response = await fetch('http://localhost:3001/api/auth/get-session', {
+    // Use AUTH_SERVICE_URL for server-side calls (Docker internal network)
+    const authServiceUrl = process.env.AUTH_SERVICE_URL || 'http://localhost:3001';
+    
+    const response = await fetch(`${authServiceUrl}/api/auth/get-session`, {
       method: 'GET',
       headers: {
         'Cookie': cookieHeader,
