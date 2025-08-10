@@ -5,6 +5,8 @@ import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import { loadConfig } from './config/config';
 import { testConnection } from './config/database';
+import { testRedisConnection } from './config/redis';
+import { initializeTracing, getTracer } from './config/tracing';
 import { productRoutes } from './routes/productRoutes';
 import { healthRoutes } from './routes/healthRoutes';
 import { WebSocketService } from './services/WebSocketService';
@@ -26,6 +28,9 @@ export async function buildApp() {
     }
   });
 
+  // Initialize tracing
+  const tracer = initializeTracing();
+  
   // Instância global do WebSocket service
   const wsService = new WebSocketService();
 
@@ -48,6 +53,28 @@ export async function buildApp() {
       'x-ratelimit-limit': true,
       'x-ratelimit-remaining': true,
       'x-ratelimit-reset': true
+    }
+  });
+
+  // Tracing middleware
+  app.addHook('onRequest', async (request: any, reply: any) => {
+    const tracer = getTracer();
+    if (tracer) {
+      const span = tracer.startSpan(`${request.method} ${request.url}`);
+      request.span = span;
+      span.setTag('http.method', request.method);
+      span.setTag('http.url', request.url);
+      span.setTag('service.name', 'database-service');
+    }
+  });
+
+  app.addHook('onResponse', async (request: any, reply: any) => {
+    if (request.span) {
+      request.span.setTag('http.status_code', reply.statusCode);
+      if (reply.statusCode >= 400) {
+        request.span.setTag('error', true);
+      }
+      request.span.finish();
     }
   });
 
@@ -98,11 +125,30 @@ export async function buildApp() {
 
   // Hook para testar conexão com o banco na inicialização
   app.addHook('onReady', async () => {
-    const dbConnected = await testConnection();
-    if (!dbConnected) {
-      throw new Error('Falha ao conectar com o banco de dados');
+    // Test database connections
+    const [dbConnected, redisConnected] = await Promise.allSettled([
+      testConnection(),
+      testRedisConnection()
+    ]);
+    
+    const dbStatus = dbConnected.status === 'fulfilled' && dbConnected.value;
+    const redisStatus = redisConnected.status === 'fulfilled' && redisConnected.value;
+    
+    if (!dbStatus) {
+      throw new Error('Falha ao conectar com o banco de dados PostgreSQL');
     }
-    app.log.info('✅ Conexão com o banco de dados estabelecida');
+    
+    app.log.info('✅ Conexão com PostgreSQL estabelecida');
+    
+    if (!redisStatus) {
+      app.log.warn('⚠️ Falha ao conectar com Redis - cache desabilitado');
+    } else {
+      app.log.info('✅ Conexão com Redis estabelecida');
+    }
+    
+    if (tracer) {
+      app.log.info('✅ Distributed tracing habilitado');
+    }
   });
 
   // Hook global de erro
