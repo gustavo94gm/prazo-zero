@@ -2,7 +2,16 @@
 const nextConfig = {
   output: "standalone",
   outputFileTracingExcludes: {
-    "*": ["./docs/"],
+    "*": ["./services/"],
+  },
+  webpack: (config, { isServer }) => {
+    config.watchOptions = {
+      ignored: [
+        "**/node_modules/**",
+        "**/services/**",        
+      ],
+    };
+    return config;
   },
   async headers() {
     return [
