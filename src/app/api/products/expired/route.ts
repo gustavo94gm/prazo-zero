@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { databaseClient } from '@/lib/database-client';
 
 // GET /api/products/expired - Produtos vencidos

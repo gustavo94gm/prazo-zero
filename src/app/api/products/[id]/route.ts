@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { databaseClient } from '@/lib/database-client';
 
+type Params = Promise<{ id: string }>;
+
 // GET /api/products/[id] - Buscar produto por ID
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Params }
 ) {
   try {
-    const id = parseInt(params.id, 10);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam, 10);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -32,10 +35,11 @@ export async function GET(
 // PUT /api/products/[id] - Atualizar produto
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Params }
 ) {
   try {
-    const id = parseInt(params.id, 10);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam, 10);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -61,10 +65,11 @@ export async function PUT(
 // DELETE /api/products/[id] - Deletar produto
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Params }
 ) {
   try {
-    const id = parseInt(params.id, 10);
+    const { id: idParam } = await params;
+    const id = parseInt(idParam, 10);
     
     if (isNaN(id)) {
       return NextResponse.json(
