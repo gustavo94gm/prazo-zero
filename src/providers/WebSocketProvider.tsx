@@ -1,10 +1,11 @@
 'use client'
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import type { BaseWebSocketMessage } from '@/types/websocket';
 
 interface WebSocketContextType {
   isConnected: boolean;
-  subscribe: (table: string, events: string[], callback: (message: any) => void) => void;
+  subscribe: (table: string, events: string[], callback: (message: BaseWebSocketMessage) => void) => void;
   unsubscribe: (table: string) => void;
   connectionStats: { totalClients: number; totalSubscriptions: number } | null;
 }
@@ -14,57 +15,70 @@ const WebSocketContext = createContext<WebSocketContextType | null>(null);
 const WS_URL = process.env.NEXT_PUBLIC_DATABASE_SERVICE_URL?.replace('http', 'ws') + '/ws' || 'ws://localhost:3002/ws';
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
-  const [socket, setSocket] = useState<WebSocket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
-  const [subscriptions, setSubscriptions] = useState<Map<string, (message: any) => void>>(new Map());
   const [connectionStats, setConnectionStats] = useState<{ totalClients: number; totalSubscriptions: number } | null>(null);
   
-  // Use ref to store the current socket to avoid stale closures
+  // Use refs to store state to avoid dependency issues
   const socketRef = useRef<WebSocket | null>(null);
+  const subscriptionsRef = useRef<Map<string, (message: BaseWebSocketMessage) => void>>(new Map());
+  const reconnectAttemptsRef = useRef(0);
+  const maxReconnectAttempts = 10;
+
+  // Exponential backoff calculation
+  const getReconnectDelay = (attempts: number): number => {
+    const baseDelay = 1000; // 1 second
+    const maxDelay = 30000; // 30 seconds
+    const delay = Math.min(baseDelay * Math.pow(2, attempts), maxDelay);
+    return delay + Math.random() * 1000; // Add jitter
+  };
 
   useEffect(() => {
     let ws: WebSocket | null = null;
     let reconnectTimeout: NodeJS.Timeout;
 
     const connect = () => {
+      // Prevent connection if max attempts reached
+      if (reconnectAttemptsRef.current >= maxReconnectAttempts) {
+        console.error('🚫 Max reconnection attempts reached. Stopping reconnection.');
+        return;
+      }
+
       try {
+        console.log(`🔄 Tentativa de conexão ${reconnectAttemptsRef.current + 1}/${maxReconnectAttempts}`);
         ws = new WebSocket(WS_URL);
 
         ws.onopen = () => {
           console.log('🔌 WebSocket conectado');
           setIsConnected(true);
-          setSocket(ws);
           socketRef.current = ws;
+          reconnectAttemptsRef.current = 0; // Reset attempts on successful connection
 
           // Re-inscrever em todas as subscriptions ativas
-          setSubscriptions(currentSubs => {
-            currentSubs.forEach((callback, key) => {
-              const [table, ...events] = key.split(':');
-              if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({
-                  type: 'subscription',
-                  data: {
-                    subscribe: {
-                      table,
-                      events: events
-                    }
+          subscriptionsRef.current.forEach((callback, key) => {
+            const [table, ...events] = key.split(':');
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({
+                type: 'subscription',
+                data: {
+                  subscribe: {
+                    table,
+                    events: events
                   }
-                }));
-              }
-            });
-            return currentSubs;
+                }
+              }));
+            }
           });
         };
 
         ws.onmessage = (event) => {
           try {
-            const message = JSON.parse(event.data);
+            const message: BaseWebSocketMessage = JSON.parse(event.data);
 
             // Processar diferentes tipos de mensagem
             switch (message.type) {
               case 'product_change':
                 const productKey = `produtos:${message.event}`;
-                const productCallback = subscriptions.get(productKey);
+                const productCallback = subscriptionsRef.current.get(productKey);
                 if (productCallback) {
                   productCallback(message);
                 }
@@ -72,10 +86,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
               case 'product_log_change':
                 const logKey = `produtos_logs:${message.event}`;
-                const logCallback = subscriptions.get(logKey);
+                const logCallback = subscriptionsRef.current.get(logKey);
                 if (logCallback) {
                   logCallback(message);
                 }
+                break;
+
+              case 'connection':
+                console.log('🔌 Confirmação de conexão:', message.data);
                 break;
 
               case 'subscription':
@@ -84,6 +102,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
               case 'heartbeat':
                 // Manter conexão viva
+                console.log('💓 Heartbeat recebido');
+                break;
+
+              case 'error':
+                console.error('❌ Erro WebSocket do servidor:', message.data);
                 break;
 
               default:
@@ -94,17 +117,21 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           }
         };
 
-        ws.onclose = () => {
-          console.log('🔌 WebSocket desconectado');
+        ws.onclose = (event) => {
+          console.log(`🔌 WebSocket desconectado (código: ${event.code})`);
           setIsConnected(false);
-          setSocket(null);
           socketRef.current = null;
 
-          // Tentar reconectar após 3 segundos
-          reconnectTimeout = setTimeout(() => {
-            console.log('🔄 Tentando reconectar...');
-            connect();
-          }, 3000);
+          // Only attempt reconnect if not manually closed
+          if (event.code !== 1000 && reconnectAttemptsRef.current < maxReconnectAttempts) {
+            const delay = getReconnectDelay(reconnectAttemptsRef.current);
+            console.log(`🔄 Tentando reconectar em ${delay}ms (tentativa ${reconnectAttemptsRef.current + 1})`);
+            
+            reconnectAttemptsRef.current++;
+            reconnectTimeout = setTimeout(() => {
+              connect();
+            }, delay);
+          }
         };
 
         ws.onerror = (error) => {
@@ -115,10 +142,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error('Erro ao conectar WebSocket:', error);
         
-        // Tentar reconectar
-        reconnectTimeout = setTimeout(() => {
-          connect();
-        }, 3000);
+        // Increase attempt counter and retry with backoff
+        if (reconnectAttemptsRef.current < maxReconnectAttempts) {
+          const delay = getReconnectDelay(reconnectAttemptsRef.current);
+          reconnectAttemptsRef.current++;
+          
+          reconnectTimeout = setTimeout(() => {
+            connect();
+          }, delay);
+        }
       }
     };
 
@@ -132,7 +164,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           const { data } = await response.json();
           setConnectionStats(data);
         }
-      } catch (error) {
+      } catch {
         // Silenciar erro de stats
       }
     }, 30000); // 30 segundos
@@ -140,16 +172,16 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     return () => {
       clearTimeout(reconnectTimeout);
       clearInterval(statsInterval);
-      if (ws) {
-        ws.close();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.close(1000, 'Component unmounting'); // Normal closure
       }
     };
-  }, []); // Dependências vazias - conectar apenas uma vez
+  }, []); // Remove subscriptions dependency
 
-  const subscribe = useCallback((table: string, events: string[], callback: (message: any) => void) => {
+  const subscribe = useCallback((table: string, events: string[], callback: (message: BaseWebSocketMessage) => void) => {
     events.forEach(event => {
       const key = `${table}:${event}`;
-      setSubscriptions(prev => new Map(prev.set(key, callback)));
+      subscriptionsRef.current.set(key, callback);
 
       // Enviar subscription se conectado
       if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
@@ -167,16 +199,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const unsubscribe = useCallback((table: string) => {
-    setSubscriptions(prev => {
-      const newMap = new Map(prev);
-      // Remover todas as subscriptions da tabela
-      for (const [key] of newMap) {
-        if (key.startsWith(`${table}:`)) {
-          newMap.delete(key);
-        }
+    // Remover todas as subscriptions da tabela
+    for (const [key] of subscriptionsRef.current) {
+      if (key.startsWith(`${table}:`)) {
+        subscriptionsRef.current.delete(key);
       }
-      return newMap;
-    });
+    }
   }, []);
 
   const value: WebSocketContextType = {

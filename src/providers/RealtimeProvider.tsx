@@ -4,13 +4,14 @@ import { useEffect, useCallback } from 'react';
 import { useWebSocket } from './WebSocketProvider';
 import { useProductStore } from '@/store/useProductStore';
 import toast from 'react-hot-toast';
+import type { ProductChangeWebSocketMessage, ProductLogWebSocketMessage } from '@/types/websocket';
 
 export default function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const { isConnected, subscribe, unsubscribe } = useWebSocket();
   const refreshProducts = useProductStore((state) => state.refreshProducts);
 
   // Stable callback to prevent useEffect from re-running
-  const handleProductChange = useCallback((message: any) => {
+  const handleProductChange = useCallback((message: ProductChangeWebSocketMessage) => {
     console.log('📦 Mudança em produto recebida:', message);
 
     switch (message.event) {
@@ -29,7 +30,7 @@ export default function RealtimeProvider({ children }: { children: React.ReactNo
     refreshProducts();
   }, [refreshProducts]);
 
-  const handleLogChange = useCallback((message: any) => {
+  const handleLogChange = useCallback((message: ProductLogWebSocketMessage) => {
     console.log('📝 Log de produto criado:', message);
     // Aqui você pode implementar lógica específica para logs se necessário
   }, []);
@@ -40,10 +41,14 @@ export default function RealtimeProvider({ children }: { children: React.ReactNo
     console.log('🔄 Inicializando subscriptions de produtos...');
 
     // Subscrever em mudanças de produtos
-    subscribe('produtos', ['INSERT', 'UPDATE', 'DELETE'], handleProductChange);
+    subscribe('produtos', ['INSERT', 'UPDATE', 'DELETE'], (message) => {
+      handleProductChange(message as ProductChangeWebSocketMessage);
+    });
 
     // Subscrever em logs de produtos (opcional)
-    subscribe('produtos_logs', ['INSERT'], handleLogChange);
+    subscribe('produtos_logs', ['INSERT'], (message) => {
+      handleLogChange(message as ProductLogWebSocketMessage);
+    });
 
     // Cleanup na desmontagem
     return () => {
