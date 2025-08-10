@@ -79,8 +79,12 @@ services:
       - NODE_ENV=production
       - PORT=3002
       - HOST=0.0.0.0
+      - JAEGER_ENDPOINT=http://jaeger:14268/api/traces
     env_file:
-      - ./services/database-service/.env
+      - ./services/database-service/.env.local
+    depends_on:
+      jaeger:
+        condition: service_started
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
