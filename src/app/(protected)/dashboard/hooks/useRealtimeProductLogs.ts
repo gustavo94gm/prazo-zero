@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSupabase } from "@/providers/SupabaseProvider";
-import { subscribeToProductsLogs } from "../actions/productsLogsClient";
+import { useWebSocket } from "@/providers/WebSocketProvider";
 import { ProductLog } from "../types/productLogs";
+import type { ProductLogWebSocketMessage } from "@/types/websocket";
 
 export function useRealtimeProductLogs(initialLogs: ProductLog[]) {
-  const supabase = useSupabase();
+  const { isConnected, subscribe, unsubscribe } = useWebSocket();
   const [realtimeLogs, setRealtimeLogs] = useState<ProductLog[]>(initialLogs);
-  const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
 
   // A função refetch agora é apenas para re-sincronizar o estado, se necessário,
   // mas a busca inicial foi removida. Uma recarga de página é a forma principal de refetch.
@@ -20,31 +19,40 @@ export function useRealtimeProductLogs(initialLogs: ProductLog[]) {
   };
 
   useEffect(() => {
-    console.log("Configurando canal Realtime para produtos_logs...");
+    console.log("Configurando WebSocket para produtos_logs...");
 
-    const subscription = subscribeToProductsLogs(supabase, (payload) => {
-      setIsRealtimeConnected(true);
-      console.log("Atualização em tempo real recebida:", payload);
+    // Inscrever-se em mudanças de produtos_logs
+    subscribe('produtos_logs', ['INSERT', 'UPDATE', 'DELETE'], (message) => {
+      const logMessage = message as ProductLogWebSocketMessage;
+      console.log("Atualização em tempo real recebida:", logMessage);
 
       // Atualizar o estado com base no tipo de evento
       setRealtimeLogs((prevLogs) => {
         const updatedLogs = [...prevLogs];
 
-        switch (payload.eventType) {
+        switch (logMessage.event) {
           case "INSERT":
             // Adicionar o novo log no início (assumindo que está ordenado por data desc)
-            return [payload.new, ...updatedLogs];
+            if (logMessage.data) {
+              return [logMessage.data as ProductLog, ...updatedLogs];
+            }
+            return updatedLogs;
 
           case "UPDATE":
             // Atualizar o log existente
-            return updatedLogs.map((log) =>
-              log.id === payload.new.id ? payload.new : log
-            );
+            if (logMessage.data) {
+              const updatedData = logMessage.data as ProductLog;
+              return updatedLogs.map((log) =>
+                log.id === updatedData.id ? updatedData : log
+              );
+            }
+            return updatedLogs;
 
           case "DELETE":
             // Remover o log deletado
-            if (payload.old) {
-              return updatedLogs.filter((log) => log.id !== payload.old!.id);
+            if (logMessage.old_data) {
+              const deletedData = logMessage.old_data as ProductLog;
+              return updatedLogs.filter((log) => log.id !== deletedData.id);
             }
             return updatedLogs;
 
@@ -56,13 +64,13 @@ export function useRealtimeProductLogs(initialLogs: ProductLog[]) {
 
     // Limpeza ao desmontar
     return () => {
-      subscription.unsubscribe();
+      unsubscribe('produtos_logs');
     };
-  }, [supabase]);
+  }, [subscribe, unsubscribe]);
 
   return {
     logs: realtimeLogs,
-    isRealtimeConnected,
+    isRealtimeConnected: isConnected,
     refetch,
   };
 }
