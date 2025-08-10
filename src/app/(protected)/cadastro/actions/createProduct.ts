@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@/app/lib/supabase/server";
+import { databaseClient } from "@/lib/database-client";
 import {
   productFormSchema,
   type ProductFormData,
@@ -8,6 +8,7 @@ import {
 import { CreateProductResponse } from "../types/forms";
 import { getCurrentUser } from "./getCurrentUser";
 import { getOrCreateDefaultMarket } from "./getMarket";
+import { ProductData } from "@/types/database";
 
 export async function createProduct(
   formData: ProductFormData
@@ -25,69 +26,40 @@ export async function createProduct(
       };
     }
 
-    const supabase = await createClient();
-
     // Obter ou criar mercado padrão
     const mercadoId = await getOrCreateDefaultMarket();
 
-    // Verificar se as informações básicas do produto existem na produtos_info
-    const { data: productInfo } = await supabase
-      .from("produtos_info")
-      .select("ean")
-      .eq("ean", validatedData.ean)
-      .single();
+    // Criar o produto usando o database service
+    const response = await databaseClient.createProduct({
+      mercado_id: mercadoId,
+      produto_ean: validatedData.ean,
+      nome_do_produto: validatedData.nome_do_produto,
+      peso_do_produto: validatedData.peso_do_produto,
+      data_de_validade: validatedData.data_de_validade,
+      lote: validatedData.lote,
+      quantidade_em_estoque: validatedData.quantidade_em_estoque,
+    });
 
-    // Se não existe na produtos_info, criar primeiro
-    if (!productInfo) {
-      const { error: productInfoError } = await supabase
-        .from("produtos_info")
-        .insert({
-          ean: validatedData.ean,
-          nome_do_produto: validatedData.nome_do_produto,
-          peso_do_produto: validatedData.peso_do_produto,
-        });
-
-      if (productInfoError) {
-        console.error("Erro ao criar produto_info:", productInfoError);
-        return {
-          success: false,
-          message: "Erro ao salvar informações básicas do produto",
-          error: "SERVER_ERROR",
-        };
-      }
-    }
-
-    // Agora criar o registro específico do mercado na tabela produtos
-    const { data, error } = await supabase
-      .from("produtos")
-      .insert({
-        mercado_id: mercadoId,
-        produto_ean: validatedData.ean,
-        data_de_validade: validatedData.data_de_validade,
-        lote: validatedData.lote,
-        quantidade_em_estoque: validatedData.quantidade_em_estoque,
-      })
-      .select("id, produto_ean, lote, quantidade_em_estoque")
-      .single();
-
-    if (error) {
-      console.error("Erro ao criar produto:", error);
+    if (!response.success) {
+      console.error("Erro ao criar produto:", response.error);
       return {
         success: false,
-        message: "Erro interno do servidor",
+        message: response.error || "Erro interno do servidor",
         error: "SERVER_ERROR",
       };
     }
+
+    const productData = response.data as ProductData;
 
     return {
       success: true,
       message: "Produto cadastrado com sucesso!",
       data: {
-        id: data.id,
-        produto_ean: data.produto_ean,
-        lote: data.lote,
+        id: productData.id,
+        produto_ean: productData.produto_ean,
+        lote: productData.lote,
         nome_do_produto: validatedData.nome_do_produto,
-        quantidade_em_estoque: data.quantidade_em_estoque,
+        quantidade_em_estoque: productData.quantidade_em_estoque,
       },
     };
   } catch (error: unknown) {

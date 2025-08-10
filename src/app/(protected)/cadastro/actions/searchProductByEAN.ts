@@ -1,8 +1,9 @@
 "use server";
 
-import { createClient } from "@/app/lib/supabase/server";
+import { databaseClient } from "@/lib/database-client";
 import { ProductSearchResult } from "../types/forms";
 import { getCurrentUser } from "./getCurrentUser";
+import { ProductData } from "@/types/database";
 
 export async function searchProductByEAN(
   ean: string
@@ -17,30 +18,33 @@ export async function searchProductByEAN(
       throw new Error("Usuário não autenticado");
     }
 
-    console.log("Usuário autenticado, buscando na tabela produtos_info...");
+    console.log("Usuário autenticado, buscando via database service...");
 
-    const supabase = await createClient();
+    // Buscar produtos pelo EAN usando o database service
+    const response = await databaseClient.getProductsByEan(ean);
 
-    // Buscar informações básicas do produto na tabela produtos_info
-    const { data, error } = await supabase
-      .from("produtos_info")
-      .select("ean, nome_do_produto, peso_do_produto")
-      .eq("ean", ean)
-      .single();
-
-    if (error) {
-      console.error("Erro na busca do produto:", error);
-
-      if (error.code === "PGRST116") {
-        // Produto não encontrado na base de dados
-        console.log("Produto não encontrado para EAN:", ean);
-        return null;
-      }
-      throw error;
+    if (!response.success) {
+      console.error("Erro na busca do produto:", response.error);
+      return null;
     }
 
-    console.log("Produto encontrado:", data);
-    return data;
+    // Se não encontrou produtos, retornar null
+    if (!response.data || (Array.isArray(response.data) && response.data.length === 0)) {
+      console.log("Produto não encontrado para EAN:", ean);
+      return null;
+    }
+
+    // Se é um array, pegar o primeiro produto, senão usar o próprio data
+    const productData = Array.isArray(response.data) ? response.data[0] as ProductData : response.data as ProductData;
+    
+    console.log("Produto encontrado:", productData);
+    
+    // Mapear para o formato esperado
+    return {
+      ean: productData.ean || productData.produto_ean,
+      nome_do_produto: productData.nome_do_produto || '',
+      peso_do_produto: parseFloat(productData.peso_do_produto || '0'),
+    };
   } catch (error) {
     console.error("Erro ao buscar produto por EAN:", error);
     return null;
