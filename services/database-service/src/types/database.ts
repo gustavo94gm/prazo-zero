@@ -56,7 +56,7 @@ export type UpdateProductInput = z.infer<typeof UpdateProductSchema>;
 
 // WebSocket message types
 export interface WebSocketMessage {
-  type: 'product_change' | 'product_log_change' | 'heartbeat' | 'subscription';
+  type: 'product_change' | 'product_log_change' | 'heartbeat' | 'subscription' | 'connection' | 'error';
   event?: 'INSERT' | 'UPDATE' | 'DELETE';
   table?: 'produtos' | 'produtos_logs';
   data?: any;

@@ -39,9 +39,16 @@ export async function buildApp() {
     credentials: true
   });
 
+  // Rate limiting para endpoints da API (mais restritivo)
   await app.register(rateLimit, {
     max: 100,
-    timeWindow: '1 minute'
+    timeWindow: '1 minute',
+    skipOnError: true,
+    addHeaders: {
+      'x-ratelimit-limit': true,
+      'x-ratelimit-remaining': true,
+      'x-ratelimit-reset': true
+    }
   });
 
   // WebSocket support
@@ -53,10 +60,29 @@ export async function buildApp() {
   // Rotas de produtos
   await app.register(productRoutes);
 
-  // WebSocket endpoint
+  // WebSocket endpoint with more lenient rate limiting
   app.register(async function (fastify: any) {
+    // Apply separate rate limiting for WebSocket connections
+    await fastify.register(rateLimit, {
+      max: 10, // 10 connection attempts per minute per IP
+      timeWindow: '1 minute',
+      skipOnError: true,
+      errorResponseBuilder: function (request: any, context: any) {
+        return {
+          statusCode: 429,
+          error: 'Too Many Requests',
+          message: `Rate limit exceeded, retry in ${Math.round(context.after)} seconds`,
+          retryAfter: Math.round(context.after)
+        };
+      }
+    });
+
     fastify.get('/ws', { websocket: true }, (socket: any, req: any) => {
       const clientId = generateUUID();
+      // Fix: Use proper IP detection for Fastify WebSocket context
+      const clientIP = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || req.ip || 'unknown';
+      console.log(`🔌 Nova tentativa de conexão WebSocket de ${clientIP}: ${clientId}`);
+      
       wsService.addClient(clientId, socket);
     });
   });

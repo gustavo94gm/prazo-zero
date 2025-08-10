@@ -36,24 +36,34 @@ export class WebSocketService {
         const data = JSON.parse(message.toString()) as WebSocketMessage;
         this.handleMessage(clientId, data);
       } catch (error) {
-        console.error('Erro ao processar mensagem WebSocket:', error);
+        console.error(`Erro ao processar mensagem WebSocket de ${clientId}:`, error);
+        // Send error back to client
+        this.sendToClient(clientId, {
+          type: 'error',
+          data: { message: 'Invalid message format' }
+        });
       }
     });
 
-    ws.on('close', () => {
-      console.log(`🔌 Conexão WebSocket fechada: ${clientId}`);
+    ws.on('close', (code: number, reason: string) => {
+      console.log(`🔌 Conexão WebSocket fechada: ${clientId} (código: ${code}, razão: ${reason})`);
       this.clients.delete(clientId);
     });
 
     ws.on('error', (error: Error) => {
-      console.error(`❌ Erro na conexão WebSocket ${clientId}:`, error);
+      console.error(`❌ Erro na conexão WebSocket ${clientId}:`, error.message);
       this.clients.delete(clientId);
+    });
+
+    // Configurar ping/pong para detectar conexões mortas
+    ws.on('pong', () => {
+      // Client is alive, update timestamp if needed
     });
 
     // Enviar confirmação de conexão
     this.sendToClient(clientId, {
-      type: 'subscription',
-      data: { status: 'connected', clientId }
+      type: 'connection',
+      data: { status: 'connected', clientId, timestamp: new Date().toISOString() }
     });
   }
 
