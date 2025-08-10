@@ -1,6 +1,15 @@
 import AuthTabs from "@/app/components/auth/AuthTabs";
 import * as Typography from "@/app/components/Typography";
 import Link from "next/link";
+import { Suspense } from "react";
+
+function AuthTabsWrapper() {
+  return (
+    <Suspense fallback={<div className="animate-pulse h-96 bg-gray-200 rounded-lg" />}>
+      <AuthTabs />
+    </Suspense>
+  );
+}
 
 export default function SignInPage() {
   return (
@@ -22,7 +31,7 @@ export default function SignInPage() {
               Faça login para continuar gerenciando seus produtos
             </Typography.P>
           </div>
-          <AuthTabs />
+          <AuthTabsWrapper />
         </div>
 
         <div className="flex-1 flex items-center justify-center md:p-12 max-sm:p-4">

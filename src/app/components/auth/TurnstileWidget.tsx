@@ -186,6 +186,7 @@ export function TurnstileWidget({
     showSuccessToast,
     widgetSize,
     theme,
+    widgetId,
   ]);
 
   // Adicionando useEffect para resetar o widget quando refreshToken mudar
