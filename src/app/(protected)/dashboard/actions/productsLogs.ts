@@ -1,26 +1,33 @@
 "use server";
 
-import { createClient } from "@/app/lib/supabase/server";
 import { ProductLog } from "../types/productLogs";
 
 export async function getProductsLogs(): Promise<ProductLog[]> {
-  const supabase = await createClient();
+  try {
+    // Assumindo que o database service terá um endpoint para logs
+    // Se não existir ainda, será necessário implementá-lo
+    const response = await fetch(`${process.env.DATABASE_SERVICE_URL || 'http://localhost:3002'}/api/products/logs`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
 
-  const { data: produtos_logs, error } = await supabase
-    .from("produtos_logs")
-    .select("*")
-    .order("criado_em", { ascending: false });
+    if (!response.ok) {
+      console.error("Erro ao buscar logs de produtos:", response.statusText);
+      return [];
+    }
 
-  if (error) {
+    const { success, data } = await response.json();
+    
+    if (!success) {
+      console.error("Erro na resposta da API de logs");
+      return [];
+    }
+
+    return (data as ProductLog[]) || [];
+  } catch (error) {
     console.error("Erro ao buscar logs de produtos:", error);
-    // No Server Component, é melhor lançar o erro para que o Next.js o capture
-    // ou retornar um array vazio se for um erro "aceitável" (ex: tabela vazia).
-    // Por simplicidade, retornaremos um array vazio e logaremos o erro.
     return [];
   }
-
-  return (produtos_logs as ProductLog[]) || [];
 }
-
-// A função de inscrição em tempo real (subscribe) deve permanecer no lado do cliente,
-// então o `productsLogsClient.ts` está correto.

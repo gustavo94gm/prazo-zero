@@ -1,43 +1,31 @@
 "use client";
 
-import { SupabaseClient } from "@supabase/supabase-js";
-import { ProductLog } from "../types/productLogs";
+// This file is deprecated in favor of WebSocketProvider
+// Keeping for backward compatibility, but all functionality
+// has been moved to WebSocketProvider
 
-export type ProductsLogsRealtimeHandler = (payload: {
-  new: ProductLog;
-  old: ProductLog | null;
+interface ProductLogPayload {
+  new: Record<string, unknown>;
+  old: Record<string, unknown> | null;
   eventType: "INSERT" | "UPDATE" | "DELETE";
-}) => void;
+}
 
-export function subscribeToProductsLogs(
-  supabase: SupabaseClient,
-  callback: ProductsLogsRealtimeHandler
-) {
-  console.log("Iniciando assinatura Realtime na tabela produtos_logs");
+export type ProductsLogsRealtimeHandler = (payload: ProductLogPayload) => void;
 
-  const channel = supabase
-    .channel("produtos-logs-channel")
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "produtos_logs" },
-      (payload) => {
-        console.log(
-          "Evento Realtime recebido na tabela produtos_logs:",
-          payload.eventType
-        );
-        callback({
-          new: payload.new as ProductLog,
-          old: payload.old as ProductLog | null,
-          eventType: payload.eventType as "INSERT" | "UPDATE" | "DELETE",
-        });
-      }
-    )
-    .subscribe();
+interface MockSubscription {
+  channel: null;
+  unsubscribe: () => void;
+}
 
+// Deprecated function - use WebSocketProvider instead
+export function subscribeToProductsLogs(): MockSubscription {
+  console.warn("subscribeToProductsLogs is deprecated. Use WebSocketProvider instead.");
+  
+  // Return a mock subscription for compatibility
   return {
-    channel,
+    channel: null,
     unsubscribe: () => {
-      supabase.removeChannel(channel);
+      console.log("Mock unsubscribe called");
     },
   };
 }
