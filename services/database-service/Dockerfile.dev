@@ -1,0 +1,41 @@
+# Dockerfile de desenvolvimento para o database-service
+FROM node:20-alpine
+
+# Instalar pnpm e curl para health checks
+RUN npm install -g pnpm && \
+    apk add --no-cache curl
+
+# Criar diretório da aplicação
+WORKDIR /app
+
+# Copiar arquivos de dependências
+COPY package.json pnpm-lock.yaml ./
+
+# Instalar dependências (incluindo devDependencies para desenvolvimento)
+RUN pnpm install --frozen-lockfile
+
+# Copiar código fonte
+COPY . .
+
+# Criar usuário não-root por segurança
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 dbservice
+
+# Ajustar permissões
+RUN chown -R dbservice:nodejs /app
+USER dbservice
+
+# Expor porta
+EXPOSE 3002
+
+# Definir variáveis de ambiente
+ENV NODE_ENV=development
+ENV PORT=3002
+ENV HOST=0.0.0.0
+
+# Health check para desenvolvimento
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3002/health || exit 1
+
+# Comando padrão (pode ser sobrescrito no docker-compose)
+CMD ["pnpm", "dev"]
