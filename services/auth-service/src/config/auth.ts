@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { emailOTP, magicLink } from "better-auth/plugins";
+import { emailOTP, magicLink, jwt } from "better-auth/plugins";
 import { Pool } from "pg";
 import { config } from "./index.js";
 import { sendOTPEmail, sendMagicLinkEmail } from "../services/resend.js";
@@ -47,11 +47,30 @@ export const auth = betterAuth({
       },
       expiresIn: 300, // 5 minutos em segundos
     }),
+    jwt({
+      jwt: {
+        issuer: "prazo-zero-auth",
+        audience: "prazo-zero-app", 
+        expirationTime: "15m", // 15 minutes for access token
+        definePayload: ({ user }) => ({
+          sub: user.id,
+          email: user.email,
+          name: user.name,
+          iat: Math.floor(Date.now() / 1000),
+        }),
+      },
+      jwks: {
+        keyPairConfig: {
+          alg: "RS256", // Kong supports RS256 well
+        },
+      },
+    }),
   ],
   trustedOrigins: [
     "http://localhost:3001",
     "http://localhost:3000",
     "http://localhost:3002",
+    "http://localhost:8000", // Kong Gateway
     ...config.cors.origins,
   ],
   session: {
