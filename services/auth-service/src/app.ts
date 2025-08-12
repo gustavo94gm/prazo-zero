@@ -3,6 +3,7 @@ import { configureCors } from "./middlewares/cors.js";
 import { configureSecurity } from "./middlewares/security.js";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import jwtAuthRoutes from "./routes/jwt-auth.routes.js";
 
 const buildApp = () => {
   const fastify = Fastify({
@@ -32,6 +33,7 @@ const buildApp = () => {
   // Registrar rotas
   fastify.register(healthRoutes);
   fastify.register(authRoutes);
+  fastify.register(jwtAuthRoutes);
 
   return fastify;
 };
