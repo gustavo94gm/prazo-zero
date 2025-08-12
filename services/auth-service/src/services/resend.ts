@@ -1,7 +1,17 @@
 import { Resend } from "resend";
 import { config } from "../config/index.js";
 
-export const resend = new Resend(config.email.resendApiKey);
+let resendInstance: Resend | null = null;
+
+function getResendClient(): Resend {
+  if (!resendInstance) {
+    if (!config.email.resendApiKey) {
+      throw new Error("RESEND_API_KEY not configured");
+    }
+    resendInstance = new Resend(config.email.resendApiKey);
+  }
+  return resendInstance;
+}
 
 export interface SendMagicLinkEmailParams {
   email: string;
@@ -20,6 +30,7 @@ export async function sendMagicLinkEmail({
   url,
 }: SendMagicLinkEmailParams) {
   try {
+    const resend = getResendClient();
     const { data, error } = await resend.emails.send({
       from: "Prazo Zero <no-reply@prazozero.com.br>",
       to: [email],
@@ -102,6 +113,7 @@ export async function sendOTPEmail({ email, otp, type }: SendOTPEmailParams) {
   };
 
   try {
+    const resend = getResendClient();
     const { data, error } = await resend.emails.send({
       from: "Prazo Zero <no-reply@prazozero.com.br>",
       to: [email],
