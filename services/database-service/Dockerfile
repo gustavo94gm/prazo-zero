@@ -1,63 +1,51 @@
-# Multi-stage build para otimização
-FROM node:20-alpine AS base
+# Multi-stage build for Go application
+FROM golang:1.24-alpine AS builder
 
-# Instalar pnpm
-RUN npm install -g pnpm
+# Install necessary packages
+RUN apk add --no-cache git ca-certificates
 
-# Stage 1: Dependências
-FROM base AS deps
+# Set the working directory
 WORKDIR /app
 
-# Copiar arquivos de dependências
-COPY package.json pnpm-lock.yaml ./
+# Copy go mod files
+COPY go.mod go.sum ./
 
-# Instalar dependências
-RUN pnpm install --frozen-lockfile
+# Download dependencies
+RUN go mod download
 
-# Stage 2: Build
-FROM base AS builder
-WORKDIR /app
-
-# Copiar dependências instaladas
-COPY --from=deps /app/node_modules ./node_modules
-
-# Copiar código fonte
+# Copy source code
 COPY . .
 
-# Build da aplicação
-RUN pnpm build
+# Build the application
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main ./cmd/main.go
 
-# Stage 3: Produção
-FROM base AS runner
-WORKDIR /app
+# Final stage - minimal runtime image
+FROM alpine:latest
 
-# Criar usuário não-root por segurança
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 dbservice
+# Install ca-certificates for SSL/TLS
+RUN apk --no-cache add ca-certificates
 
-# Copiar apenas arquivos necessários para produção
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+# Create a non-root user
+RUN addgroup -g 1001 -S appgroup && \
+    adduser -u 1001 -S appuser -G appgroup
 
-# Instalar apenas dependências de produção
-RUN pnpm install --prod --frozen-lockfile && pnpm store prune
+WORKDIR /root/
 
-# Ajustar permissões
-RUN chown -R dbservice:nodejs /app
-USER dbservice
+# Copy the binary from builder stage
+COPY --from=builder /app/main .
 
-# Expor porta
+# Change ownership to non-root user
+RUN chown appuser:appgroup main
+
+# Switch to non-root user
+USER appuser
+
+# Expose the port
 EXPOSE 3002
 
-# Definir variáveis de ambiente
-ENV NODE_ENV=production
-ENV PORT=3002
-ENV HOST=0.0.0.0
-
 # Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3002/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:3002/health || exit 1
 
-# Comando de inicialização
-CMD ["node", "dist/server.js"]
+# Run the binary
+CMD ["./main"]

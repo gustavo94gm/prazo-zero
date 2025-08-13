@@ -1,41 +1,24 @@
-# Dockerfile de desenvolvimento para o database-service
-FROM node:20-alpine
+# Development Dockerfile with hot reload
+FROM golang:1.24-alpine
 
-# Instalar pnpm e curl para health checks
-RUN npm install -g pnpm && \
-    apk add --no-cache curl
+# Install necessary packages
+RUN apk add --no-cache git ca-certificates curl
 
-# Criar diretório da aplicação
+# Set the working directory
 WORKDIR /app
 
-# Copiar arquivos de dependências
-COPY package.json pnpm-lock.yaml ./
+# Copy go mod files first for better caching
+COPY go.mod go.sum ./
 
-# Instalar dependências (incluindo devDependencies para desenvolvimento)
-RUN pnpm install --frozen-lockfile
+# Download dependencies
+RUN go mod download
 
-# Copiar código fonte
-COPY . .
-
-# Criar usuário não-root por segurança
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 dbservice
-
-# Ajustar permissões
-RUN chown -R dbservice:nodejs /app
-USER dbservice
-
-# Expor porta
+# Expose the port
 EXPOSE 3002
 
-# Definir variáveis de ambiente
-ENV NODE_ENV=development
-ENV PORT=3002
-ENV HOST=0.0.0.0
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:3002/health || exit 1
 
-# Health check para desenvolvimento
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3002/health || exit 1
-
-# Comando padrão (pode ser sobrescrito no docker-compose)
-CMD ["pnpm", "dev"]
+# Run the application with go run for development (builds and runs automatically)
+CMD ["sh", "-c", "go build -o main ./cmd/main.go && ./main"]
