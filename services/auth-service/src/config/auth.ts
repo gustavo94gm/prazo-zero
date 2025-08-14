@@ -15,6 +15,7 @@ const pool = new Pool({
 export const auth = betterAuth({
   database: pool,
   baseURL: "http://localhost:3001",
+  basePath: "/api/v1/auth", // Set custom base path to match route registration
   secret: config.auth.secret,
   emailAndPassword: {
     enabled: true,
