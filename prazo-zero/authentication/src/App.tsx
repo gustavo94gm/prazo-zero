@@ -1,30 +1,27 @@
-import { useState } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import SignInPage from './pages/SignInPage';
+import SignUpPage from './pages/SignUpPage';
+import VerifyMagicLinkPage from './pages/VerifyMagicLinkPage';
+import VerifyOTPPage from './pages/VerifyOTPPage';
+import { Toaster } from 'sonner';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-        </a>
-        <a href="https://react.dev" target="_blank">
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Router>
+      <Toaster 
+        position="top-right" 
+        richColors 
+        closeButton
+      />
+      <Routes>
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
+        <Route path="/verify-magic-link" element={<VerifyMagicLinkPage />} />
+        <Route path="/verify-otp" element={<VerifyOTPPage />} />
+        <Route path="/" element={<Navigate to="/sign-in" replace />} />
+      </Routes>
+    </Router>
+  );
 }
 
-export default App
+export default App;
