@@ -1,0 +1,23 @@
+# Development Dockerfile for sidebar micro-frontend
+FROM node:22-alpine
+
+# Install pnpm
+RUN npm install -g pnpm
+
+# Set working directory
+WORKDIR /app
+
+# Copy package.json and pnpm-lock.yaml
+COPY prazo-zero/sidebar/package.json prazo-zero/sidebar/pnpm-lock.yaml ./
+
+# Install dependencies
+RUN pnpm install
+
+# Copy source code
+COPY prazo-zero/sidebar/ .
+
+# Expose port
+EXPOSE 5173
+
+# Start development server
+CMD ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]
