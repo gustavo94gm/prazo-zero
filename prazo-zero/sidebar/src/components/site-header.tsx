@@ -12,6 +12,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useSidebar } from '@/components/ui/use-sidebar-context';
+import { ThemeToggle } from './theme-toggle';
+import { Home } from 'lucide-react';
 
 export function SiteHeader() {
   const { toggleSidebar } = useSidebar();
@@ -32,16 +34,24 @@ export function SiteHeader() {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink href='#'>
-                Building Your Application
+                <Home size={16} aria-hidden='true' />
+                <span className='sr-only'>Home</span>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+              <BreadcrumbLink href='#'>Components</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <SearchForm className='w-full sm:ml-auto sm:w-auto' />
+        <div className='ml-auto flex items-center gap-2'>
+          <ThemeToggle />
+          <SearchForm />
+        </div>
       </div>
     </header>
   );

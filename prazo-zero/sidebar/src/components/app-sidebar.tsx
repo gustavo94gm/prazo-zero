@@ -42,7 +42,7 @@ const data = {
       items: [
         {
           title: 'Produtos cadastrados',
-          url: '#',
+          url: '/inventory',
         },
         {
           title: 'Avisos de validade',
@@ -52,7 +52,7 @@ const data = {
     },
     {
       title: 'Doações',
-      url: '/',
+      url: '/donations',
       icon: HeartHandshake,
     },
     {

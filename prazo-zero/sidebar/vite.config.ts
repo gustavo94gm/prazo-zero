@@ -12,6 +12,7 @@ export default defineConfig({
       name: 'sidebar',
       remotes: {
         home: 'http://localhost:4003/assets/remoteEntry.js',
+        inventory: 'http://localhost:4001/assets/remoteEntry.js',
       },
       shared: ['react', 'react-dom'],
     }),
