@@ -1,28 +1,49 @@
-import { useState } from 'react'
+import { RealtimeDataTable } from './components/RealtimeDataTable';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from '@tanstack/react-query';
 
-function App() {
-  const [count, setCount] = useState(0)
+// Create a fallback QueryClient for when running standalone
+const fallbackQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
+function InventoryControlContent() {
   return (
-    <>
+    <div>
       <div>
-        <a href="https://vite.dev" target="_blank">
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
+        <h1 className='text-3xl font-bold'>Controle de Inventário</h1>
+        <p className='text-muted-foreground'>
+          Gerencie seus produtos em tempo real
         </p>
       </div>
-      <p className="text-7xl bg-red-500">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+      <RealtimeDataTable />
+    </div>
+  );
 }
 
-export default App
+function QueryClientWrapper() {
+  try {
+    // Try to use existing QueryClient
+    useQueryClient();
+    return <InventoryControlContent />;
+  } catch {
+    // No QueryClient available, provide our own
+    return (
+      <QueryClientProvider client={fallbackQueryClient}>
+        <InventoryControlContent />
+      </QueryClientProvider>
+    );
+  }
+}
+
+export default function InventoryControlApp() {
+  return <QueryClientWrapper />;
+}
