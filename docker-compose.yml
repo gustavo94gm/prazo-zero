@@ -1,0 +1,277 @@
+services:
+  # Kong Gateway - API Gateway for Development
+  kong:
+    image: kong:latest
+    container_name: prazo-zero-kong
+    restart: unless-stopped
+    ports:
+      - '8000:8000' # Kong Proxy
+      - '8001:8001' # Kong Admin API
+      - '8443:8443' # Kong Proxy (HTTPS)
+      - '8444:8444' # Kong Admin API (HTTPS)
+    environment:
+      KONG_DATABASE: 'off'
+      KONG_DECLARATIVE_CONFIG: '/opt/kong/kong.yml'
+      KONG_PROXY_ACCESS_LOG: '/dev/stdout'
+      KONG_ADMIN_ACCESS_LOG: '/dev/stdout'
+      KONG_PROXY_ERROR_LOG: '/dev/stderr'
+      KONG_ADMIN_ERROR_LOG: '/dev/stderr'
+      KONG_ADMIN_LISTEN: '0.0.0.0:8001'
+      KONG_ADMIN_GUI_URL: 'http://localhost:8002'
+    volumes:
+      - './gateway/kong/kong.yml:/opt/kong/kong.yml:ro'
+    healthcheck:
+      test: ['CMD', 'kong', 'health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.kong-dev.rule=Host(`gateway.prazo-zero.localhost`)'
+      - 'traefik.http.services.kong-dev.loadbalancer.server.port=8000'
+
+  # Jaeger Tracing - All-in-one for Development
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: prazo-zero-jaeger
+    restart: unless-stopped
+    ports:
+      - '16686:16686' # Jaeger UI
+      - '4317:4317' # OTLP gRPC receiver
+      - '4318:4318' # OTLP HTTP receiver
+      - '14268:14268' # Jaeger HTTP endpoint (legacy)
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.jaeger-dev.rule=Host(`jaeger.prazo-zero.localhost`)'
+      - 'traefik.http.services.jaeger-dev.loadbalancer.server.port=16686'
+
+  # Microserviço de Autenticação - Desenvolvimento
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile.dev
+    container_name: prazo-zero-auth-service
+    ports:
+      - '3001:3001'
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - HOST=0.0.0.0
+    env_file:
+      - ./services/auth-service/.env
+    volumes:
+      # Montar código fonte para hot reload
+      - ./services/auth-service/src:/app/src
+      - ./services/auth-service/package.json:/app/package.json
+      - ./services/auth-service/tsconfig.json:/app/tsconfig.json
+      # Cache node_modules para melhor performance
+      - auth-service-node-modules:/app/node_modules
+    restart: unless-stopped
+    command: ['pnpm', 'dev']
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3001/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.auth-service-dev.rule=Host(`auth.prazo-zero.localhost`)'
+      - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=3001'
+
+  # Microserviço de Banco de Dados - Desenvolvimento (Go)
+  database-service:
+    build:
+      context: ./services/database-service
+      dockerfile: Dockerfile.dev
+    container_name: prazo-zero-database-service
+    ports:
+      - '3002:3002'
+    environment:
+      - GO_ENV=development
+      - PORT=3002
+      - HOST=0.0.0.0
+      - ENABLE_TRACING=true
+      - JAEGER_ENDPOINT=http://jaeger:4318
+    env_file:
+      - ./services/database-service/.env
+    volumes:
+      # Montar código fonte para hot reload (Go)
+      - ./services/database-service:/app
+      # Cache Go modules
+      - database-service-go-cache:/go/pkg/mod
+    depends_on:
+      - jaeger
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3002/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.database-service-dev.rule=Host(`db.prazo-zero.localhost`)'
+      - 'traefik.http.services.database-service-dev.loadbalancer.server.port=3002'
+
+  # Microserviço de Produtos - Desenvolvimento (Go)
+  product-service:
+    build:
+      context: ./services/product-service
+      dockerfile: Dockerfile.dev
+    container_name: prazo-zero-product-service
+    ports:
+      - '3003:3003'
+    environment:
+      - GO_ENV=development
+      - PORT=3003
+      - HOST=0.0.0.0
+      - DATABASE_SERVICE_URL=http://database-service:3002
+      - ENABLE_TRACING=true
+      - JAEGER_ENDPOINT=http://jaeger:4318/v1/traces
+      - SERVICE_NAME=product-service
+    env_file:
+      - ./services/product-service/.env
+    volumes:
+      # Montar código fonte para hot reload (Go)
+      - ./services/product-service:/app
+      # Cache Go modules
+      - product-service-go-cache:/go/pkg/mod
+    depends_on:
+      database-service:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3003/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.product-service-dev.rule=Host(`products.prazo-zero.localhost`)'
+      - 'traefik.http.services.product-service-dev.loadbalancer.server.port=3003'
+
+  # Authentication Micro-Frontend - Desenvolvimento
+  authentication:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/authentication/Dockerfile.dev
+    container_name: prazo-zero-authentication
+    ports:
+      - '4000:4000'
+    environment:
+      - NODE_ENV=development
+      - VITE_AUTH_SERVICE_URL=http://localhost:8000
+      - VITE_INVENTORY_URL=http://localhost:8000/inventory
+      - PORT=4000
+      - HOST=0.0.0.0
+    volumes:
+      # Montar código fonte para hot reload
+      - ./prazo-zero/authentication:/app
+      - /app/node_modules
+      - /app/dist
+    restart: unless-stopped
+    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4000']
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.authentication-dev.rule=Host(`auth.prazo-zero.localhost`)'
+      - 'traefik.http.services.authentication-dev.loadbalancer.server.port=4000'
+
+  # Inventory Control Micro-Frontend - Desenvolvimento
+  inventory-control:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/inventory-control/Dockerfile.dev
+    container_name: prazo-zero-inventory-control
+    ports:
+      - '4001:4001'
+    environment:
+      - NODE_ENV=development
+      - VITE_PRODUCT_SERVICE_URL=http://localhost:8000/api/v1/products
+      - VITE_AUTH_SERVICE_URL=http://localhost:8000/api/v1/auth
+      - PORT=4001
+      - HOST=0.0.0.0
+    volumes:
+      # Montar código fonte para hot reload
+      - ./prazo-zero/inventory-control:/app
+      - /app/node_modules
+      - /app/dist
+    restart: unless-stopped
+    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4001']
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
+      - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4001'
+
+  # Sidebar Micro-Frontend - Desenvolvimento
+  sidebar:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/sidebar/Dockerfile.dev
+    container_name: prazo-zero-sidebar
+    ports:
+      - '4002:4002'
+    environment:
+      - NODE_ENV=development
+      - PORT=4002
+      - HOST=0.0.0.0
+    volumes:
+      # Montar código fonte para hot reload
+      - ./prazo-zero/sidebar:/app
+      - /app/node_modules
+      - /app/dist
+    restart: unless-stopped
+    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4002']
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
+      - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
+
+networks:
+  prazo-zero-network:
+    driver: bridge
+
+# Volumes nomeados para cache e desenvolvimento
+volumes:
+  auth-service-node-modules:
+    driver: local
+  database-service-go-cache:
+    driver: local
+  product-service-go-cache:
+    driver: local
+  auth-service-logs:
+    driver: local
+  database-service-logs:
+    driver: local
+  frontend-logs:
+    driver: local
