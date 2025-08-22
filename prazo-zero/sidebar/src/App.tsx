@@ -1,10 +1,7 @@
 import { AppSidebar } from '@/components/app-sidebar';
 import { SiteHeader } from '@/components/site-header';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-
-export const iframeHeight = '800px';
-
-export const description = 'A sidebar with a header and a search form.';
+import RemoteHome from './remote/RemoteHome';
 
 export default function Page() {
   return (
@@ -13,7 +10,9 @@ export default function Page() {
         <SiteHeader />
         <div className='flex flex-1'>
           <AppSidebar />
-          <SidebarInset className='p-3'>teste</SidebarInset>
+          <SidebarInset className='p-3'>
+            <RemoteHome />
+          </SidebarInset>
         </div>
       </SidebarProvider>
     </div>
