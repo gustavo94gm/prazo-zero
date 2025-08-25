@@ -1,28 +1,31 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { FcGoogle } from "react-icons/fc";
-import { toast } from "sonner";
-import { LuLoader } from "react-icons/lu";
-import EmailLoginForm from "./EmailLoginForm";
-import LoginMethodSelector from "./LoginMethodSelector";
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { FcGoogle } from 'react-icons/fc';
+import { toast } from 'sonner';
+import { LuLoader } from 'react-icons/lu';
+import EmailLoginForm from './EmailLoginForm';
+import LoginMethodSelector from './LoginMethodSelector';
 
-type SupportedProvider = "google";
+type SupportedProvider = 'google';
 
 export default function SignInForm() {
   const [loading, setLoading] = useState(false);
-  const [currentStep, setCurrentStep] = useState<"email" | "method">("email");
-  const [userEmail, setUserEmail] = useState("");
+  const [currentStep, setCurrentStep] = useState<'email' | 'method'>('email');
+  const [userEmail, setUserEmail] = useState('');
 
   async function handleSocialLogin(provider: SupportedProvider) {
     setLoading(true);
     try {
-      // Simulate social login - in real app, this would handle OAuth
+      const authClient = (await import('@/lib/auth-config')).default;
+      await authClient.signInWithProvider(provider);
+
       toast.success(`Login com ${provider} iniciado!`);
-      console.log(`Social login with ${provider}`);
+
+      localStorage.setItem('oauth_redirect_pending', 'true');
     } catch (error) {
-      console.error("Erro no login social:", error);
-      toast.error("Ocorreu um erro inesperado");
+      console.error('Erro no login social:', error);
+      toast.error('Ocorreu um erro inesperado');
     } finally {
       setLoading(false);
     }
@@ -30,43 +33,43 @@ export default function SignInForm() {
 
   const handleEmailSubmitted = (email: string) => {
     setUserEmail(email);
-    setCurrentStep("method");
+    setCurrentStep('method');
   };
 
   const handleBackToEmail = () => {
-    setCurrentStep("email");
-    setUserEmail("");
+    setCurrentStep('email');
+    setUserEmail('');
   };
 
   return (
-    <div className="flex flex-col space-y-6">
+    <div className='flex flex-col space-y-6'>
       <Button
-        type="button"
-        variant="googleLoginButton"
-        className="w-full h-11"
-        onClick={() => handleSocialLogin("google")}
+        type='button'
+        variant='googleLoginButton'
+        className='w-full h-11'
+        onClick={() => handleSocialLogin('google')}
         disabled={loading}
       >
         {loading ? (
-          <LuLoader className="mr-2 animate-spin" />
+          <LuLoader className='mr-2 animate-spin' />
         ) : (
-          <FcGoogle className="mr-2" />
+          <FcGoogle className='mr-2' />
         )}
         Continue com o Google
       </Button>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <Separator className="w-full" />
+      <div className='relative'>
+        <div className='absolute inset-0 flex items-center'>
+          <Separator className='w-full' />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white/90 px-2 text-muted-foreground">
+        <div className='relative flex justify-center text-xs uppercase'>
+          <span className='bg-white/90 px-2 text-muted-foreground'>
             Ou faça login
           </span>
         </div>
       </div>
 
-      {currentStep === "email" ? (
+      {currentStep === 'email' ? (
         <EmailLoginForm onEmailSubmitted={handleEmailSubmitted} />
       ) : (
         <LoginMethodSelector email={userEmail} onBack={handleBackToEmail} />
