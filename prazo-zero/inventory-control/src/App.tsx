@@ -4,6 +4,8 @@ import {
   QueryClientProvider,
   useQueryClient,
 } from '@tanstack/react-query';
+import { AuthProvider } from '@prazo-zero/auth-sdk';
+import { authClient } from './lib/auth-client';
 
 // Create a fallback QueryClient for when running standalone
 const fallbackQueryClient = new QueryClient({
@@ -45,5 +47,9 @@ function QueryClientWrapper() {
 }
 
 export default function InventoryControlApp() {
-  return <QueryClientWrapper />;
+  return (
+    <AuthProvider authClient={authClient}>
+      <QueryClientWrapper />
+    </AuthProvider>
+  );
 }

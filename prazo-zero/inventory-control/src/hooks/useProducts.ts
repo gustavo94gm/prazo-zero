@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useProductStore } from '../store/useProductStore';
+import { authClient } from '../lib/auth-client';
 import type {
   Product,
   ProductApiResponse,
@@ -13,10 +14,15 @@ async function fetchProducts(): Promise<Product[]> {
   try {
     console.log('Fetching products...');
 
+    const authHeaders = await authClient.getAuthHeaders();
+    console.log('Auth headers:', authHeaders);
+
     const response = await fetch(`${PRODUCT_SERVICE_BASE_URL}/products`, {
       method: 'GET',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders,
       },
     });
 
@@ -31,15 +37,12 @@ async function fetchProducts(): Promise<Product[]> {
       throw new Error(result.error || 'Failed to fetch products');
     }
 
-    // Handle the pagination response structure: result.data.products
     if (typeof result.data === 'object' && 'products' in result.data) {
       const paginatedData = result.data as ProductPaginatedData;
       console.log('Extracted products:', paginatedData.products);
 
-      // Map API fields to expected fields for compatibility
       const mappedProducts = paginatedData.products.map((product: Product) => ({
         ...product,
-        // Map API fields to expected column accessors
         data_de_validade_do_produto:
           product.data_de_validade_do_produto || product.data_de_validade,
         lote_do_produto: product.lote_do_produto || product.lote,
@@ -50,7 +53,6 @@ async function fetchProducts(): Promise<Product[]> {
       return mappedProducts || [];
     }
 
-    // Fallback: garantir que sempre retornamos um array
     return Array.isArray(result.data) ? result.data : [result.data];
   } catch (error) {
     console.error('Error fetching products:', error);
