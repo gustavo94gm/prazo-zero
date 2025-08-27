@@ -36,7 +36,7 @@ const cards: CardInfo[] = [
 
 export default function Home() {
   return (
-    <div className='container mx-auto py-8'>
+    <div className='mx-auto'>
       <Saudacao />
       <HomeCardGrid cards={cards} />
     </div>
