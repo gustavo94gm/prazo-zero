@@ -26,9 +26,11 @@ export class SessionService {
   /**
    * Authenticate user with email and password using Better Auth
    */
-  async authenticateUser(email: string, password: string): Promise<{ user: User; session: Session } | null> {
+  async authenticateUser(
+    email: string,
+    password: string
+  ): Promise<{ user: User; session: Session } | null> {
     try {
-      // Use Better Auth's sign-in functionality
       const result = await auth.api.signInEmail({
         body: {
           email,
@@ -52,7 +54,7 @@ export class SessionService {
         session: {
           token: result.token || '',
           userId: result.user.id,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         },
       };
     } catch (error) {
@@ -64,11 +66,13 @@ export class SessionService {
   /**
    * Get user session by session token
    */
-  async getSession(sessionToken: string): Promise<{ user: User; session: Session } | null> {
+  async getSession(
+    sessionToken: string
+  ): Promise<{ user: User; session: Session } | null> {
     try {
       const result = await auth.api.getSession({
         headers: new Headers({
-          'cookie': `better-auth.session_token=${sessionToken}`,
+          cookie: `better-auth.session_token=${sessionToken}`,
         }),
       });
 
@@ -132,7 +136,7 @@ export class SessionService {
     try {
       await auth.api.signOut({
         headers: new Headers({
-          'cookie': `better-auth.session_token=${sessionToken}`,
+          cookie: `better-auth.session_token=${sessionToken}`,
         }),
       });
       return true;
@@ -145,7 +149,11 @@ export class SessionService {
   /**
    * Create new user account
    */
-  async createUser(email: string, password: string, name: string): Promise<{ user: User; session: Session } | null> {
+  async createUser(
+    email: string,
+    password: string,
+    name: string
+  ): Promise<{ user: User; session: Session } | null> {
     try {
       const result = await auth.api.signUpEmail({
         body: {
@@ -171,7 +179,7 @@ export class SessionService {
         session: {
           token: result.token || '',
           userId: result.user.id,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         },
       };
     } catch (error) {

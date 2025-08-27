@@ -1,10 +1,9 @@
-import { betterAuth } from "better-auth";
-import { emailOTP, magicLink, jwt } from "better-auth/plugins";
-import { Pool } from "pg";
-import { config } from "./index.js";
-import { sendOTPEmail, sendMagicLinkEmail } from "../services/resend.js";
+import { betterAuth } from 'better-auth';
+import { emailOTP, magicLink, jwt } from 'better-auth/plugins';
+import { Pool } from 'pg';
+import { config } from './index.js';
+import { sendOTPEmail, sendMagicLinkEmail } from '../services/resend.js';
 
-// Configuração do pool PostgreSQL para o Better Auth
 const pool = new Pool({
   connectionString: config.database.url,
   max: 10,
@@ -14,8 +13,8 @@ const pool = new Pool({
 
 export const auth = betterAuth({
   database: pool,
-  baseURL: "http://localhost:3001",
-  basePath: "/api/v1/auth", // Set custom base path to match route registration
+  baseURL: 'http://localhost:8000',
+  basePath: '/api/v1/auth',
   secret: config.auth.secret,
   emailAndPassword: {
     enabled: true,
@@ -33,7 +32,8 @@ export const auth = betterAuth({
           throw error;
         }
       },
-      expiresIn: 300, // 5 minutos em segundos
+      expiresIn: 300,
+      allowedAttempts: 10,
     }),
     magicLink({
       sendMagicLink: async ({ email, token, url }, request) => {
@@ -46,13 +46,12 @@ export const auth = betterAuth({
           throw error;
         }
       },
-      expiresIn: 300, // 5 minutos em segundos
+      expiresIn: 300,
     }),
     jwt({
       jwt: {
-        issuer: "prazo-zero-auth",
-        audience: "prazo-zero-app", 
-        expirationTime: "15m", // 15 minutes for access token
+        audience: 'prazo-zero-app',
+        expirationTime: '15m',
         definePayload: ({ user }) => ({
           sub: user.id,
           email: user.email,
@@ -62,26 +61,35 @@ export const auth = betterAuth({
       },
       jwks: {
         keyPairConfig: {
-          alg: "RS256", // Kong supports RS256 well
+          alg: 'RS256',
         },
       },
     }),
   ],
   trustedOrigins: [
-    "http://localhost:3001",
-    "http://localhost:3000",
-    "http://localhost:3002",
-    "http://localhost:8000", // Kong Gateway
+    'http://localhost:3001',
+    'http://localhost:3000',
+    'http://localhost:3002',
+    'http://localhost:4000',
+    'http://localhost:4001',
+    'http://localhost:8000',
     ...config.cors.origins,
   ],
   session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 dias
-    updateAge: 60 * 60 * 24, // 1 dia
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+  },
+  advanced: {
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: 'localhost',
+    },
+    cookiePrefix: 'better-auth',
   },
   socialProviders: {
     google: {
-      clientId: config.oauth.google.clientId || "",
-      clientSecret: config.oauth.google.clientSecret || "",
+      clientId: config.oauth.google.clientId || '',
+      clientSecret: config.oauth.google.clientSecret || '',
     },
   },
 });

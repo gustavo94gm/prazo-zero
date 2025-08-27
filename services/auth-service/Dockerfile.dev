@@ -1,41 +1,25 @@
-# Dockerfile de desenvolvimento para o auth-service
 FROM node:22-alpine
 
-# Instalar pnpm e curl para health checks
-RUN npm install -g pnpm && \
-    apk add --no-cache curl
-
-# Criar diretório da aplicação
 WORKDIR /app
 
-# Copiar arquivos de dependências
-COPY package.json pnpm-lock.yaml ./
+RUN npm install -g pnpm
 
-# Instalar dependências (incluindo devDependencies para desenvolvimento)
-RUN pnpm install --frozen-lockfile
+COPY package.json ./
 
-# Copiar código fonte
+RUN pnpm install --frozen-lockfile=false
+
 COPY . .
 
-# Criar usuário não-root por segurança
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 authservice
 
-# Ajustar permissões
 RUN chown -R authservice:nodejs /app
 USER authservice
 
-# Expor porta
 EXPOSE 3001
 
-# Definir variáveis de ambiente
 ENV NODE_ENV=development
 ENV PORT=3001
 ENV HOST=0.0.0.0
 
-# Health check para desenvolvimento
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3001/health || exit 1
-
-# Comando padrão (pode ser sobrescrito no docker-compose)
-CMD ["pnpm", "dev"]
+CMD ["pnpm", "run", "dev"]
