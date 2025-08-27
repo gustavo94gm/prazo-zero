@@ -15,26 +15,23 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.26.0"
 )
 
-// NewTracingProvider creates and configures a new tracing provider for OpenTelemetry + Jaeger
 func NewTracingProvider(cfg *config.Config) (*trace.TracerProvider, error) {
 	if !cfg.EnableTracing {
 		log.Println("Tracing is disabled")
 		return nil, nil
 	}
 
-	// Create OTLP HTTP exporter for Jaeger
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	exporter, err := otlptracehttp.New(ctx,
 		otlptracehttp.WithEndpoint(cfg.JaegerEndpoint),
-		otlptracehttp.WithInsecure(), // Use HTTP for local development
+		otlptracehttp.WithInsecure(),
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	// Create resource with service information
 	resource, err := resource.Merge(
 		resource.Default(),
 		resource.NewWithAttributes(
@@ -48,7 +45,6 @@ func NewTracingProvider(cfg *config.Config) (*trace.TracerProvider, error) {
 		return nil, err
 	}
 
-	// Create tracer provider
 	tracerProvider := trace.NewTracerProvider(
 		trace.WithBatcher(exporter,
 			trace.WithBatchTimeout(5*time.Second),
@@ -56,10 +52,8 @@ func NewTracingProvider(cfg *config.Config) (*trace.TracerProvider, error) {
 		trace.WithResource(resource),
 	)
 
-	// Set global tracer provider
 	otel.SetTracerProvider(tracerProvider)
 
-	// Set global propagator for context propagation
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 		propagation.TraceContext{},
 		propagation.Baggage{},

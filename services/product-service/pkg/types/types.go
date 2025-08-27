@@ -1,86 +1,134 @@
 package types
 
-// Database Service Request/Response Types
-
-// QueryRequest represents a query request to the database service
 type QueryRequest struct {
-	Query string        `json:"query"`
-	Args  []interface{} `json:"args,omitempty"`
+	SQL  string        `json:"sql"`
+	Args []interface{} `json:"args,omitempty"`
 }
 
-// QueryResponse represents a query response from the database service
 type QueryResponse struct {
-	Rows    []map[string]interface{} `json:"rows"`
-	Columns []string                 `json:"columns"`
-	Success bool                     `json:"success"`
+	Rows    []map[string]interface{} `json:"rows,omitempty"`
+	Columns []string                 `json:"columns,omitempty"`
 	Error   string                   `json:"error,omitempty"`
 }
 
-// ExecuteRequest represents an execute request to the database service
 type ExecuteRequest struct {
-	Query string        `json:"query"`
-	Args  []interface{} `json:"args,omitempty"`
+	SQL  string        `json:"sql"`
+	Args []interface{} `json:"args,omitempty"`
 }
 
-// ExecuteResponse represents an execute response from the database service
 type ExecuteResponse struct {
 	RowsAffected int64  `json:"rows_affected"`
-	LastInsertID int64  `json:"last_insert_id,omitempty"`
-	Success      bool   `json:"success"`
 	Error        string `json:"error,omitempty"`
 }
 
-// TransactionQuery represents a single query in a transaction
-type TransactionQuery struct {
-	Query string        `json:"query"`
-	Args  []interface{} `json:"args,omitempty"`
+type TransactionStatement struct {
+	SQL  string        `json:"sql"`
+	Args []interface{} `json:"args,omitempty"`
 }
 
-// TransactionRequest represents a transaction request to the database service
 type TransactionRequest struct {
-	Queries []TransactionQuery `json:"queries"`
+	Statements []TransactionStatement `json:"statements"`
 }
 
-// TransactionResponse represents a transaction response from the database service
+type TransactionStatementResult struct {
+	RowsAffected int64                    `json:"rows_affected,omitempty"`
+	Rows         []map[string]interface{} `json:"rows,omitempty"`
+	Columns      []string                 `json:"columns,omitempty"`
+	Error        string                   `json:"error,omitempty"`
+}
+
 type TransactionResponse struct {
-	Results []interface{} `json:"results"`
-	Success bool          `json:"success"`
-	Error   string        `json:"error,omitempty"`
+	Results []TransactionStatementResult `json:"results,omitempty"`
+	Error   string                       `json:"error,omitempty"`
 }
 
-// Product Types
+// Database Schema Types
 
-// Product represents a product entity
+// Produto represents a product instance in app.produtos table
+type Produto struct {
+	ID                  int64  `json:"id"`                     // bigserial primary key
+	MercadoID           int64  `json:"mercado_id"`             // references app.mercados(id)
+	ProdutoEAN          string `json:"produto_ean"`            // references app.produtos_info(ean)
+	DataDeCadastro      string `json:"data_de_cadastro"`       // timestamptz
+	DataDeValidade      *string `json:"data_de_validade"`      // date (nullable)
+	Lote                *string `json:"lote"`                  // text (nullable)
+	QuantidadeEmEstoque int    `json:"quantidade_em_estoque"`  // int4 default 0
+}
+
+// ProdutoInfo represents product information in app.produtos_info table
+type ProdutoInfo struct {
+	EAN            string  `json:"ean"`              // text primary key
+	NomeDoProduto  string  `json:"nome_do_produto"`  // text not null
+	CreatedAt      string  `json:"created_at"`       // timestamptz
+	UpdatedAt      string  `json:"updated_at"`       // timestamptz
+	Peso           *float64 `json:"peso"`            // numeric (nullable)
+}
+
+// Mercado represents a market/store in app.mercados table
+type Mercado struct {
+	ID         int64  `json:"id"`          // bigserial primary key
+	Reference  string `json:"reference"`   // text unique
+	Name       string `json:"name"`        // text not null
+	APIKeyHash *string `json:"api_key_hash"` // text (nullable)
+	CreatedAt  string `json:"created_at"`  // timestamptz
+}
+
+// GestaoMercado represents user-market relationship in app.gestao_mercado table
+type GestaoMercado struct {
+	MercadoID    int64  `json:"mercado_id"`  // references app.mercados(id)
+	UsuarioID    string `json:"usuario_id"`  // references public."user"(id)
+	Verification *string `json:"verification"` // text (nullable)
+}
+
+// ProdutoLog represents operation logs in app.produtos_logs table
+type ProdutoLog struct {
+	ID           int64       `json:"id"`             // bigserial primary key
+	ProdutoID    int64       `json:"produto_id"`     // references app.produtos(id)
+	AutorID      *string     `json:"autor_id"`       // references public."user"(id) (nullable)
+	Operacao     string      `json:"operacao"`       // text not null
+	DadosAntigos interface{} `json:"dados_antigos"`  // jsonb (nullable)
+	DadosNovos   interface{} `json:"dados_novos"`    // jsonb (nullable)
+	CriadoEm     string      `json:"criado_em"`      // timestamptz
+}
+
+// Combined Product View (JOIN between produtos and produtos_info)
 type Product struct {
-	ID           int    `json:"id" gorm:"primaryKey"`
-	Name         string `json:"name" gorm:"not null"`
-	EAN          string `json:"ean" gorm:"uniqueIndex;not null"`
-	Brand        string `json:"brand"`
-	Category     string `json:"category"`
-	Description  string `json:"description"`
-	Price        int    `json:"price"` // Price in cents to avoid float issues
-	UserID       string `json:"user_id" gorm:"not null"`
-	CreatedAt    string `json:"created_at"`
-	UpdatedAt    string `json:"updated_at"`
+	// From app.produtos
+	ID                  int64   `json:"id"`
+	MercadoID           int64   `json:"mercado_id"`
+	ProdutoEAN          string  `json:"produto_ean"`
+	DataDeCadastro      string  `json:"data_de_cadastro"`
+	DataDeValidade      *string `json:"data_de_validade"`
+	Lote                *string `json:"lote"`
+	QuantidadeEmEstoque int     `json:"quantidade_em_estoque"`
+	
+	// From app.produtos_info
+	NomeDoProduto string   `json:"nome_do_produto"`
+	Peso          *float64 `json:"peso"`
+	InfoCreatedAt string   `json:"info_created_at"`
+	InfoUpdatedAt string   `json:"info_updated_at"`
 }
+
+// Request/Response Types
 
 // CreateProductRequest represents a request to create a new product
 type CreateProductRequest struct {
-	Name        string `json:"name" binding:"required"`
-	EAN         string `json:"ean" binding:"required"`
-	Brand       string `json:"brand"`
-	Category    string `json:"category"`
-	Description string `json:"description"`
-	Price       int    `json:"price" binding:"min=0"`
+	MercadoID           int64    `json:"mercado_id" binding:"required"`
+	ProdutoEAN          string   `json:"produto_ean" binding:"required"`
+	NomeDoProduto       string   `json:"nome_do_produto" binding:"required"`
+	DataDeValidade      *string  `json:"data_de_validade"`
+	Lote                *string  `json:"lote"`
+	QuantidadeEmEstoque int      `json:"quantidade_em_estoque" binding:"min=0"`
+	Peso                *float64 `json:"peso"`
 }
 
 // UpdateProductRequest represents a request to update a product
 type UpdateProductRequest struct {
-	Name        *string `json:"name,omitempty"`
-	Brand       *string `json:"brand,omitempty"`
-	Category    *string `json:"category,omitempty"`
-	Description *string `json:"description,omitempty"`
-	Price       *int    `json:"price,omitempty" binding:"omitempty,min=0"`
+	DataDeValidade      *string  `json:"data_de_validade,omitempty"`
+	Lote                *string  `json:"lote,omitempty"`
+	QuantidadeEmEstoque *int     `json:"quantidade_em_estoque,omitempty" binding:"omitempty,min=0"`
+	NomeDoProduto       *string  `json:"nome_do_produto,omitempty"`
+	Peso                *float64 `json:"peso,omitempty"`
 }
 
 // ProductsResponse represents a list of products response
@@ -90,6 +138,29 @@ type ProductsResponse struct {
 	Page     int       `json:"page"`
 	Limit    int       `json:"limit"`
 }
+
+// Market Access and Context Types
+
+// UserMarketAccess represents the markets a user has access to
+type UserMarketAccess struct {
+	UserID   string   `json:"user_id"`
+	Markets  []int64  `json:"markets"`
+}
+
+// MarketContext represents the market context for operations
+type MarketContext struct {
+	UserID    string `json:"user_id"`
+	MercadoID int64  `json:"mercado_id"`
+}
+
+// LogOperationType represents the type of operation being logged
+type LogOperationType string
+
+const (
+	LogOperationCreate LogOperationType = "CREATE"
+	LogOperationUpdate LogOperationType = "UPDATE"
+	LogOperationDelete LogOperationType = "DELETE"
+)
 
 // API Response Types
 

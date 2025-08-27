@@ -12,14 +12,11 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.26.0"
 )
 
-// InitProvider initializes OpenTelemetry tracing provider
 func InitProvider(serviceName, jaegerEndpoint string) (*sdktrace.TracerProvider, error) {
 	if jaegerEndpoint == "" {
-		// Return a no-op provider if no endpoint is configured
 		return sdktrace.NewTracerProvider(), nil
 	}
 
-	// Create resource with service information
 	res, err := resource.Merge(
 		resource.Default(),
 		resource.NewWithAttributes(
@@ -32,26 +29,23 @@ func InitProvider(serviceName, jaegerEndpoint string) (*sdktrace.TracerProvider,
 		return nil, err
 	}
 
-	// Create OTLP HTTP exporter
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	exporter, err := otlptracehttp.New(ctx,
 		otlptracehttp.WithEndpoint(jaegerEndpoint),
-		otlptracehttp.WithInsecure(), // Use HTTP instead of HTTPS for local development
+		otlptracehttp.WithInsecure(),
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	// Create trace provider
 	tp := sdktrace.NewTracerProvider(
 		sdktrace.WithBatcher(exporter),
 		sdktrace.WithResource(res),
 		sdktrace.WithSampler(sdktrace.AlwaysSample()),
 	)
 
-	// Set global providers
 	otel.SetTracerProvider(tp)
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 		propagation.TraceContext{},
@@ -61,7 +55,6 @@ func InitProvider(serviceName, jaegerEndpoint string) (*sdktrace.TracerProvider,
 	return tp, nil
 }
 
-// Shutdown gracefully shuts down the tracing provider
 func Shutdown(tp *sdktrace.TracerProvider) error {
 	if tp == nil {
 		return nil

@@ -18,18 +18,15 @@ import (
 )
 
 func main() {
-	// Load .env file if it exists (for local development)
 	if err := godotenv.Load(); err != nil {
 		log.Printf("No .env file found or error loading .env file: %v", err)
 	}
 
-	// Load configuration from environment variables
 	cfg, err := config.LoadConfig()
 	if err != nil {
 		log.Fatalf("Failed to load configuration: %v", err)
 	}
 
-	// Initialize tracing provider (OpenTelemetry + Jaeger)
 	var tp *sdktrace.TracerProvider
 	if cfg.EnableTracing && cfg.JaegerEndpoint != "" {
 		var err error
@@ -37,7 +34,7 @@ func main() {
 		if err != nil {
 			log.Printf("Warning: Failed to initialize tracing provider: %v", err)
 			log.Println("Product service will continue without tracing")
-			tp = sdktrace.NewTracerProvider() // Use no-op provider
+			tp = sdktrace.NewTracerProvider()
 		} else {
 			defer func() {
 				if err := telemetry.Shutdown(tp); err != nil {
@@ -48,13 +45,11 @@ func main() {
 		}
 	} else {
 		log.Println("Tracing disabled or no Jaeger endpoint configured")
-		tp = sdktrace.NewTracerProvider() // Use no-op provider
+		tp = sdktrace.NewTracerProvider()
 	}
 
-	// Initialize database service client
 	databaseService := services.NewDatabaseService(cfg)
 
-	// Test database service connection
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := databaseService.HealthCheck(ctx); err != nil {
@@ -64,10 +59,8 @@ func main() {
 		log.Println("Database service connection verified")
 	}
 
-	// Initialize HTTP server with handlers
 	server := handlers.NewServer(cfg, databaseService, tp)
 
-	// Start server in a goroutine
 	go func() {
 		log.Printf("Starting Product Service on %s:%s", cfg.Host, cfg.Port)
 		if err := server.Start(); err != nil {
@@ -75,14 +68,12 @@ func main() {
 		}
 	}()
 
-	// Wait for interrupt signal to gracefully shutdown the server
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 
 	log.Println("Shutting down Product Service...")
 
-	// Create context with timeout for graceful shutdown
 	ctx, cancel = context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 

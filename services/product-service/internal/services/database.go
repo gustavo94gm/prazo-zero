@@ -16,7 +16,6 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// DatabaseService handles communication with the database-service
 type DatabaseService struct {
 	baseURL    string
 	apiKey     string
@@ -25,32 +24,40 @@ type DatabaseService struct {
 	tracer     trace.Tracer
 }
 
-// NewDatabaseService creates a new database service client
 func NewDatabaseService(cfg *config.Config) *DatabaseService {
+	transport := &http.Transport{
+		MaxIdleConns:        50,
+		MaxIdleConnsPerHost: 10,
+		IdleConnTimeout:     90 * time.Second,
+		DisableCompression:  false,
+	}
+
+	httpClient := &http.Client{
+		Timeout:   cfg.RequestTimeout,
+		Transport: transport,
+	}
+
 	return &DatabaseService{
-		baseURL: cfg.DatabaseServiceURL,
-		apiKey:  cfg.APIKey,
-		timeout: cfg.RequestTimeout,
-		httpClient: &http.Client{
-			Timeout: cfg.RequestTimeout,
-		},
-		tracer: otel.Tracer("product-service/database-client"),
+		baseURL:    cfg.DatabaseServiceURL,
+		apiKey:     cfg.APIKey,
+		timeout:    cfg.RequestTimeout,
+		httpClient: httpClient,
+		tracer:     otel.Tracer("product-service/database-client"),
 	}
 }
 
-// Query executes a SELECT query on the database service
-func (ds *DatabaseService) Query(ctx context.Context, query string, args []interface{}) (*types.QueryResponse, error) {
+func (ds *DatabaseService) Query(ctx context.Context, sql string, args []interface{}) (*types.QueryResponse, error) {
 	ctx, span := ds.tracer.Start(ctx, "database_service.query",
 		trace.WithAttributes(
 			attribute.String("db.operation", "SELECT"),
-			attribute.String("db.statement", query),
+			attribute.String("db.statement", sql),
 		),
 	)
 	defer span.End()
 
 	reqBody := types.QueryRequest{
-		Query: query,
-		Args:  args,
+		SQL:  sql,
+		Args: args,
 	}
 
 	var response types.QueryResponse
@@ -59,23 +66,28 @@ func (ds *DatabaseService) Query(ctx context.Context, query string, args []inter
 		return nil, err
 	}
 
+	if response.Error != "" {
+		err := fmt.Errorf("database query error: %s", response.Error)
+		span.RecordError(err)
+		return nil, err
+	}
+
 	span.SetAttributes(attribute.Int("db.rows_affected", len(response.Rows)))
 	return &response, nil
 }
 
-// Execute runs an INSERT, UPDATE, or DELETE query on the database service
-func (ds *DatabaseService) Execute(ctx context.Context, query string, args []interface{}) (*types.ExecuteResponse, error) {
+func (ds *DatabaseService) Execute(ctx context.Context, sql string, args []interface{}) (*types.ExecuteResponse, error) {
 	ctx, span := ds.tracer.Start(ctx, "database_service.execute",
 		trace.WithAttributes(
 			attribute.String("db.operation", "EXECUTE"),
-			attribute.String("db.statement", query),
+			attribute.String("db.statement", sql),
 		),
 	)
 	defer span.End()
 
 	reqBody := types.ExecuteRequest{
-		Query: query,
-		Args:  args,
+		SQL:  sql,
+		Args: args,
 	}
 
 	var response types.ExecuteResponse
@@ -84,22 +96,27 @@ func (ds *DatabaseService) Execute(ctx context.Context, query string, args []int
 		return nil, err
 	}
 
+	if response.Error != "" {
+		err := fmt.Errorf("database execute error: %s", response.Error)
+		span.RecordError(err)
+		return nil, err
+	}
+
 	span.SetAttributes(attribute.Int64("db.rows_affected", response.RowsAffected))
 	return &response, nil
 }
 
-// Transaction executes multiple queries in a transaction
-func (ds *DatabaseService) Transaction(ctx context.Context, queries []types.TransactionQuery) (*types.TransactionResponse, error) {
+func (ds *DatabaseService) Transaction(ctx context.Context, statements []types.TransactionStatement) (*types.TransactionResponse, error) {
 	ctx, span := ds.tracer.Start(ctx, "database_service.transaction",
 		trace.WithAttributes(
 			attribute.String("db.operation", "TRANSACTION"),
-			attribute.Int("db.queries_count", len(queries)),
+			attribute.Int("db.statements_count", len(statements)),
 		),
 	)
 	defer span.End()
 
 	reqBody := types.TransactionRequest{
-		Queries: queries,
+		Statements: statements,
 	}
 
 	var response types.TransactionResponse
@@ -108,10 +125,15 @@ func (ds *DatabaseService) Transaction(ctx context.Context, queries []types.Tran
 		return nil, err
 	}
 
+	if response.Error != "" {
+		err := fmt.Errorf("database transaction error: %s", response.Error)
+		span.RecordError(err)
+		return nil, err
+	}
+
 	return &response, nil
 }
 
-// HealthCheck checks the health of the database service
 func (ds *DatabaseService) HealthCheck(ctx context.Context) error {
 	ctx, span := ds.tracer.Start(ctx, "database_service.health_check")
 	defer span.End()
@@ -122,7 +144,7 @@ func (ds *DatabaseService) HealthCheck(ctx context.Context) error {
 		return err
 	}
 
-	req.Header.Set("X-API-Key", ds.apiKey)
+	req.Header.Set("Authorization", "Bearer "+ds.apiKey)
 
 	resp, err := ds.httpClient.Do(req)
 	if err != nil {
@@ -140,7 +162,6 @@ func (ds *DatabaseService) HealthCheck(ctx context.Context) error {
 	return nil
 }
 
-// makeRequest is a helper method to make HTTP requests to the database service
 func (ds *DatabaseService) makeRequest(ctx context.Context, method, endpoint string, body, response interface{}) error {
 	var reqBody []byte
 	var err error
@@ -158,7 +179,7 @@ func (ds *DatabaseService) makeRequest(ctx context.Context, method, endpoint str
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-API-Key", ds.apiKey)
+	req.Header.Set("Authorization", "Bearer "+ds.apiKey)
 
 	resp, err := ds.httpClient.Do(req)
 	if err != nil {

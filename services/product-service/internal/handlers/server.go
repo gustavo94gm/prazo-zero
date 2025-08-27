@@ -4,10 +4,12 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"strconv"
 	"time"
 
 	"product-service/internal/config"
 	"product-service/internal/middleware"
+	"product-service/internal/models"
 	"product-service/internal/services"
 	"product-service/pkg/types"
 
@@ -16,49 +18,45 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace"
 )
 
-// Server represents the HTTP server
 type Server struct {
 	config          *config.Config
 	router          *gin.Engine
 	httpServer      *http.Server
 	databaseService *services.DatabaseService
+	productModel    *models.ProductModel
 	tracingProvider *trace.TracerProvider
 }
 
-// NewServer creates a new HTTP server
 func NewServer(cfg *config.Config, dbService *services.DatabaseService, tracingProvider *trace.TracerProvider) *Server {
-	// Set Gin mode based on environment
 	if cfg.IsProduction() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
 	router := gin.New()
 
-	// Global middleware
 	router.Use(gin.Logger())
 	router.Use(gin.Recovery())
 	router.Use(middleware.CORSMiddleware())
 	router.Use(middleware.JSONMiddleware())
 
-	// OpenTelemetry middleware for tracing
 	if cfg.EnableTracing && tracingProvider != nil {
 		router.Use(otelgin.Middleware(cfg.ServiceName))
 	}
 
-	// Auth middleware (applied to all routes except health check)
 	router.Use(middleware.AuthMiddleware(cfg))
+
+	productModel := models.NewProductModel(dbService)
 
 	server := &Server{
 		config:          cfg,
 		router:          router,
 		databaseService: dbService,
+		productModel:    productModel,
 		tracingProvider: tracingProvider,
 	}
 
-	// Setup routes
 	server.setupRoutes()
 
-	// Create HTTP server
 	server.httpServer = &http.Server{
 		Addr:         cfg.Host + ":" + cfg.Port,
 		Handler:      router,
@@ -70,15 +68,11 @@ func NewServer(cfg *config.Config, dbService *services.DatabaseService, tracingP
 	return server
 }
 
-// setupRoutes configures all the routes
 func (s *Server) setupRoutes() {
-	// Health check endpoint (no auth required)
 	s.router.GET("/health", s.healthCheck)
 
-	// API v1 routes
 	v1 := s.router.Group("/api/v1")
 	{
-		// Product routes
 		products := v1.Group("/products")
 		{
 			products.GET("", s.getProducts)           // GET /api/v1/products
@@ -91,9 +85,7 @@ func (s *Server) setupRoutes() {
 	}
 }
 
-// healthCheck handles health check requests
 func (s *Server) healthCheck(c *gin.Context) {
-	// Check database service health
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
 
@@ -120,65 +112,334 @@ func (s *Server) healthCheck(c *gin.Context) {
 	c.JSON(httpStatus, response)
 }
 
-// Placeholder handlers for product operations (to be implemented in next tasks)
 func (s *Server) getProducts(c *gin.Context) {
+	page := 1
+	limit := 20
+
+	if pageStr := c.Query("page"); pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil && p > 0 {
+			page = p
+		}
+	}
+
+	if limitStr := c.Query("limit"); limitStr != "" {
+		if l, err := strconv.Atoi(limitStr); err == nil && l > 0 && l <= 100 {
+			limit = l
+		}
+	}
+
+	offset := (page - 1) * limit
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, types.ErrorResponse{
+			Success: false,
+			Error:   "User not authenticated",
+		})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid user ID format",
+		})
+		return
+	}
+
+	products, total, err := s.productModel.GetProducts(c.Request.Context(), userIDStr, offset, limit)
+	if err != nil {
+		log.Printf("Error getting products: %v", err)
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Failed to retrieve products",
+		})
+		return
+	}
+
+	response := types.ProductsResponse{
+		Products: make([]types.Product, len(products)),
+		Total:    total,
+		Page:     page,
+		Limit:    limit,
+	}
+
+	for i, product := range products {
+		response.Products[i] = *product
+	}
+
 	c.JSON(http.StatusOK, types.SuccessResponse{
 		Success: true,
-		Data:    []types.Product{},
-		Message: "Products endpoint - to be implemented",
+		Data:    response,
 	})
 }
 
 func (s *Server) createProduct(c *gin.Context) {
-	c.JSON(http.StatusOK, types.SuccessResponse{
+	var req types.CreateProductRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid request format",
+		})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, types.ErrorResponse{
+			Success: false,
+			Error:   "User not authenticated",
+		})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid user ID format",
+		})
+		return
+	}
+
+	createdProduct, err := s.productModel.CreateProduct(c.Request.Context(), &req, userIDStr)
+	if err != nil {
+		log.Printf("Error creating product: %v", err)
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Failed to create product",
+		})
+		return
+	}
+
+	c.JSON(http.StatusCreated, types.SuccessResponse{
 		Success: true,
-		Message: "Create product endpoint - to be implemented",
+		Data:    createdProduct,
+		Message: "Product created successfully",
 	})
 }
 
 func (s *Server) getProduct(c *gin.Context) {
-	id := c.Param("id")
+	idStr := c.Param("id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid product ID",
+		})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, types.ErrorResponse{
+			Success: false,
+			Error:   "User not authenticated",
+		})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid user ID format",
+		})
+		return
+	}
+
+	product, err := s.productModel.GetProduct(c.Request.Context(), id, userIDStr)
+	if err != nil {
+		if err.Error() == "product not found" {
+			c.JSON(http.StatusNotFound, types.ErrorResponse{
+				Success: false,
+				Error:   "Product not found",
+			})
+			return
+		}
+		log.Printf("Error getting product: %v", err)
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Failed to retrieve product",
+		})
+		return
+	}
+
 	c.JSON(http.StatusOK, types.SuccessResponse{
 		Success: true,
-		Data:    map[string]string{"id": id},
-		Message: "Get product endpoint - to be implemented",
+		Data:    product,
 	})
 }
 
 func (s *Server) updateProduct(c *gin.Context) {
-	id := c.Param("id")
+	idStr := c.Param("id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid product ID",
+		})
+		return
+	}
+
+	var req types.UpdateProductRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid request format",
+		})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, types.ErrorResponse{
+			Success: false,
+			Error:   "User not authenticated",
+		})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid user ID format",
+		})
+		return
+	}
+
+	product, err := s.productModel.UpdateProduct(c.Request.Context(), id, &req, userIDStr)
+	if err != nil {
+		if err.Error() == "product not found or no permission to update" {
+			c.JSON(http.StatusNotFound, types.ErrorResponse{
+				Success: false,
+				Error:   "Product not found",
+			})
+			return
+		}
+		log.Printf("Error updating product: %v", err)
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Failed to update product",
+		})
+		return
+	}
+
 	c.JSON(http.StatusOK, types.SuccessResponse{
 		Success: true,
-		Data:    map[string]string{"id": id},
-		Message: "Update product endpoint - to be implemented",
+		Data:    product,
+		Message: "Product updated successfully",
 	})
 }
 
 func (s *Server) deleteProduct(c *gin.Context) {
-	id := c.Param("id")
+	idStr := c.Param("id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid product ID",
+		})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, types.ErrorResponse{
+			Success: false,
+			Error:   "User not authenticated",
+		})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid user ID format",
+		})
+		return
+	}
+
+	err = s.productModel.DeleteProduct(c.Request.Context(), id, userIDStr)
+	if err != nil {
+		if err.Error() == "product not found or no permission to delete" {
+			c.JSON(http.StatusNotFound, types.ErrorResponse{
+				Success: false,
+				Error:   "Product not found",
+			})
+			return
+		}
+		log.Printf("Error deleting product: %v", err)
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Failed to delete product",
+		})
+		return
+	}
+
 	c.JSON(http.StatusOK, types.SuccessResponse{
 		Success: true,
-		Data:    map[string]string{"id": id},
-		Message: "Delete product endpoint - to be implemented",
+		Message: "Product deleted successfully",
 	})
 }
 
 func (s *Server) searchProducts(c *gin.Context) {
 	ean := c.Query("ean")
+	if ean == "" {
+		c.JSON(http.StatusBadRequest, types.ErrorResponse{
+			Success: false,
+			Error:   "EAN parameter is required",
+		})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, types.ErrorResponse{
+			Success: false,
+			Error:   "User not authenticated",
+		})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Invalid user ID format",
+		})
+		return
+	}
+
+	products, err := s.productModel.SearchProductsByEAN(c.Request.Context(), ean, userIDStr)
+	if err != nil {
+		log.Printf("Error searching products: %v", err)
+		c.JSON(http.StatusInternalServerError, types.ErrorResponse{
+			Success: false,
+			Error:   "Failed to search products",
+		})
+		return
+	}
+
+	response := make([]types.Product, len(products))
+	for i, product := range products {
+		response[i] = *product
+	}
+
 	c.JSON(http.StatusOK, types.SuccessResponse{
 		Success: true,
-		Data:    map[string]string{"ean": ean},
-		Message: "Search products endpoint - to be implemented",
+		Data:    response,
 	})
 }
 
-// Start starts the HTTP server
 func (s *Server) Start() error {
 	log.Printf("Starting Product Service on %s", s.httpServer.Addr)
 	return s.httpServer.ListenAndServe()
 }
 
-// Shutdown gracefully shuts down the HTTP server
 func (s *Server) Shutdown(ctx context.Context) error {
 	log.Println("Shutting down Product Service...")
 	return s.httpServer.Shutdown(ctx)
