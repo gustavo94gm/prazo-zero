@@ -13,29 +13,24 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// RedisService handles Redis connections and caching operations
 type RedisService struct {
 	client *redis.Client
 	config *config.Config
 }
 
-// NewRedisService creates a new Redis service
 func NewRedisService(cfg *config.Config) (*RedisService, error) {
 	if cfg.RedisURL == "" {
 		log.Println("Redis URL not configured, skipping Redis initialization")
 		return &RedisService{config: cfg}, nil
 	}
 
-	// Parse Redis URL
 	opt, err := redis.ParseURL(cfg.RedisURL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse Redis URL: %v", err)
 	}
 
-	// Create Redis client
 	client := redis.NewClient(opt)
 
-	// Test the connection
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -51,7 +46,6 @@ func NewRedisService(cfg *config.Config) (*RedisService, error) {
 	}, nil
 }
 
-// CacheKey generates a cache key from SQL and arguments
 func (rs *RedisService) CacheKey(sql string, args []interface{}) string {
 	key := fmt.Sprintf("query:%s", sql)
 	if len(args) > 0 {
@@ -61,10 +55,9 @@ func (rs *RedisService) CacheKey(sql string, args []interface{}) string {
 	return key
 }
 
-// GetCachedQuery retrieves a cached query result
 func (rs *RedisService) GetCachedQuery(ctx context.Context, key string) (*types.QueryResponse, error) {
 	if rs.client == nil {
-		return nil, nil // Redis not configured
+		return nil, nil
 	}
 
 	start := time.Now()
@@ -72,7 +65,6 @@ func (rs *RedisService) GetCachedQuery(ctx context.Context, key string) (*types.
 	result, err := rs.client.Get(ctx, key).Result()
 	if err != nil {
 		if err == redis.Nil {
-			// Cache miss
 			return nil, nil
 		}
 		log.Printf("Redis get failed (took %v): %v", time.Since(start), err)
@@ -85,14 +77,17 @@ func (rs *RedisService) GetCachedQuery(ctx context.Context, key string) (*types.
 		return nil, err
 	}
 
-	log.Printf("Cache hit (took %v): %s", time.Since(start), key[:50])
+	truncatedKey := key
+	if len(key) > 50 {
+		truncatedKey = key[:50]
+	}
+	log.Printf("Cache hit (took %v): %s", time.Since(start), truncatedKey)
 	return &response, nil
 }
 
-// CacheQuery stores a query result in cache
 func (rs *RedisService) CacheQuery(ctx context.Context, key string, response *types.QueryResponse) error {
 	if rs.client == nil {
-		return nil // Redis not configured
+		return nil
 	}
 
 	start := time.Now()
@@ -108,14 +103,17 @@ func (rs *RedisService) CacheQuery(ctx context.Context, key string, response *ty
 		return err
 	}
 
-	log.Printf("Query cached (took %v): %s", time.Since(start), key[:50])
+	truncatedKey := key
+	if len(key) > 50 {
+		truncatedKey = key[:50]
+	}
+	log.Printf("Query cached (took %v): %s", time.Since(start), truncatedKey)
 	return nil
 }
 
-// InvalidatePattern invalidates all keys matching a pattern
 func (r *RedisService) InvalidatePattern(ctx context.Context, pattern string) error {
 	if r.client == nil {
-		return nil // Redis is optional
+		return nil
 	}
 
 	keys, err := r.client.Keys(ctx, pattern).Result()
@@ -130,7 +128,6 @@ func (r *RedisService) InvalidatePattern(ctx context.Context, pattern string) er
 	return nil
 }
 
-// Health returns Redis health status
 func (rs *RedisService) Health(ctx context.Context) (*types.RedisHealth, error) {
 	if rs.client == nil {
 		return &types.RedisHealth{
@@ -154,17 +151,15 @@ func (rs *RedisService) Health(ctx context.Context) (*types.RedisHealth, error) 
 	}, err
 }
 
-// FlushAll removes all cached entries (use with caution)
 func (rs *RedisService) FlushAll(ctx context.Context) error {
 	if rs.client == nil {
-		return nil // Redis not configured
+		return nil
 	}
 
 	log.Println("WARNING: Flushing all Redis cache")
 	return rs.client.FlushAll(ctx).Err()
 }
 
-// Close closes the Redis connection
 func (rs *RedisService) Close() error {
 	if rs.client != nil {
 		log.Println("Closing Redis connection")
@@ -173,7 +168,6 @@ func (rs *RedisService) Close() error {
 	return nil
 }
 
-// GetStats returns basic Redis statistics
 func (rs *RedisService) GetStats(ctx context.Context) (map[string]string, error) {
 	if rs.client == nil {
 		return map[string]string{"status": "disabled"}, nil
@@ -184,10 +178,9 @@ func (rs *RedisService) GetStats(ctx context.Context) (map[string]string, error)
 		return nil, err
 	}
 
-	// Parse basic info - simplified version
 	stats := map[string]string{
 		"status": "connected",
-		"info":   info[:100], // First 100 chars
+		"info":   info[:100],
 	}
 
 	return stats, nil

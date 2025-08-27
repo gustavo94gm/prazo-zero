@@ -1,24 +1,16 @@
-# Development Dockerfile with hot reload
-FROM golang:1.24-alpine
+FROM golang:1.25-alpine
 
-# Install necessary packages
 RUN apk add --no-cache git ca-certificates curl
 
-# Set the working directory
 WORKDIR /app
 
-# Copy go mod files first for better caching
 COPY go.mod go.sum ./
 
-# Download dependencies
 RUN go mod download
 
-# Expose the port
 EXPOSE 3002
 
-# Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:3002/health || exit 1
 
-# Run the application with go run for development (builds and runs automatically)
 CMD ["sh", "-c", "go build -o main ./cmd/main.go && ./main"]

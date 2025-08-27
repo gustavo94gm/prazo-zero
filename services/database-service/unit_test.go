@@ -7,7 +7,6 @@ import (
 )
 
 func TestTypes(t *testing.T) {
-	// Test QueryRequest JSON marshaling
 	t.Run("QueryRequest", func(t *testing.T) {
 		req := types.QueryRequest{
 			SQL:  "SELECT * FROM users WHERE id = $1",
@@ -23,7 +22,6 @@ func TestTypes(t *testing.T) {
 		}
 	})
 
-	// Test QueryResponse structure
 	t.Run("QueryResponse", func(t *testing.T) {
 		resp := types.QueryResponse{
 			Rows:    []map[string]interface{}{{"id": 1, "name": "test"}},
@@ -40,7 +38,6 @@ func TestTypes(t *testing.T) {
 		}
 	})
 
-	// Test ExecRequest structure
 	t.Run("ExecRequest", func(t *testing.T) {
 		req := types.ExecRequest{
 			SQL:  "INSERT INTO users (name) VALUES ($1)",
@@ -52,7 +49,6 @@ func TestTypes(t *testing.T) {
 		}
 	})
 
-	// Test TransactionRequest structure
 	t.Run("TransactionRequest", func(t *testing.T) {
 		req := types.TransactionRequest{
 			Statements: []types.Statement{
@@ -74,16 +70,13 @@ func TestTypes(t *testing.T) {
 }
 
 func TestConfigValidation(t *testing.T) {
-	// Test that our structure makes sense
 	t.Run("RequiredFields", func(t *testing.T) {
-		// These are the minimum fields needed for a query
 		req := types.QueryRequest{SQL: "SELECT 1"}
 		
 		if req.SQL == "" {
 			t.Error("SQL is required for queries")
 		}
 
-		// Args can be empty for queries without parameters
 		if req.Args == nil {
 			req.Args = []interface{}{}
 		}

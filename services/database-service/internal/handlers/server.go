@@ -15,7 +15,6 @@ import (
 	"database-service/pkg/types"
 )
 
-// Server represents the HTTP server
 type Server struct {
 	config          *config.Config
 	dbService       *services.DatabaseService
@@ -25,7 +24,6 @@ type Server struct {
 	startTime       time.Time
 }
 
-// NewServer creates a new HTTP server
 func NewServer(cfg *config.Config, dbService *services.DatabaseService, redisService *services.RedisService, tracingProvider *telemetry.TracingProvider) *Server {
 	return &Server{
 		config:          cfg,
@@ -36,14 +34,11 @@ func NewServer(cfg *config.Config, dbService *services.DatabaseService, redisSer
 	}
 }
 
-// Start starts the HTTP server
 func (s *Server) Start() error {
 	mux := http.NewServeMux()
 
-	// Register routes
 	s.registerRoutes(mux)
 
-	// Apply middleware
 	handler := middleware.LoggingMiddleware()(mux)
 	handler = middleware.CORSMiddleware()(handler)
 	handler = middleware.ContentTypeMiddleware()(handler)
@@ -62,29 +57,23 @@ func (s *Server) Start() error {
 	return s.server.ListenAndServe()
 }
 
-// Shutdown gracefully shuts down the server
 func (s *Server) Shutdown(ctx context.Context) error {
 	log.Println("Shutting down HTTP server...")
 	return s.server.Shutdown(ctx)
 }
 
-// registerRoutes registers all HTTP routes
 func (s *Server) registerRoutes(mux *http.ServeMux) {
-	// Health check
 	mux.HandleFunc("/", s.handleRoot)
 	mux.HandleFunc("/health", s.handleHealth)
 
-	// Database operations
 	mux.HandleFunc("/query", s.handleQuery)
 	mux.HandleFunc("/exec", s.handleExec)
 	mux.HandleFunc("/transaction", s.handleTransaction)
 
-	// Cache operations
 	mux.HandleFunc("/cache/invalidate", s.handleCacheInvalidate)
 	mux.HandleFunc("/cache/flush", s.handleCacheFlush)
 }
 
-// handleRoot returns basic service information
 func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -101,7 +90,6 @@ func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, response)
 }
 
-// handleHealth returns detailed health status
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -111,13 +99,10 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	// Check database health
 	dbHealth, poolStats, dbErr := s.dbService.Health(ctx)
 	
-	// Check Redis health
 	redisHealth, redisErr := s.redisService.Health(ctx)
 
-	// Determine overall status
 	overallStatus := "healthy"
 	checks := make(map[string]string)
 	
@@ -130,12 +115,10 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 
 	if redisErr != nil {
 		checks["redis"] = fmt.Sprintf("error: %v", redisErr)
-		// Redis errors don't make the service unhealthy since it's optional
 	} else {
 		checks["redis"] = "ok"
 	}
 
-	// Check tracing health
 	tracingHealth := types.TracingHealth{
 		Enabled: s.config.EnableTracing,
 		Status:  "disabled",
@@ -177,7 +160,6 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, response)
 }
 
-// handleQuery executes a SELECT query
 func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -198,7 +180,6 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	// Check cache first (for SELECT queries only)
 	var response *types.QueryResponse
 	var err error
 
@@ -207,13 +188,11 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		cachedResult, cacheErr := s.redisService.GetCachedQuery(ctx, cacheKey)
 		
 		if cacheErr == nil && cachedResult != nil {
-			// Cache hit
 			s.writeJSON(w, cachedResult)
 			return
 		}
 	}
 
-	// Execute query
 	response, err = s.dbService.Query(ctx, &req)
 	if err != nil {
 		log.Printf("Query execution error: %v", err)
@@ -221,19 +200,16 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Cache the result if it's a SELECT query and successful
 	if s.isSelectQuery(req.SQL) && response.Error == "" {
 		cacheKey := s.redisService.CacheKey(req.SQL, req.Args)
 		if err := s.redisService.CacheQuery(ctx, cacheKey, response); err != nil {
 			log.Printf("Failed to cache query result: %v", err)
-			// Don't fail the request due to cache error
 		}
 	}
 
 	s.writeJSON(w, response)
 }
 
-// handleExec executes an INSERT, UPDATE, or DELETE statement
 func (s *Server) handleExec(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -261,9 +237,7 @@ func (s *Server) handleExec(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Invalidate related cache entries if the operation was successful
 	if response.Error == "" {
-		// Invalidate cache for any queries that might be affected
 		if err := s.redisService.InvalidatePattern(ctx, "query:*"); err != nil {
 			log.Printf("Failed to invalidate cache: %v", err)
 		}
@@ -272,7 +246,6 @@ func (s *Server) handleExec(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, response)
 }
 
-// handleTransaction executes multiple statements in a transaction
 func (s *Server) handleTransaction(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -300,7 +273,6 @@ func (s *Server) handleTransaction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Invalidate cache if transaction was successful
 	if response.Error == "" {
 		if err := s.redisService.InvalidatePattern(ctx, "query:*"); err != nil {
 			log.Printf("Failed to invalidate cache: %v", err)
@@ -310,7 +282,6 @@ func (s *Server) handleTransaction(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, response)
 }
 
-// handleCacheInvalidate invalidates cache entries matching a pattern
 func (s *Server) handleCacheInvalidate(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -319,7 +290,7 @@ func (s *Server) handleCacheInvalidate(w http.ResponseWriter, r *http.Request) {
 
 	pattern := r.URL.Query().Get("pattern")
 	if pattern == "" {
-		pattern = "query:*" // Default pattern
+		pattern = "query:*"
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -340,7 +311,6 @@ func (s *Server) handleCacheInvalidate(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, response)
 }
 
-// handleCacheFlush flushes all cache entries
 func (s *Server) handleCacheFlush(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		s.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -364,13 +334,11 @@ func (s *Server) handleCacheFlush(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, response)
 }
 
-// isSelectQuery checks if a SQL statement is a SELECT query
 func (s *Server) isSelectQuery(sql string) bool {
 	trimmed := fmt.Sprintf("%.10s", sql)
 	return len(trimmed) >= 6 && (trimmed[:6] == "SELECT" || trimmed[:6] == "select")
 }
 
-// writeJSON writes a JSON response
 func (s *Server) writeJSON(w http.ResponseWriter, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(data); err != nil {
@@ -379,7 +347,6 @@ func (s *Server) writeJSON(w http.ResponseWriter, data interface{}) {
 	}
 }
 
-// writeError writes an error response
 func (s *Server) writeError(w http.ResponseWriter, message string, statusCode int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
