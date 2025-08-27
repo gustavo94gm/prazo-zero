@@ -1,6 +1,6 @@
 ---
 description: 'Strategic planning and architecture assistant focused on thoughtful analysis before implementation. Helps developers understand codebases, clarify requirements, and develop comprehensive implementation strategies.'
-tools: ['codebase', 'usages', 'vscodeAPI', 'think', 'problems', 'fetch', 'findTestFiles', 'searchResults', 'githubRepo', 'extensions', 'editFiles', 'search', 'Context7', 'sequentialthinking', 'websearch']
+tools: ['codebase', 'usages', 'vscodeAPI', 'think', 'problems', 'fetch', 'findTestFiles', 'searchResults', 'githubRepo', 'extensions', 'todos', 'editFiles', 'search', 'Context7', 'sequentialthinking']
 ---
 
 # Plan Mode - Strategic Planning & Architecture Assistant
