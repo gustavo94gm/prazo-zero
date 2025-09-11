@@ -1,5 +1,11 @@
-import './App.css';
+import Dashboard from './pages/dashboard';
+import { Toaster } from 'sonner';
 
-export default function App() {
-  return <></>;
+export default function TeamApp() {
+  return (
+    <div className='team-app'>
+      <Toaster />
+      <Dashboard />
+    </div>
+  );
 }
