@@ -2,84 +2,72 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
-	"github.com/joho/godotenv"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-
+	"product-service/internal/clients"
 	"product-service/internal/config"
 	"product-service/internal/handlers"
+	"product-service/internal/repository"
 	"product-service/internal/services"
-	"product-service/internal/telemetry"
+
+	"go.uber.org/zap"
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Printf("No .env file found or error loading .env file: %v", err)
-	}
+	logger, _ := zap.NewProduction()
+	defer logger.Sync()
 
 	cfg, err := config.LoadConfig()
 	if err != nil {
-		log.Fatalf("Failed to load configuration: %v", err)
+		logger.Fatal("Failed to load config", zap.Error(err))
 	}
 
-	var tp *sdktrace.TracerProvider
-	if cfg.EnableTracing && cfg.JaegerEndpoint != "" {
-		var err error
-		tp, err = telemetry.InitProvider(cfg.ServiceName, cfg.JaegerEndpoint)
-		if err != nil {
-			log.Printf("Warning: Failed to initialize tracing provider: %v", err)
-			log.Println("Product service will continue without tracing")
-			tp = sdktrace.NewTracerProvider()
-		} else {
-			defer func() {
-				if err := telemetry.Shutdown(tp); err != nil {
-					log.Printf("Failed to shutdown tracing provider: %v", err)
-				}
-			}()
-			log.Println("Tracing provider initialized successfully")
-		}
-	} else {
-		log.Println("Tracing disabled or no Jaeger endpoint configured")
-		tp = sdktrace.NewTracerProvider()
-	}
+	logger.Info("Using JWT Secret", zap.String("secret", cfg.JWTSecret))
 
-	databaseService := services.NewDatabaseService(cfg)
+	dbClient := clients.NewDatabaseClient(cfg)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if err := databaseService.HealthCheck(ctx); err != nil {
-		log.Printf("Warning: Database service health check failed: %v", err)
-		log.Println("Product service will continue but database operations may fail")
-	} else {
-		log.Println("Database service connection verified")
+
+	if !dbClient.IsHealthy(ctx) {
+		logger.Fatal("Failed to connect to database service", zap.String("url", cfg.DatabaseServiceURL))
 	}
 
-	server := handlers.NewServer(cfg, databaseService, tp)
+	logger.Info("Successfully connected to database service", zap.String("url", cfg.DatabaseServiceURL))
 
-	go func() {
-		log.Printf("Starting Product Service on %s:%s", cfg.Host, cfg.Port)
-		if err := server.Start(); err != nil {
-			log.Fatalf("Failed to start server: %v", err)
-		}
-	}()
+	productRepo := repository.NewProductRepository(dbClient)
+	productService := services.NewProductService(productRepo)
+
+	server := handlers.NewServer(cfg, logger, productService, dbClient)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "3003"
+	}
+
+	addr := fmt.Sprintf(":%s", port)
+	logger.Info("Starting product-service", zap.String("port", port))
+
+	httpServer := server.Start(addr)
+	logger.Info("Product service is running", zap.String("address", fmt.Sprintf("http://localhost%s", addr)))
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+
 	<-quit
+	logger.Info("Shutting down product service...")
 
-	log.Println("Shutting down Product Service...")
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer shutdownCancel()
 
-	ctx, cancel = context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-
-	if err := server.Shutdown(ctx); err != nil {
-		log.Printf("Server forced to shutdown: %v", err)
+	if err := httpServer.Shutdown(shutdownCtx); err != nil {
+		log.Fatalf("Server shutdown failed: %v", err)
 	}
 
-	log.Println("Product Service exited")
+	log.Println("Product service stopped gracefully")
 }

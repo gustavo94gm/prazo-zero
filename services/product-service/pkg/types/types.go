@@ -1,187 +1,186 @@
 package types
 
-type QueryRequest struct {
-	SQL  string        `json:"sql"`
-	Args []interface{} `json:"args,omitempty"`
-}
-
-type QueryResponse struct {
-	Rows    []map[string]interface{} `json:"rows,omitempty"`
-	Columns []string                 `json:"columns,omitempty"`
-	Error   string                   `json:"error,omitempty"`
-}
-
-type ExecuteRequest struct {
-	SQL  string        `json:"sql"`
-	Args []interface{} `json:"args,omitempty"`
-}
-
-type ExecuteResponse struct {
-	RowsAffected int64  `json:"rows_affected"`
-	Error        string `json:"error,omitempty"`
-}
-
-type TransactionStatement struct {
-	SQL  string        `json:"sql"`
-	Args []interface{} `json:"args,omitempty"`
-}
-
-type TransactionRequest struct {
-	Statements []TransactionStatement `json:"statements"`
-}
-
-type TransactionStatementResult struct {
-	RowsAffected int64                    `json:"rows_affected,omitempty"`
-	Rows         []map[string]interface{} `json:"rows,omitempty"`
-	Columns      []string                 `json:"columns,omitempty"`
-	Error        string                   `json:"error,omitempty"`
-}
-
-type TransactionResponse struct {
-	Results []TransactionStatementResult `json:"results,omitempty"`
-	Error   string                       `json:"error,omitempty"`
-}
-
-// Database Schema Types
-
-// Produto represents a product instance in app.produtos table
-type Produto struct {
-	ID                  int64  `json:"id"`                     // bigserial primary key
-	MercadoID           int64  `json:"mercado_id"`             // references app.mercados(id)
-	ProdutoEAN          string `json:"produto_ean"`            // references app.produtos_info(ean)
-	DataDeCadastro      string `json:"data_de_cadastro"`       // timestamptz
-	DataDeValidade      *string `json:"data_de_validade"`      // date (nullable)
-	Lote                *string `json:"lote"`                  // text (nullable)
-	QuantidadeEmEstoque int    `json:"quantidade_em_estoque"`  // int4 default 0
-}
-
-// ProdutoInfo represents product information in app.produtos_info table
-type ProdutoInfo struct {
-	EAN            string  `json:"ean"`              // text primary key
-	NomeDoProduto  string  `json:"nome_do_produto"`  // text not null
-	CreatedAt      string  `json:"created_at"`       // timestamptz
-	UpdatedAt      string  `json:"updated_at"`       // timestamptz
-	Peso           *float64 `json:"peso"`            // numeric (nullable)
-}
-
-// Mercado represents a market/store in app.mercados table
-type Mercado struct {
-	ID         int64  `json:"id"`          // bigserial primary key
-	Reference  string `json:"reference"`   // text unique
-	Name       string `json:"name"`        // text not null
-	APIKeyHash *string `json:"api_key_hash"` // text (nullable)
-	CreatedAt  string `json:"created_at"`  // timestamptz
-}
-
-// GestaoMercado represents user-market relationship in app.gestao_mercado table
-type GestaoMercado struct {
-	MercadoID    int64  `json:"mercado_id"`  // references app.mercados(id)
-	UsuarioID    string `json:"usuario_id"`  // references public."user"(id)
-	Verification *string `json:"verification"` // text (nullable)
-}
-
-// ProdutoLog represents operation logs in app.produtos_logs table
-type ProdutoLog struct {
-	ID           int64       `json:"id"`             // bigserial primary key
-	ProdutoID    int64       `json:"produto_id"`     // references app.produtos(id)
-	AutorID      *string     `json:"autor_id"`       // references public."user"(id) (nullable)
-	Operacao     string      `json:"operacao"`       // text not null
-	DadosAntigos interface{} `json:"dados_antigos"`  // jsonb (nullable)
-	DadosNovos   interface{} `json:"dados_novos"`    // jsonb (nullable)
-	CriadoEm     string      `json:"criado_em"`      // timestamptz
-}
-
-// Combined Product View (JOIN between produtos and produtos_info)
-type Product struct {
-	// From app.produtos
-	ID                  int64   `json:"id"`
-	MercadoID           int64   `json:"mercado_id"`
-	ProdutoEAN          string  `json:"produto_ean"`
-	DataDeCadastro      string  `json:"data_de_cadastro"`
-	DataDeValidade      *string `json:"data_de_validade"`
-	Lote                *string `json:"lote"`
-	QuantidadeEmEstoque int     `json:"quantidade_em_estoque"`
-	
-	// From app.produtos_info
-	NomeDoProduto string   `json:"nome_do_produto"`
-	Peso          *float64 `json:"peso"`
-	InfoCreatedAt string   `json:"info_created_at"`
-	InfoUpdatedAt string   `json:"info_updated_at"`
-}
-
-// Request/Response Types
-
-// CreateProductRequest represents a request to create a new product
-type CreateProductRequest struct {
-	MercadoID           int64    `json:"mercado_id" binding:"required"`
-	ProdutoEAN          string   `json:"produto_ean" binding:"required"`
-	NomeDoProduto       string   `json:"nome_do_produto" binding:"required"`
-	DataDeValidade      *string  `json:"data_de_validade"`
-	Lote                *string  `json:"lote"`
-	QuantidadeEmEstoque int      `json:"quantidade_em_estoque" binding:"min=0"`
-	Peso                *float64 `json:"peso"`
-}
-
-// UpdateProductRequest represents a request to update a product
-type UpdateProductRequest struct {
-	DataDeValidade      *string  `json:"data_de_validade,omitempty"`
-	Lote                *string  `json:"lote,omitempty"`
-	QuantidadeEmEstoque *int     `json:"quantidade_em_estoque,omitempty" binding:"omitempty,min=0"`
-	NomeDoProduto       *string  `json:"nome_do_produto,omitempty"`
-	Peso                *float64 `json:"peso,omitempty"`
-}
-
-// ProductsResponse represents a list of products response
-type ProductsResponse struct {
-	Products []Product `json:"products"`
-	Total    int       `json:"total"`
-	Page     int       `json:"page"`
-	Limit    int       `json:"limit"`
-}
-
-// Market Access and Context Types
-
-// UserMarketAccess represents the markets a user has access to
-type UserMarketAccess struct {
-	UserID   string   `json:"user_id"`
-	Markets  []int64  `json:"markets"`
-}
-
-// MarketContext represents the market context for operations
-type MarketContext struct {
-	UserID    string `json:"user_id"`
-	MercadoID int64  `json:"mercado_id"`
-}
-
-// LogOperationType represents the type of operation being logged
-type LogOperationType string
-
-const (
-	LogOperationCreate LogOperationType = "CREATE"
-	LogOperationUpdate LogOperationType = "UPDATE"
-	LogOperationDelete LogOperationType = "DELETE"
+import (
+	"time"
 )
 
-// API Response Types
-
-// SuccessResponse represents a successful API response
-type SuccessResponse struct {
+type APIResponse struct {
 	Success bool        `json:"success"`
 	Data    interface{} `json:"data,omitempty"`
+	Error   string      `json:"error,omitempty"`
 	Message string      `json:"message,omitempty"`
 }
 
-// ErrorResponse represents an error API response
 type ErrorResponse struct {
-	Success bool   `json:"success"`
 	Error   string `json:"error"`
-	Code    string `json:"code,omitempty"`
+	Code    int    `json:"code"`
+	Message string `json:"message"`
 }
 
-// HealthCheckResponse represents a health check response
-type HealthCheckResponse struct {
-	Status    string `json:"status"`
-	Service   string `json:"service"`
-	Version   string `json:"version"`
-	Timestamp string `json:"timestamp"`
+type PaginatedResponse struct {
+	Items      interface{} `json:"items"`
+	Page       int         `json:"page"`
+	PageSize   int         `json:"page_size"`
+	Total      int         `json:"total"`
+	TotalPages int         `json:"total_pages"`
+	HasNext    bool        `json:"has_next"`
+	HasPrev    bool        `json:"has_prev"`
+}
+
+type GlobalProduct struct {
+	EAN          string     `json:"ean" db:"ean"`
+	Name         string     `json:"name" db:"name"`
+	Brand        *string    `json:"brand" db:"brand"`
+	CategoryPath *string    `json:"category_path" db:"category_path"`
+	Weight       *float64   `json:"weight" db:"weight"`
+	Unit         string     `json:"unit" db:"unit"`
+	Description  *string    `json:"description" db:"description"`
+	ImageURL     *string    `json:"image_url" db:"image_url"`
+	CreatedAt    time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at" db:"updated_at"`
+}
+
+type CompanyProduct struct {
+	ID               string     `json:"id" db:"id"`
+	CompanyID        string     `json:"company_id" db:"company_id"`
+	EAN              string     `json:"ean" db:"ean"`
+	CustomName       *string    `json:"custom_name" db:"custom_name"`
+	CustomCategory   *string    `json:"custom_category" db:"custom_category"`
+	InternalCode     *string    `json:"internal_code" db:"internal_code"`
+	MinStockAlert    int        `json:"min_stock_alert" db:"min_stock_alert"`
+	MaxStockCapacity *int       `json:"max_stock_capacity" db:"max_stock_capacity"`
+	IsActive         bool       `json:"is_active" db:"is_active"`
+	CreatedAt        time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at" db:"updated_at"`
+}
+
+type StoreInventory struct {
+	ID                 string     `json:"id" db:"id"`
+	StoreID            string     `json:"store_id" db:"store_id"`
+	CompanyProductID   string     `json:"company_product_id" db:"company_product_id"`
+	BatchNumber        *string    `json:"batch_number" db:"batch_number"`
+	ExpiryDate         *time.Time `json:"expiry_date" db:"expiry_date"`
+	RegisteredDate     time.Time  `json:"registered_date" db:"registered_date"`
+	QuantityInStock    int        `json:"quantity_in_stock" db:"quantity_in_stock"`
+	QuantityReserved   int        `json:"quantity_reserved" db:"quantity_reserved"`
+	LocationInStore    *string    `json:"location_in_store" db:"location_in_store"`
+	SupplierInfo       *string    `json:"supplier_info" db:"supplier_info"`
+	Notes              *string    `json:"notes" db:"notes"`
+	CreatedAt          time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at" db:"updated_at"`
+}
+
+type Product struct {
+	// global_products
+	EAN          string  `json:"ean"`
+	Name         string  `json:"name"`
+	Brand        *string `json:"brand"`
+	CategoryPath *string `json:"category_path"`
+	Weight       *float64 `json:"weight"`
+	Unit         string  `json:"unit"`
+	Description  *string `json:"description"`
+	ImageURL     *string `json:"image_url"`
+	
+	// company_products
+	ID               string  `json:"id"`
+	CompanyID        string  `json:"company_id"`
+	CustomName       *string `json:"custom_name"`
+	CustomCategory   *string `json:"custom_category"`
+	InternalCode     *string `json:"internal_code"`
+	MinStockAlert    int     `json:"min_stock_alert"`
+	MaxStockCapacity *int    `json:"max_stock_capacity"`
+	IsActive         bool    `json:"is_active"`
+	
+	// store_inventory (aggregated)
+	TotalStock       int                `json:"total_stock"`
+	TotalReserved    int                `json:"total_reserved"`
+	StoreInventories []StoreInventory   `json:"store_inventories,omitempty"`
+	
+	DisplayName      string             `json:"display_name"`
+	Category         string             `json:"category"`
+	
+	CreatedAt        time.Time          `json:"created_at"`
+	UpdatedAt        time.Time          `json:"updated_at"`
+}
+
+type CreateProductRequest struct {
+	EAN              string  `json:"ean" binding:"required"`
+	Name             string  `json:"name" binding:"required"`
+	Brand            *string `json:"brand"`
+	CategoryPath     *string `json:"category_path"`
+	Weight           *float64 `json:"weight"`
+	Unit             string  `json:"unit"`
+	Description      *string `json:"description"`
+	ImageURL         *string `json:"image_url"`
+	CustomName       *string `json:"custom_name"`
+	CustomCategory   *string `json:"custom_category"`
+	InternalCode     *string `json:"internal_code"`
+	MinStockAlert    int     `json:"min_stock_alert"`
+	MaxStockCapacity *int    `json:"max_stock_capacity"`
+}
+
+type UpdateProductRequest struct {
+	Name             *string  `json:"name"`
+	Brand            *string  `json:"brand"`
+	CategoryPath     *string  `json:"category_path"`
+	Weight           *float64 `json:"weight"`
+	Unit             *string  `json:"unit"`
+	Description      *string  `json:"description"`
+	ImageURL         *string  `json:"image_url"`
+	CustomName       *string  `json:"custom_name"`
+	CustomCategory   *string  `json:"custom_category"`
+	InternalCode     *string  `json:"internal_code"`
+	MinStockAlert    *int     `json:"min_stock_alert"`
+	MaxStockCapacity *int     `json:"max_stock_capacity"`
+	IsActive         *bool    `json:"is_active"`
+}
+
+type ProductQueryParams struct {
+	Page         int    `form:"page" json:"page"`
+	PageSize     int    `form:"page_size" json:"page_size"`
+	Search       string `form:"search" json:"search"`
+	EAN          string `form:"ean" json:"ean"`
+	Category     string `form:"category" json:"category"`
+	Brand        string `form:"brand" json:"brand"`
+	InternalCode string `form:"internal_code" json:"internal_code"`
+	IsActive     *bool  `form:"is_active" json:"is_active"`
+	WithStock    bool   `form:"with_stock" json:"with_stock"`
+	StoreID      string `form:"store_id" json:"store_id"`
+}
+
+type UpdateInventoryRequest struct {
+	BatchNumber        *string    `json:"batch_number"`
+	ExpiryDate         *time.Time `json:"expiry_date"`
+	QuantityInStock    *int       `json:"quantity_in_stock"`
+	QuantityReserved   *int       `json:"quantity_reserved"`
+	LocationInStore    *string    `json:"location_in_store"`
+	SupplierInfo       *string    `json:"supplier_info"`
+	Notes              *string    `json:"notes"`
+}
+
+type QueryRequest struct {
+	SQL  string        `json:"sql"`
+	Args []interface{} `json:"args"`
+}
+
+type QueryResponse struct {
+	Rows    []map[string]interface{} `json:"rows"`
+	Columns []string                 `json:"columns"`
+	Error   string                   `json:"error,omitempty"`
+}
+
+type AuthContext struct {
+	UserID    string `json:"user_id"`
+	CompanyID string `json:"company_id"`
+	MemberID  string `json:"member_id"`
+	Email     string `json:"email"`
+}
+
+type HealthResponse struct {
+	Status      string            `json:"status"`
+	Version     string            `json:"version"`
+	Timestamp   time.Time         `json:"timestamp"`
+	Uptime      string            `json:"uptime"`
+	Environment string            `json:"environment"`
+	Services    map[string]string `json:"services"`
 }
