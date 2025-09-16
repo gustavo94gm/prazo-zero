@@ -24,6 +24,26 @@ type MagicLinkRequest struct {
 	Email string `json:"email" binding:"required,email"`
 }
 
+type CheckEmailRequest struct {
+	Email string `json:"email" binding:"required,email"`
+}
+
+func (h *AuthHandler) CheckEmail(c *gin.Context) {
+	var req CheckEmailRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	exists, err := h.authService.CheckUserByEmail(c.Request.Context(), req.Email)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to check email"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"exists": exists})
+}
+
 func (h *AuthHandler) GenerateMagicLink(c *gin.Context) {
 	var req MagicLinkRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

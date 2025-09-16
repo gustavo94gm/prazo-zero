@@ -45,3 +45,11 @@ func (r *GormUserRepository) CreateUser(ctx context.Context, user *domain.User) 
 	}
 	return user, nil
 }
+
+func (r *GormUserRepository) CheckUserByEmail(ctx context.Context, email string) (bool, error) {
+	var count int64
+	if err := r.db.WithContext(ctx).Model(&domain.User{}).Where("email = ?", email).Count(&count).Error; err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}

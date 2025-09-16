@@ -10,6 +10,7 @@ type UserRepository interface {
 	FindUserByEmail(ctx context.Context, email string) (*domain.User, error)
 	FindUserByID(ctx context.Context, id string) (*domain.User, error)
 	CreateUser(ctx context.Context, user *domain.User) (*domain.User, error)
+	CheckUserByEmail(ctx context.Context, email string) (bool, error)
 }
 
 type AuthTokenRepository interface {
@@ -31,6 +32,7 @@ type AuthService interface {
 	VerifyMagicLink(ctx context.Context, token string) (*domain.User, error)
 	GenerateOTP(ctx context.Context, email string) error
 	VerifyOTP(ctx context.Context, email, otp string) (*domain.User, error)
+	CheckUserByEmail(ctx context.Context, email string) (bool, error)
 }
 
 type JWTService interface {

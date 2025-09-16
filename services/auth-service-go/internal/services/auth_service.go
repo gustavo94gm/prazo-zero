@@ -138,6 +138,10 @@ func (s *AuthServiceImpl) VerifyOTP(ctx context.Context, email, otp string) (*do
 	return user, nil
 }
 
+func (s *AuthServiceImpl) CheckUserByEmail(ctx context.Context, email string) (bool, error) {
+	return s.userRepo.CheckUserByEmail(ctx, email)
+}
+
 func (s *AuthServiceImpl) findOrCreateUser(ctx context.Context, email, name, avatarURL, provider, providerID string) (*domain.User, error) {
 	user, err := s.userRepo.FindUserByEmail(ctx, email)
 	if err != nil {

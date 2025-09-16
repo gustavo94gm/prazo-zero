@@ -66,6 +66,8 @@ func main() {
 		auth.GET("/google/login", oauthHandler.GoogleLogin)
 		auth.GET("/google/callback", oauthHandler.GoogleCallback)
 
+		auth.POST("/check-email", authHandler.CheckEmail)
+
 		auth.POST("/magic-link", authHandler.GenerateMagicLink)
 		auth.GET("/magic-link/callback", authHandler.VerifyMagicLink)
 

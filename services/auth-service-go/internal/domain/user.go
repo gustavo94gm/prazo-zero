@@ -17,6 +17,10 @@ type User struct {
 	UpdatedAt  time.Time
 }
 
+func (User) TableName() string {
+	return "auth.users"
+}
+
 type AuthToken struct {
 	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()"`
 	Email     string    `gorm:"size:255;not null"`
@@ -29,6 +33,10 @@ type AuthToken struct {
 	UpdatedAt time.Time
 }
 
+func (AuthToken) TableName() string {
+	return "auth.auth_tokens"
+}
+
 type RefreshToken struct {
 	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()"`
 	UserID    uuid.UUID `gorm:"type:uuid;not null;index"`
@@ -37,4 +45,8 @@ type RefreshToken struct {
 	Used      bool      `gorm:"default:false"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
+}
+
+func (RefreshToken) TableName() string {
+	return "auth.refresh_tokens"
 }
