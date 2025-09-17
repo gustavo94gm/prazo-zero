@@ -9,7 +9,11 @@ import LoginMethodSelector from './LoginMethodSelector';
 
 type SupportedProvider = 'google';
 
-export default function SignInForm() {
+interface SignInFormProps {
+  setActiveTab: (tab: 'signin' | 'signup') => void;
+}
+
+export default function SignInForm({ setActiveTab }: SignInFormProps) {
   const [loading, setLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState<'email' | 'method'>('email');
   const [userEmail, setUserEmail] = useState('');
@@ -70,7 +74,10 @@ export default function SignInForm() {
       </div>
 
       {currentStep === 'email' ? (
-        <EmailLoginForm onEmailSubmitted={handleEmailSubmitted} />
+        <EmailLoginForm
+          onEmailSubmitted={handleEmailSubmitted}
+          setActiveTab={setActiveTab}
+        />
       ) : (
         <LoginMethodSelector email={userEmail} onBack={handleBackToEmail} />
       )}

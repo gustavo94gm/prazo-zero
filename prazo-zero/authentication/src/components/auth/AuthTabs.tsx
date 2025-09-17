@@ -34,7 +34,7 @@ export default function AuthTabs() {
         </TabsList>
 
         <TabsContent value='signin' className='mt-6'>
-          <SignInForm />
+          <SignInForm setActiveTab={setActiveTab} />
         </TabsContent>
 
         <TabsContent value='signup' className='mt-6'>

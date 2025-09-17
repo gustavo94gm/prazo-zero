@@ -86,7 +86,7 @@ export default function VerifyOTPPage() {
 
         setTimeout(() => {
           const inventoryUrl =
-            import.meta.env.VITE_INVENTORY_URL || '/inventory';
+            import.meta.env.VITE_SIDEBAR_URL || '/';
           window.location.href = inventoryUrl;
         }, 1500);
       } else {

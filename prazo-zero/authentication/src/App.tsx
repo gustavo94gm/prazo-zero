@@ -20,7 +20,7 @@ function App() {
       if (oauthPending && authClient.isAuthenticated()) {
         localStorage.removeItem('oauth_redirect_pending');
 
-        const inventoryUrl = import.meta.env.VITE_INVENTORY_URL || '/inventory';
+        const inventoryUrl = import.meta.env.VITE_SIDEBAR_URL || '/';
         window.location.href = inventoryUrl;
       }
     };

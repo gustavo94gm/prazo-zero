@@ -26,7 +26,7 @@ export default function VerifyMagicLinkPage() {
         toast.success('Login realizado com sucesso!');
 
         setTimeout(() => {
-          const inventoryUrl = import.meta.env.VITE_INVENTORY_URL || '/';
+          const inventoryUrl = import.meta.env.VITE_SIDEBAR_URL || '/';
           window.location.href = inventoryUrl;
         }, 1500);
       } else {
