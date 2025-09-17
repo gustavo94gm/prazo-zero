@@ -45,6 +45,9 @@ RUN echo 'root = "."' > .air.toml && \
     echo '  stop_on_root = false' >> .air.toml
 
 EXPOSE 8080
+EXPOSE 6831/udp
+EXPOSE 6832/udp
+EXPOSE 5778/tcp
 
 CMD ["air", "-c", ".air.toml"]
 

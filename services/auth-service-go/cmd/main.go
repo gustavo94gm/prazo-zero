@@ -9,8 +9,11 @@ import (
 	"auth-service-go/internal/middleware"
 	"auth-service-go/internal/repositories"
 	"auth-service-go/internal/services"
+	"auth-service-go/internal/telemetry"
+	"context"
 
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 	"go.uber.org/zap"
 )
 
@@ -19,6 +22,16 @@ func main() {
 	if err != nil {
 		log.Fatalf("could not load config: %v", err)
 	}
+
+	tp, err := telemetry.InitTracer(&cfg)
+	if err != nil {
+		log.Fatalf("could not initialize tracer: %v", err)
+	}
+	defer func() {
+		if err := tp.Shutdown(context.Background()); err != nil {
+			log.Printf("Error shutting down tracer provider: %v", err)
+		}
+	}()
 
 	log.Printf("Auth Service - Usando JWT Secret: %s", cfg.JWTSecret)
 
@@ -52,6 +65,7 @@ func main() {
 	sessionHandler := handlers.NewSessionHandler(userRepo, jwtService)
 
 	r := gin.New()
+	r.Use(otelgin.Middleware("auth-service-tracer"))
 	r.Use(middleware.LoggingMiddleware(logger))
 	r.Use(gin.Recovery())
 	r.Use(middleware.CORSMiddleware())

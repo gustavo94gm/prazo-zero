@@ -20,6 +20,10 @@ type Config struct {
 	ResendFromEmail          string        `mapstructure:"RESEND_FROM_EMAIL"`
 	AppName                  string        `mapstructure:"APP_NAME"`
 	AppURL                   string        `mapstructure:"APP_URL"`
+	JaegerAgentHost          string        `mapstructure:"JAEGER_AGENT_HOST"`
+	JaegerAgentPort          string        `mapstructure:"JAEGER_AGENT_PORT"`
+	JaegerSamplerType        string        `mapstructure:"JAEGER_SAMPLER_TYPE"`
+	JaegerSamplerParam       float64       `mapstructure:"JAEGER_SAMPLER_PARAM"`
 }
 
 func LoadConfig(path string) (config Config, err error) {

@@ -15,5 +15,8 @@ FROM alpine:latest
 COPY --from=builder /app/auth-service-go .
 
 EXPOSE 8081
+EXPOSE 6831/udp
+EXPOSE 6832/udp
+EXPOSE 5778/tcp
 
 CMD ["./auth-service-go"]

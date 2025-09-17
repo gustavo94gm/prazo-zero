@@ -12,6 +12,8 @@ import (
 	"auth-service-go/internal/domain"
 	"auth-service-go/internal/ports"
 
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -19,6 +21,7 @@ type AuthServiceImpl struct {
 	userRepo  ports.UserRepository
 	tokenRepo ports.AuthTokenRepository
 	emailSvc  ports.EmailService
+	tracer    trace.Tracer
 }
 
 func NewAuthService(userRepo ports.UserRepository, tokenRepo ports.AuthTokenRepository, emailSvc ports.EmailService) *AuthServiceImpl {
@@ -26,10 +29,14 @@ func NewAuthService(userRepo ports.UserRepository, tokenRepo ports.AuthTokenRepo
 		userRepo:  userRepo,
 		tokenRepo: tokenRepo,
 		emailSvc:  emailSvc,
+		tracer:    otel.Tracer("auth-service"),
 	}
 }
 
 func (s *AuthServiceImpl) GenerateMagicLink(ctx context.Context, email string) error {
+	ctx, span := s.tracer.Start(ctx, "AuthService.GenerateMagicLink")
+	defer span.End()
+
 	token, err := generateSecureToken(32)
 	if err != nil {
 		return fmt.Errorf("failed to generate magic link token: %w", err)
@@ -59,8 +66,11 @@ func (s *AuthServiceImpl) GenerateMagicLink(ctx context.Context, email string) e
 }
 
 func (s *AuthServiceImpl) VerifyMagicLink(ctx context.Context, token string) (*domain.User, error) {
+	ctx, span := s.tracer.Start(ctx, "AuthService.VerifyMagicLink")
+	defer span.End()
+
 	lookupKey := generateLookupKey(token)
-	
+
 	authToken, err := s.tokenRepo.FindAuthTokenByLookupKey(ctx, lookupKey)
 	if err != nil {
 		return nil, fmt.Errorf("invalid or expired magic link: %w", err)
@@ -83,6 +93,9 @@ func (s *AuthServiceImpl) VerifyMagicLink(ctx context.Context, token string) (*d
 }
 
 func (s *AuthServiceImpl) GenerateOTP(ctx context.Context, email string) error {
+	ctx, span := s.tracer.Start(ctx, "AuthService.GenerateOTP")
+	defer span.End()
+
 	otp, err := generateNumericToken(6)
 	if err != nil {
 		return fmt.Errorf("failed to generate OTP: %w", err)
@@ -111,8 +124,11 @@ func (s *AuthServiceImpl) GenerateOTP(ctx context.Context, email string) error {
 }
 
 func (s *AuthServiceImpl) VerifyOTP(ctx context.Context, email, otp string) (*domain.User, error) {
+	ctx, span := s.tracer.Start(ctx, "AuthService.VerifyOTP")
+	defer span.End()
+
 	lookupKey := generateLookupKey(otp)
-	
+
 	authToken, err := s.tokenRepo.FindAuthTokenByLookupKey(ctx, lookupKey)
 	if err != nil {
 		return nil, fmt.Errorf("invalid or expired OTP: %w", err)
@@ -139,10 +155,16 @@ func (s *AuthServiceImpl) VerifyOTP(ctx context.Context, email, otp string) (*do
 }
 
 func (s *AuthServiceImpl) CheckUserByEmail(ctx context.Context, email string) (bool, error) {
+	ctx, span := s.tracer.Start(ctx, "AuthService.CheckUserByEmail")
+	defer span.End()
+
 	return s.userRepo.CheckUserByEmail(ctx, email)
 }
 
 func (s *AuthServiceImpl) findOrCreateUser(ctx context.Context, email, name, avatarURL, provider, providerID string) (*domain.User, error) {
+	ctx, span := s.tracer.Start(ctx, "AuthService.findOrCreateUser")
+	defer span.End()
+
 	user, err := s.userRepo.FindUserByEmail(ctx, email)
 	if err != nil {
 		return nil, fmt.Errorf("failed to search for user: %w", err)
