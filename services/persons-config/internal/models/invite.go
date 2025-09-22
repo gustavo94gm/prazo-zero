@@ -19,5 +19,5 @@ type CompanyInvite struct {
 }
 
 func (CompanyInvite) TableName() string {
-	return "company_invites"
+	return "tenants.company_invites"
 }

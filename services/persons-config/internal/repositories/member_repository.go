@@ -22,7 +22,7 @@ func (r *MemberRepository) List(ctx context.Context, companyID string, page, lim
 	offset := (page - 1) * limit
 	query := `
 		SELECT id, company_id, user_id, email, display_name, status, joined_at, invited_by, invited_at, created_at, updated_at
-		FROM company_members
+		FROM tenants.company_members
 		WHERE company_id = $1
 	`
 	args := []interface{}{companyID}
@@ -55,7 +55,7 @@ func (r *MemberRepository) List(ctx context.Context, companyID string, page, lim
 
 func (r *MemberRepository) Create(ctx context.Context, member *models.CompanyMember) error {
 	query := `
-		INSERT INTO company_members (company_id, user_id, email, display_name, status, joined_at, invited_by, invited_at)
+		INSERT INTO tenants.company_members (company_id, user_id, email, display_name, status, joined_at, invited_by, invited_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 	`
 	_, err := r.dbClient.Exec(ctx, query, member.CompanyID, member.UserID, member.Email, member.DisplayName, member.Status, member.JoinedAt, member.InvitedBy, member.InvitedAt)
@@ -68,7 +68,7 @@ func (r *MemberRepository) Create(ctx context.Context, member *models.CompanyMem
 func (r *MemberRepository) GetByID(ctx context.Context, id string) (*models.CompanyMember, error) {
 	query := `
 		SELECT id, company_id, user_id, email, display_name, status, joined_at, invited_by, invited_at, created_at, updated_at
-		FROM company_members
+		FROM tenants.company_members
 		WHERE id = $1
 	`
 	var member models.CompanyMember
@@ -85,7 +85,7 @@ func (r *MemberRepository) GetByID(ctx context.Context, id string) (*models.Comp
 func (r *MemberRepository) GetByUserIDAndCompany(ctx context.Context, userID, companyID string) (*models.CompanyMember, error) {
 	query := `
 		SELECT id, company_id, user_id, email, display_name, status, joined_at, invited_by, invited_at, created_at, updated_at
-		FROM company_members
+		FROM tenants.company_members
 		WHERE user_id = $1 AND company_id = $2
 	`
 	var member models.CompanyMember
@@ -101,7 +101,7 @@ func (r *MemberRepository) GetByUserIDAndCompany(ctx context.Context, userID, co
 
 func (r *MemberRepository) Update(ctx context.Context, member *models.CompanyMember) error {
 	query := `
-		UPDATE company_members
+		UPDATE tenants.company_members
 		SET display_name = $1, status = $2, updated_at = $3
 		WHERE id = $4
 	`
@@ -114,7 +114,7 @@ func (r *MemberRepository) Update(ctx context.Context, member *models.CompanyMem
 }
 
 func (r *MemberRepository) Delete(ctx context.Context, id string) error {
-	query := `DELETE FROM company_members WHERE id = $1`
+	query := `DELETE FROM tenants.company_members WHERE id = $1`
 	_, err := r.dbClient.Exec(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete member: %w", err)
@@ -123,7 +123,7 @@ func (r *MemberRepository) Delete(ctx context.Context, id string) error {
 }
 
 func (r *MemberRepository) Count(ctx context.Context, companyID string, search string) (int64, error) {
-	query := `SELECT COUNT(*) FROM company_members WHERE company_id = $1`
+	query := `SELECT COUNT(*) FROM tenants.company_members WHERE company_id = $1`
 	args := []interface{}{companyID}
 
 	if search != "" {

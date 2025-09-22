@@ -19,7 +19,7 @@ func NewInviteRepository(dbClient *DatabaseClient) *InviteRepository {
 
 func (r *InviteRepository) Create(ctx context.Context, invite *models.CompanyInvite) error {
 	query := `
-		INSERT INTO company_invites (company_id, email, invited_by, invite_token, status, expires_at)
+		INSERT INTO tenants.company_invites (company_id, email, invited_by, invite_token, status, expires_at)
 		VALUES ($1, $2, $3, $4, $5, $6)
 		RETURNING id, created_at
 	`
@@ -34,7 +34,7 @@ func (r *InviteRepository) List(ctx context.Context, companyID string, page, lim
 	offset := (page - 1) * limit
 	query := `
 		SELECT id, company_id, email, invited_by, invite_token, status, expires_at, accepted_at, created_at
-		FROM company_invites
+		FROM tenants.company_invites
 		WHERE company_id = $1
 	`
 	args := []interface{}{companyID}
@@ -72,7 +72,7 @@ func (r *InviteRepository) List(ctx context.Context, companyID string, page, lim
 func (r *InviteRepository) GetByID(ctx context.Context, id string) (*models.CompanyInvite, error) {
 	query := `
 		SELECT id, company_id, email, invited_by, invite_token, status, expires_at, accepted_at, created_at
-		FROM company_invites
+		FROM tenants.company_invites
 		WHERE id = $1
 	`
 	var invite models.CompanyInvite
@@ -93,7 +93,7 @@ func (r *InviteRepository) GetByID(ctx context.Context, id string) (*models.Comp
 func (r *InviteRepository) GetByToken(ctx context.Context, token string) (*models.CompanyInvite, error) {
 	query := `
 		SELECT id, company_id, email, invited_by, invite_token, status, expires_at, accepted_at, created_at
-		FROM company_invites
+		FROM tenants.company_invites
 		WHERE invite_token = $1
 	`
 	var invite models.CompanyInvite
@@ -113,7 +113,7 @@ func (r *InviteRepository) GetByToken(ctx context.Context, token string) (*model
 
 func (r *InviteRepository) Update(ctx context.Context, invite *models.CompanyInvite) error {
 	query := `
-		UPDATE company_invites
+		UPDATE tenants.company_invites
 		SET status = $1, accepted_at = $2
 		WHERE id = $3
 	`
@@ -125,7 +125,7 @@ func (r *InviteRepository) Update(ctx context.Context, invite *models.CompanyInv
 }
 
 func (r *InviteRepository) Delete(ctx context.Context, id string) error {
-	query := `DELETE FROM company_invites WHERE id = $1`
+	query := `DELETE FROM tenants.company_invites WHERE id = $1`
 	_, err := r.dbClient.Exec(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete invite: %w", err)
@@ -134,7 +134,7 @@ func (r *InviteRepository) Delete(ctx context.Context, id string) error {
 }
 
 func (r *InviteRepository) Count(ctx context.Context, companyID string, status string) (int64, error) {
-	query := `SELECT COUNT(*) FROM company_invites WHERE company_id = $1`
+	query := `SELECT COUNT(*) FROM tenants.company_invites WHERE company_id = $1`
 	args := []interface{}{companyID}
 
 	if status != "" {

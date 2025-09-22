@@ -23,7 +23,7 @@ func (r *CompanyRepository) List(ctx context.Context, userID string, page, limit
 	offset := (page - 1) * limit
 	query := `
 		SELECT id, name, owner_id, status, settings, created_at, updated_at
-		FROM companies
+		FROM tenants.companies
 		WHERE owner_id = $1
 	`
 	args := []interface{}{userID}
@@ -60,7 +60,7 @@ func (r *CompanyRepository) List(ctx context.Context, userID string, page, limit
 
 func (r *CompanyRepository) Create(ctx context.Context, company *models.Company) error {
 	query := `
-		INSERT INTO companies (name, owner_id, status, settings)
+		INSERT INTO tenants.companies (name, owner_id, status, settings)
 		VALUES ($1, $2, $3, $4)
 		RETURNING id, created_at, updated_at
 	`
@@ -74,7 +74,7 @@ func (r *CompanyRepository) Create(ctx context.Context, company *models.Company)
 func (r *CompanyRepository) GetByID(ctx context.Context, id string) (*models.Company, error) {
 	query := `
 		SELECT id, name, owner_id, status, settings, created_at, updated_at
-		FROM companies
+		FROM tenants.companies
 		WHERE id = $1
 	`
 	var company models.Company
@@ -94,7 +94,7 @@ func (r *CompanyRepository) GetByID(ctx context.Context, id string) (*models.Com
 
 func (r *CompanyRepository) Update(ctx context.Context, company *models.Company) error {
 	query := `
-		UPDATE companies
+		UPDATE tenants.companies
 		SET name = $1, status = $2, settings = $3, updated_at = $4
 		WHERE id = $5
 	`
@@ -107,7 +107,7 @@ func (r *CompanyRepository) Update(ctx context.Context, company *models.Company)
 }
 
 func (r *CompanyRepository) Delete(ctx context.Context, id string) error {
-	query := `DELETE FROM companies WHERE id = $1`
+	query := `DELETE FROM tenants.companies WHERE id = $1`
 	_, err := r.dbClient.Exec(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete company: %w", err)
@@ -116,7 +116,7 @@ func (r *CompanyRepository) Delete(ctx context.Context, id string) error {
 }
 
 func (r *CompanyRepository) Count(ctx context.Context, userID string, search string) (int64, error) {
-	query := `SELECT COUNT(*) FROM companies WHERE owner_id = $1`
+	query := `SELECT COUNT(*) FROM tenants.companies WHERE owner_id = $1`
 	args := []interface{}{userID}
 
 	if search != "" {
