@@ -1,44 +1,53 @@
+export interface SessionData {
+  userId: string;
+  email: string;
+  role: string;
+  firstName?: string;
+  lastName?: string;
+  expiresAt: number; // Unix timestamp
+  issuedAt: number; // Unix timestamp
+  sessionId: string;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  avatar?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Session {
+  token: string;
+  refreshToken: string;
+  expiresAt: Date;
+  createdAt: Date;
+  lastActivity: Date;
+  ipAddress?: string;
+  userAgent?: string;
+}
+
 export interface UserSession {
-  user: {
-    id: string;
-    email: string;
-    name: string;
-    emailVerified: boolean;
-    avatar?: string;
-    createdAt: Date;
-    updatedAt: Date;
-  };
-
-  company: {
-    id: string;
-    name: string;
-    slug: string;
-    logo?: string;
-    settings: {
-      timezone: string;
-      locale: string;
-    };
-  };
-
-  preferences: {
-    theme: 'light' | 'dark' | 'system';
-    language: 'pt-BR' | 'en-US';
-    notifications: {
-      email: boolean;
-    };
-  };
-
-  session: {
-    token: string;
-    refreshToken: string;
-    expiresAt: Date;
-    createdAt: Date;
-    lastActivity: Date;
-    ipAddress?: string;
-    userAgent?: string;
-  };
-
+  user: User;
+  company: any;
+  preferences: any;
+  session: Session;
   permissions: string[];
 }
 
-export type UserPreferences = UserSession['preferences'];
+export interface CookieOptions {
+  domain?: string;
+  path?: string;
+  secure?: boolean;
+  httpOnly?: boolean;
+  sameSite?: 'lax' | 'strict' | 'none';
+  maxAge?: number;
+  expires?: Date;
+}
+
+export interface SessionConfig {
+  cookieName: string;
+  cookieOptions: CookieOptions;
+}
