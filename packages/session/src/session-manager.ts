@@ -209,16 +209,16 @@ export class SessionManager {
         name: this.getUserFullName() || sessionData.userId,
         emailVerified: true,
         createdAt: new Date(sessionData.issuedAt * 1000).toISOString(),
-        updatedAt: new Date(sessionData.issuedAt * 100).toISOString(),
+        updatedAt: new Date(sessionData.issuedAt * 1000).toISOString(),
       },
       company: null,
       preferences: {},
       session: {
-        token: '',
+        token: sessionData.accessToken || '',
         refreshToken: '',
         expiresAt: new Date(sessionData.expiresAt * 1000),
-        createdAt: new Date(sessionData.issuedAt * 100),
-        lastActivity: new Date(sessionData.issuedAt * 100),
+        createdAt: new Date(sessionData.issuedAt * 1000),
+        lastActivity: new Date(sessionData.issuedAt * 1000),
       },
       permissions: [],
     };
@@ -239,9 +239,7 @@ export class SessionManager {
       return {};
     }
 
-    // Attempt to get the access token from a separate cookie or storage
-    // The access_token is typically stored separately from session data for security reasons
-    const accessToken = this.getAccessToken();
+    const accessToken = sessionData.accessToken;
 
     const headers: Record<string, string> = {};
 
@@ -250,23 +248,5 @@ export class SessionManager {
     }
 
     return headers;
-  }
-
-  /**
-   * Get access token from storage
-   * In a real implementation, the access token might be stored in a separate secure cookie
-   * or in memory, depending on security requirements
-   */
-  private getAccessToken(): string | null {
-    // Try to get access token from a separate cookie
-    if (typeof document !== 'undefined') {
-      const tokenCookie = getBrowserCookie('access_token');
-      if (tokenCookie) {
-        return tokenCookie;
-      }
-    }
-
-    // If not found in cookie, return null
-    return null;
   }
 }

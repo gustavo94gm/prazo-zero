@@ -4,6 +4,7 @@ export interface SessionData {
   role: string;
   firstName?: string;
   lastName?: string;
+  accessToken?: string;
   expiresAt: number; // Unix timestamp
   issuedAt: number; // Unix timestamp
   sessionId: string;
