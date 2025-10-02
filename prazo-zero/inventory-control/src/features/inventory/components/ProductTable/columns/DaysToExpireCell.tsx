@@ -1,0 +1,45 @@
+import type { Product } from '@/features/inventory/types';
+import { Badge } from '@/shared/components/ui/badge';
+import type { BadgeProps } from '@/shared/components/ui/badge';
+import { calculateDaysUntilExpiration } from '@/shared/utils/';
+import { useExpiryDateStore } from '@/features/inventory/store/expiry-date';
+
+interface DaysToExpireCellProps {
+  product: Product;
+}
+
+export function DaysToExpireCell({ product }: DaysToExpireCellProps) {
+  const { getExpiryDate } = useExpiryDateStore();
+
+  const savedDate = getExpiryDate(product.id);
+
+  if (!savedDate) {
+    return <span className='text-muted-foreground italic'>—</span>;
+  }
+
+  const days = calculateDaysUntilExpiration(savedDate);
+
+  let variant: BadgeProps['variant'] = 'product_expired_date_ok';
+  let text = '';
+
+  if (days < 0) {
+    const d = Math.abs(days);
+    variant = 'product_expired_date_danger';
+    text = d === 1 ? `Produto vencido a 1 dia` : `Produto vencido a ${d} dias`;
+  } else if (days === 0) {
+    variant = 'product_expired_date_danger';
+    text = 'Vence hoje';
+  } else {
+    if (days <= 7) {
+      variant = 'product_expired_date_danger';
+    } else if (days <= 15) {
+      variant = 'product_expired_date_warning';
+    } else {
+      variant = 'product_expired_date_ok';
+    }
+
+    text = days === 1 ? `Vence em 1 dia` : `Vence em ${days} dias`;
+  }
+
+  return <Badge variant={variant}>{text}</Badge>;
+}

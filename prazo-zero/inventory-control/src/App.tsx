@@ -1,13 +1,8 @@
-import { RealtimeDataTable } from './components/RealtimeDataTable';
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { InventoryPage } from '@/features/inventory/components';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@prazo-zero/auth-sdk';
-import { authClient } from './lib/auth-client';
+import { authClient } from '@/lib/auth-client';
 
-// Create a fallback QueryClient for when running standalone
 const fallbackQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -20,30 +15,17 @@ const fallbackQueryClient = new QueryClient({
 function InventoryControlContent() {
   return (
     <div>
-      <div>
-        <h1 className='text-3xl font-bold'>Controle de Inventário</h1>
-        <p className='text-muted-foreground'>
-          Gerencie seus produtos em tempo real
-        </p>
-      </div>
-      <RealtimeDataTable />
+      <InventoryPage />
     </div>
   );
 }
 
 function QueryClientWrapper() {
-  try {
-    // Try to use existing QueryClient
-    useQueryClient();
-    return <InventoryControlContent />;
-  } catch {
-    // No QueryClient available, provide our own
-    return (
-      <QueryClientProvider client={fallbackQueryClient}>
-        <InventoryControlContent />
-      </QueryClientProvider>
-    );
-  }
+  return (
+    <QueryClientProvider client={fallbackQueryClient}>
+      <InventoryControlContent />
+    </QueryClientProvider>
+  );
 }
 
 export default function InventoryControlApp() {
