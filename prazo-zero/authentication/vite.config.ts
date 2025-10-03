@@ -12,7 +12,7 @@ export default defineConfig({
       name: 'authentication',
       filename: 'remoteEntry.js',
       exposes: {
-        './AuthApp': './src/App.tsx',
+        './AuthApp': './src/app/App.tsx',
       },
       shared: ['react', 'react-dom', 'react-router-dom'],
     }),
