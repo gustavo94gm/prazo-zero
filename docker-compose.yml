@@ -53,13 +53,13 @@ services:
   auth-service:
     build:
       context: ./services/auth-service-go
-      dockerfile: Dockerfile.dev
-      target: development
+      dockerfile: Dockerfile
+      target: production
     container_name: prazo-zero-auth-service
     ports:
       - '3001:8080'
     environment:
-      - GO_ENV=development
+      - GO_ENV=production
       - HOST=0.0.0.0
     env_file:
       - ./services/auth-service-go/.env
@@ -94,7 +94,7 @@ services:
   database-service:
     build:
       context: ./services/database-service
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     container_name: prazo-zero-database-service
     ports:
       - '3002:3002'
@@ -128,7 +128,7 @@ services:
   product-service:
     build:
       context: ./services/product-service
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     container_name: prazo-zero-product-service
     ports:
       - '3003:3003'
@@ -172,7 +172,7 @@ services:
   persons-config:
     build:
       context: ./services/persons-config
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     container_name: prazo-zero-persons-config
     ports:
       - '3004:8080'
@@ -213,10 +213,48 @@ services:
       - 'traefik.http.routers.persons-config-dev.rule=Host(`persons.prazo-zero.localhost`)'
       - 'traefik.http.services.persons-config-dev.loadbalancer.server.port=8080'
 
+  awise-service:
+    build:
+      context: ./services/api-external/awise
+      dockerfile: Dockerfile
+    container_name: prazo-zero-awise-service
+    ports:
+      - '3005:3003'
+    environment:
+      - GO_ENV=development
+      - PORT=3003
+      - HOST=0.0.0.0
+    env_file:
+      - ./services/api-external/awise/.env
+    volumes:
+      - ./services/api-external/awise:/app
+      - awise-service-go-cache:/go/pkg/mod
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3003/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.awise-service-dev.rule=Host(`awise.prazo-zero.localhost`)'
+      - 'traefik.http.services.awise-service-dev.loadbalancer.server.port=3003'
+
   authentication:
     build:
       context: .
-      dockerfile: ./prazo-zero/authentication/Dockerfile.dev
+      dockerfile: ./prazo-zero/authentication/Dockerfile
     container_name: prazo-zero-authentication
     ports:
       - '4000:4000'
@@ -231,7 +269,7 @@ services:
       - /app/node_modules
       - /app/dist
     restart: unless-stopped
-    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4000']
+    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '400']
     networks:
       - prazo-zero-network
     labels:
@@ -242,7 +280,7 @@ services:
   inventory-control:
     build:
       context: .
-      dockerfile: ./prazo-zero/inventory-control/Dockerfile.dev
+      dockerfile: ./prazo-zero/inventory-control/Dockerfile
     container_name: prazo-zero-inventory-control
     ports:
       - '4001:4001'
@@ -268,7 +306,7 @@ services:
   sidebar:
     build:
       context: .
-      dockerfile: ./prazo-zero/sidebar/Dockerfile.dev
+      dockerfile: ./prazo-zero/sidebar/Dockerfile
     container_name: prazo-zero-sidebar
     ports:
       - '4002:4002'
@@ -293,7 +331,7 @@ services:
   team:
     build:
       context: .
-      dockerfile: ./prazo-zero/team/Dockerfile.dev
+      dockerfile: ./prazo-zero/team/Dockerfile
     container_name: prazo-zero-team
     ports:
       - '4004:4004'
@@ -328,4 +366,6 @@ volumes:
   product-service-go-cache:
     driver: local
   persons-config-go-cache:
+    driver: local
+  awise-service-go-cache:
     driver: local
