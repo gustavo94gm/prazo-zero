@@ -51,6 +51,16 @@ services:
   - name: team-frontend
     url: http://team:4004
 
+  - name: awise-service
+    url: http://awise-service:3003
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 200
+          hour: 2000
+          limit_by: consumer
+          policy: local
+
 routes:
   - name: auth-routes
     service: auth-service
@@ -114,7 +124,7 @@ routes:
       - name: cors
         config:
           origins:
-            - 'http://localhost:4001'
+            - 'http://localhost:4002'
           credentials: true
           headers:
             - 'Authorization'
@@ -129,7 +139,6 @@ routes:
       - name: cors
         config:
           origins:
-            - 'http://localhost:4004'
             - 'http://localhost:4002'
           credentials: true
           headers:
@@ -159,3 +168,19 @@ routes:
     paths:
       - /team
     strip_path: false
+
+  - name: awise-routes
+    service: awise-service
+    paths:
+      - /api/awise
+    strip_path: false
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - 'http://localhost:4002'
+            - 'http://localhost:4001'
+          credentials: true
+          headers:
+            - 'Authorization'
+            - 'Content-Type'
