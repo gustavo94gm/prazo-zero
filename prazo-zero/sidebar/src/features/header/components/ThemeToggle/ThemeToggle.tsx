@@ -1,23 +1,20 @@
 'use client';
 
-import { useState } from 'react';
 import { MoonIcon, SunIcon } from 'lucide-react';
-
 import { Toggle } from '@/components/ui/toggle';
+import { useTheme } from '@/features';
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<string>('light');
+  const { toggleTheme, isDark } = useTheme();
 
   return (
     <div>
       <Toggle
         variant='outline'
         className='group data-[state=on]:hover:bg-muted size-9 data-[state=on]:bg-transparent'
-        pressed={theme === 'dark'}
-        onPressedChange={() =>
-          setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-        }
-        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        pressed={isDark}
+        onPressedChange={toggleTheme}
+        aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       >
         {/* Note: After dark mode implementation, rely on dark: prefix rather than group-data-[state=on]: */}
         <MoonIcon

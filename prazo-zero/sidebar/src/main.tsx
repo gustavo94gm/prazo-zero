@@ -6,7 +6,7 @@ import { AuthProvider, AuthClient } from '@prazo-zero/auth-sdk';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const authClient = new AuthClient({
-  baseURL: 'http://localhost:8000/api/v1/auth',
+  baseURL: 'http://localhost:8000',
 });
 
 const queryClient = new QueryClient({

@@ -13,6 +13,9 @@ export default defineConfig({
       remotes: {
         home: 'http://localhost:4003/assets/remoteEntry.js',
         inventory: 'http://localhost:4001/assets/remoteEntry.js',
+        authentication: 'http://localhost:4000/assets/remoteEntry.js',
+        team: 'http://localhost:4004/assets/remoteEntry.js',
+        inventory_register: 'http://localhost:4005/assets/remoteEntry.js',
       },
       shared: ['react', 'react-dom'],
     }),

@@ -1,0 +1,61 @@
+import { Bell, LogOut, UserCog } from 'lucide-react';
+import {
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { UserAvatar, UserInfo } from '@/features/sidebar/components/NavUser';
+
+interface UserDropdownMenuProps {
+  isMobile: boolean;
+  avatarSrc?: string;
+  displayName: string | null;
+  displayEmail: string | null;
+  initials: string;
+}
+
+export function UserDropdownMenu({
+  isMobile,
+  avatarSrc,
+  displayName,
+  displayEmail,
+  initials,
+}: UserDropdownMenuProps) {
+  return (
+    <DropdownMenuContent
+      className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+      side={isMobile ? 'bottom' : 'right'}
+      align='end'
+      sideOffset={4}
+    >
+      <DropdownMenuLabel className='p-0 font-normal'>
+        <div className='flex items-center gap-2 px-1 py-1.5 text-left text-sm'>
+          <UserAvatar
+            avatarSrc={avatarSrc}
+            displayName={displayName}
+            initials={initials}
+          />
+          <UserInfo displayName={displayName} displayEmail={displayEmail} />
+        </div>
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuGroup>
+        <DropdownMenuItem>
+          <UserCog />
+          Conta
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <Bell />
+          Notificações
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem>
+        <LogOut />
+        Sair
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
+}
