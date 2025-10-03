@@ -8,8 +8,20 @@ export const stockColumn = columnHelper.accessor('total_stock', {
   header: ({ column }) => <SortButton column={column}>Estoque</SortButton>,
   cell: ({ row }) => {
     const estoque = row.getValue('total_stock') as number;
-    return estoque ? estoque.toFixed(0) : '-';
+
+    let statusClass = '';
+    if (estoque > 0) {
+      statusClass = 'text-green-800 font-medium';
+    }
+
+    const displayValue = estoque ? estoque.toFixed(0) : '-';
+
+    return (
+      <div className='flex items-center gap-2'>
+        <span className={statusClass}>{displayValue}</span>
+      </div>
+    );
   },
-  size: 100,
+  size: 150,
   enableHiding: true,
 });

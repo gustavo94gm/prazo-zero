@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -22,33 +23,82 @@ import (
 	"go.uber.org/zap"
 )
 
-// Product represents the product structure from awise API
-type Product struct {
-	Type          string                 `json:"type"`
-	ID            string                 `json:"id"`
-	Attributes    map[string]interface{} `json:"attributes"`
-	Links         map[string]interface{} `json:"links"`
-	Relationships map[string]interface{} `json:"relationships"`
+// RawProduct represents the raw structure from awise API
+type RawProduct struct {
+	ID                             string      `json:"id"`
+	Name                           string      `json:"name"`
+	Code                           string      `json:"code"`
+	BarCode                        string      `json:"barCode"`
+	Unit                           string      `json:"unit"`
+	Price                          string      `json:"price"`
+	Service                        bool        `json:"service"`
+	ImagesUrl                      []string    `json:"imagesUrl"`
+	NetWeight                      float64     `json:"netWeight"`
+	GrossWeight                    float64     `json:"grossWeight"`
+	Purpose                        string      `json:"purpose"`
+	MetaProductId                  string      `json:"metaProductId"`
+	Variations                     interface{} `json:"variations"`
+	SendToEcommerce                bool        `json:"sendToEcommerce"`
+	Company                        string      `json:"company"`
+	CreatedDateTime                string      `json:"createdDateTime"`
+	ChangedDateTime                string      `json:"changedDateTime"`
+	SupplierReferences             []interface{} `json:"supplierReferences"`
+	TotalImagesUrl                 int         `json:"totalImagesUrl"`
+	Margin                         string      `json:"margin"`
+	NuvemshopUnrecoverableSyncError bool       `json:"nuvemshopUnrecoverableSyncError"`
+	HasAvailableStock              bool        `json:"hasAvailableStock"`
+	IsBellowMinimumStock           bool        `json:"isBellowMinimumStock"`
+	IsBelowOrMinimumStock          bool        `json:"isBelowOrMinimumStock"`
+	IsAboveOrMaximumStock          bool        `json:"isAboveOrMaximumStock"`
+	CurrentStock                   string      `json:"currentStock"`
+	MaximumStock                   string      `json:"maximumStock"`
+	MinimumStock                   string      `json:"minimumStock"`
+	Brand                          string      `json:"brand"`
+	HtmlDescription                string      `json:"htmlDescription"`
+	MetaProductName                string      `json:"metaProductName"`
+	QuantityInSaleIntents          string      `json:"quantityInSaleIntents"`
 }
 
-// AwiseResponse represents the response structure from awise API
-type AwiseResponse struct {
-	Jsonapi struct {
-		Version string `json:"version"`
-	} `json:"jsonapi"`
-	Meta struct {
-		Version string `json:"version"`
-		Page    struct {
-			Size   int `json:"size"`
-			Number int `json:"number"`
-			Total  int `json:"total"`
-		} `json:"page"`
-	} `json:"meta"`
-	Links struct {
-		Self string `json:"self"`
-	} `json:"links"`
-	Data []Product `json:"data"`
-	Included []interface{} `json:"included"`
+// Product represents the transformed product structure with attributes mapped to direct fields
+type Product struct {
+	ID                             string      `json:"id"`
+	Name                           string      `json:"name"`
+	Code                           string      `json:"code"`
+	BarCode                        string      `json:"barCode"`
+	Unit                           string      `json:"unit"`
+	Price                          float64     `json:"price"`
+	Service                        bool        `json:"service"`
+	ImagesUrl                      []string    `json:"imagesUrl"`
+	NetWeight                      float64     `json:"netWeight"`
+	GrossWeight                    float64     `json:"grossWeight"`
+	Purpose                        string      `json:"purpose"`
+	MetaProductId                  string      `json:"metaProductId"`
+	Variations                     interface{} `json:"variations"`
+	SendToEcommerce                bool        `json:"sendToEcommerce"`
+	Company                        string      `json:"company"`
+	CreatedDateTime                string      `json:"createdDateTime"`
+	ChangedDateTime                string      `json:"changedDateTime"`
+	SupplierReferences             []interface{} `json:"supplierReferences"`
+	TotalImagesUrl                 int         `json:"totalImagesUrl"`
+	Margin                         float64     `json:"margin"`
+	NuvemshopUnrecoverableSyncError bool       `json:"nuvemshopUnrecoverableSyncError"`
+	HasAvailableStock              bool        `json:"hasAvailableStock"`
+	IsBellowMinimumStock           bool        `json:"isBellowMinimumStock"`
+	IsBelowOrMinimumStock          bool        `json:"isBelowOrMinimumStock"`
+	IsAboveOrMaximumStock          bool        `json:"isAboveOrMaximumStock"`
+	CurrentStock                   float64     `json:"currentStock"`
+	MaximumStock                   float64     `json:"maximumStock"`
+	MinimumStock                   float64     `json:"minimumStock"`
+	Brand                          string      `json:"brand"`
+	HtmlDescription                string      `json:"htmlDescription"`
+	MetaProductName                string      `json:"metaProductName"`
+	QuantityInSaleIntents          float64     `json:"quantityInSaleIntents"`
+}
+
+// AwiseResponseNew represents the new response structure from awise API
+type AwiseResponseNew struct {
+	Data  []RawProduct `json:"data"`
+	Total int          `json:"total"`
 }
 
 // Response represents the standardized response structure
@@ -70,13 +120,22 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 	branch := cfg.AwiseBranch
 	company := cfg.AwiseCompany
 
-	url := "https://api.useawise.com/products"
+	url := "https://api.useawise.com/products/list"
 	
 	client := &http.Client{
 		Timeout: 30 * time.Second,
 	}
 	
-	req, err := http.NewRequest("GET", url, nil)
+	requestBody := make(map[string]interface{})
+	
+	jsonData, err := json.Marshal(requestBody)
+	if err != nil {
+		log.Printf("Error marshaling request body: %v", err)
+		http.Error(w, "Error preparing request to awise API", http.StatusInternalServerError)
+		return
+	}
+	
+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		log.Printf("Error creating request: %v", err)
 		http.Error(w, "Error creating request", http.StatusInternalServerError)
@@ -86,6 +145,7 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", authToken))
 	req.Header.Add("X-Branch", branch)
 	req.Header.Add("X-Company", company)
+	req.Header.Add("Content-Type", "application/json")
 
 	resp, err := client.Do(req)
 	if err != nil {
@@ -108,7 +168,7 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var awiseResp AwiseResponse
+	var awiseResp AwiseResponseNew
 	err = json.Unmarshal(body, &awiseResp)
 	if err != nil {
 		log.Printf("Error parsing response: %v", err)
@@ -116,14 +176,88 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	transformedProducts := make([]Product, len(awiseResp.Data))
+	for i, rawProduct := range awiseResp.Data {
+		transformedProducts[i] = transformProduct(rawProduct)
+	}
+
 	response := Response{
 		Success: true,
-		Data:    awiseResp,
+		Data:    transformedProducts,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(response)
+}
+
+func transformProduct(raw RawProduct) Product {
+	product := Product{
+		ID:                             raw.ID,
+		Name:                           raw.Name,
+		Code:                           raw.Code,
+		BarCode:                        raw.BarCode,
+		Unit:                           raw.Unit,
+		Service:                        raw.Service,
+		ImagesUrl:                      raw.ImagesUrl,
+		NetWeight:                      raw.NetWeight,
+		GrossWeight:                    raw.GrossWeight,
+		Purpose:                        raw.Purpose,
+		MetaProductId:                  raw.MetaProductId,
+		Variations:                     raw.Variations,
+		SendToEcommerce:                raw.SendToEcommerce,
+		Company:                        raw.Company,
+		CreatedDateTime:                raw.CreatedDateTime,
+		ChangedDateTime:                raw.ChangedDateTime,
+		SupplierReferences:             raw.SupplierReferences,
+		TotalImagesUrl:                 raw.TotalImagesUrl,
+		NuvemshopUnrecoverableSyncError: raw.NuvemshopUnrecoverableSyncError,
+		HasAvailableStock:              raw.HasAvailableStock,
+		IsBellowMinimumStock:           raw.IsBellowMinimumStock,
+	IsBelowOrMinimumStock:          raw.IsBelowOrMinimumStock,
+		IsAboveOrMaximumStock:          raw.IsAboveOrMaximumStock,
+		Brand:                          raw.Brand,
+		HtmlDescription:                raw.HtmlDescription,
+		MetaProductName:                raw.MetaProductName,
+	}
+
+	price, err := parseFloat64(raw.Price)
+	if err == nil {
+		product.Price = price
+	}
+
+	margin, err := parseFloat64(raw.Margin)
+	if err == nil {
+		product.Margin = margin
+	}
+
+	currentStock, err := parseFloat64(raw.CurrentStock)
+	if err == nil {
+		product.CurrentStock = currentStock
+	}
+
+	maximumStock, err := parseFloat64(raw.MaximumStock)
+	if err == nil {
+		product.MaximumStock = maximumStock
+	}
+
+	minimumStock, err := parseFloat64(raw.MinimumStock)
+	if err == nil {
+		product.MinimumStock = minimumStock
+	}
+
+	quantityInSaleIntents, err := parseFloat64(raw.QuantityInSaleIntents)
+	if err == nil {
+		product.QuantityInSaleIntents = quantityInSaleIntents
+	}
+
+	return product
+}
+
+func parseFloat64(s string) (float64, error) {
+	var f float64
+	_, err := fmt.Sscanf(s, "%f", &f)
+	return f, err
 }
 
 func healthCheck(w http.ResponseWriter, r *http.Request) {

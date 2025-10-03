@@ -9,8 +9,6 @@ export interface Inventory {
   updated_at: string;
 }
 
-import type { AwiseProductAttributes } from './awise';
-
 export interface Product {
   ean: string;
   name: string;
@@ -25,8 +23,35 @@ export interface Product {
   created_at: string;
   updated_at: string;
   variations?: Record<string, string>;
-  attributes?: AwiseProductAttributes;
+  attributes?: Record<string, unknown>;
   inventories?: Inventory[];
+  code?: string;
+  barCode?: string;
+  price?: number;
+  service?: boolean;
+  imagesUrl?: string[];
+  netWeight?: number;
+  grossWeight?: number;
+  purpose?: string;
+  metaProductId?: string;
+  sendToEcommerce?: boolean;
+  company?: string;
+  createdDateTime?: string;
+  changedDateTime?: string;
+  supplierReferences?: unknown[];
+  totalImagesUrl?: number;
+  margin?: number;
+  nuvemshopUnrecoverableSyncError?: boolean;
+  hasAvailableStock?: boolean;
+  isBellowMinimumStock?: boolean;
+  isBelowOrMinimumStock?: boolean;
+  isAboveOrMaximumStock?: boolean;
+  currentStock?: number;
+  maximumStock?: number;
+  minimumStock?: number;
+  htmlDescription?: string;
+  metaProductName?: string;
+  quantityInSaleIntents?: number;
 }
 
 export interface PaginatedResponse {

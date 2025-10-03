@@ -4,10 +4,7 @@ import { SortButton } from '@/shared/components/data-table/SortButton';
 
 const columnHelper = createColumnHelper<Product>();
 
-type ProductWithVariations = Product & {
-  variations?: Record<string, string>;
-  attributes?: { variations?: Record<string, string> };
-};
+type ProductWithVariations = Product;
 
 function getSoonestInventory(product: Product): Inventory | null {
   if (!product.inventories || product.inventories.length === 0) {
@@ -36,13 +33,7 @@ export const batchColumn = columnHelper.display({
         ? Object.values(product.variations)[0]
         : undefined;
 
-    const variationFromAttributes =
-      product?.attributes?.variations &&
-      Object.keys(product.attributes.variations).length > 0
-        ? Object.values(product.attributes.variations)[0]
-        : undefined;
-
-    const variation = variationFromProduct || variationFromAttributes;
+    const variation = variationFromProduct;
 
     if (variation) return variation;
 

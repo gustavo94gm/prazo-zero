@@ -1,38 +1,74 @@
 export interface AwiseProductAttributes {
   name: string;
   code: string;
+  barCode: string;
   unit: string;
-  minimumStock: number;
   price: number;
   service: boolean;
   imagesUrl: string[];
-  totalImagesUrl: number;
-  barCode: string;
   netWeight: number;
   grossWeight: number;
   purpose: string;
-  createdDateTime: string;
-  changedDateTime: string;
-  margin: number;
   metaProductId: string;
   variations: Record<string, string>;
-  supplierReferences: unknown[];
-  nuvemshopUnrecoverableSyncError: boolean;
   sendToEcommerce: boolean;
+  company: string;
+  createdDateTime: string;
+  changedDateTime: string;
+  supplierReferences: unknown[];
+  totalImagesUrl: number;
+  margin: number;
+  nuvemshopUnrecoverableSyncError: boolean;
+  hasAvailableStock: boolean;
+  isBellowMinimumStock: boolean;
+  isBelowOrMinimumStock: boolean;
+  isAboveOrMaximumStock: boolean;
+  currentStock: number;
+  maximumStock: number;
+  minimumStock: number;
+  brand?: string;
+  htmlDescription?: string;
+  metaProductName?: string;
+  quantityInSaleIntents?: number;
 }
 
 export interface AwiseProduct {
-  type: string;
   id: string;
-  attributes: AwiseProductAttributes;
-  links: Record<string, unknown>;
-  relationships: Record<string, unknown>;
+  name: string;
+  code: string;
+  barCode: string;
+  unit: string;
+  price: number;
+  service: boolean;
+  imagesUrl: string[];
+  netWeight: number;
+  grossWeight: number;
+  purpose: string;
+  metaProductId: string;
+  variations: Record<string, string> | null;
+  sendToEcommerce: boolean;
+  company: string;
+  createdDateTime: string;
+  changedDateTime: string;
+  supplierReferences: unknown[];
+  totalImagesUrl: number;
+  margin: number;
+  nuvemshopUnrecoverableSyncError: boolean;
+  hasAvailableStock: boolean;
+  isBellowMinimumStock: boolean;
+  isBelowOrMinimumStock: boolean;
+  isAboveOrMaximumStock: boolean;
+  currentStock: number;
+  maximumStock: number;
+  minimumStock: number;
+  brand?: string;
+  htmlDescription?: string;
+  metaProductName?: string;
+  quantityInSaleIntents?: number;
 }
 
 export interface AwiseApiResponse {
   success: boolean;
-  data: {
-    data: AwiseProduct[];
-  };
+  data: AwiseProduct[];
   message?: string;
 }
