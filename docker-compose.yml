@@ -54,7 +54,6 @@ services:
     build:
       context: ./services/auth-service-go
       dockerfile: Dockerfile
-      target: production
     container_name: prazo-zero-auth-service
     ports:
       - '3001:8080'
@@ -91,128 +90,6 @@ services:
       - 'traefik.http.routers.auth-service-dev.rule=Host(`auth.prazo-zero.localhost`)'
       - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=8080'
 
-  database-service:
-    build:
-      context: ./services/database-service
-      dockerfile: Dockerfile
-    container_name: prazo-zero-database-service
-    ports:
-      - '3002:3002'
-    environment:
-      - GO_ENV=development
-      - PORT=3002
-      - HOST=0.0.0.0
-      - ENABLE_TRACING=true
-      - JAEGER_ENDPOINT=http://jaeger:4318
-    env_file:
-      - ./services/database-service/.env
-    volumes:
-      - ./services/database-service:/app
-      - database-service-go-cache:/go/pkg/mod
-    depends_on:
-      - jaeger
-    restart: unless-stopped
-    healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:3002/health']
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.database-service-dev.rule=Host(`db.prazo-zero.localhost`)'
-      - 'traefik.http.services.database-service-dev.loadbalancer.server.port=3002'
-
-  product-service:
-    build:
-      context: ./services/product-service
-      dockerfile: Dockerfile
-    container_name: prazo-zero-product-service
-    ports:
-      - '3003:3003'
-    environment:
-      - GO_ENV=development
-      - PORT=3003
-      - HOST=0.0.0.0
-      - ENABLE_TRACING=true
-      - JAEGER_ENDPOINT=http://jaeger:4318/v1/traces
-      - SERVICE_NAME=product-service
-    env_file:
-      - ./services/product-service/.env
-    volumes:
-      - ./services/product-service:/app
-      - product-service-go-cache:/go/pkg/mod
-    depends_on:
-      jaeger:
-        condition: service_started
-    restart: unless-stopped
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'wget',
-          '--no-verbose',
-          '--tries=1',
-          '--spider',
-          'http://localhost:3003/health',
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.product-service-dev.rule=Host(`products.prazo-zero.localhost`)'
-      - 'traefik.http.services.product-service-dev.loadbalancer.server.port=3003'
-
-  persons-config:
-    build:
-      context: ./services/persons-config
-      dockerfile: Dockerfile
-    container_name: prazo-zero-persons-config
-    ports:
-      - '3004:8080'
-    environment:
-      - GO_ENV=development
-      - PORT=8080
-      - HOST=0.0.0.0
-      - ENABLE_TRACING=true
-      - JAEGER_ENDPOINT=http://jaeger:4318/v1/traces
-      - SERVICE_NAME=persons-config
-    env_file:
-      - ./services/persons-config/.env
-    volumes:
-      - ./services/persons-config:/app
-      - persons-config-go-cache:/go/pkg/mod
-    depends_on:
-      jaeger:
-        condition: service_started
-    restart: unless-stopped
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'wget',
-          '--no-verbose',
-          '--tries=1',
-          '--spider',
-          'http://localhost:8080/health',
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.persons-config-dev.rule=Host(`persons.prazo-zero.localhost`)'
-      - 'traefik.http.services.persons-config-dev.loadbalancer.server.port=8080'
-
   awise-service:
     build:
       context: ./services/api-external/awise
@@ -221,7 +98,7 @@ services:
     ports:
       - '3005:3003'
     environment:
-      - GO_ENV=development
+      - GO_ENV=production
       - PORT=3003
       - HOST=0.0.0.0
     env_file:
@@ -254,14 +131,12 @@ services:
   authentication:
     build:
       context: .
-      dockerfile: ./prazo-zero/authentication/Dockerfile
+      dockerfile: prazo-zero/authentication/Dockerfile
     container_name: prazo-zero-authentication
     ports:
       - '4000:4000'
     environment:
-      - NODE_ENV=development
-      - VITE_AUTH_SERVICE_URL=http://localhost:8000
-      - VITE_INVENTORY_URL=http://localhost:8000/inventory
+      - NODE_ENV=production
       - PORT=4000
       - HOST=0.0.0.0
     volumes:
@@ -269,7 +144,6 @@ services:
       - /app/node_modules
       - /app/dist
     restart: unless-stopped
-    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '400']
     networks:
       - prazo-zero-network
     labels:
@@ -285,17 +159,14 @@ services:
     ports:
       - '4001:4001'
     environment:
-      - NODE_ENV=development
-      - VITE_PRODUCT_SERVICE_URL=http://localhost:8000/api/v1/products
-      - VITE_AUTH_SERVICE_URL=http://localhost:8000/api/v1/auth
+      - NODE_ENV=production
       - PORT=4001
-      - HOST=0.0.0
+      - HOST=0.0.0.0
     volumes:
       - ./prazo-zero/inventory-control:/app
       - /app/node_modules
       - /app/dist
     restart: unless-stopped
-    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4001']
     networks:
       - prazo-zero-network
     labels:
@@ -311,7 +182,7 @@ services:
     ports:
       - '4002:4002'
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - PORT=4002
       - HOST=0.0.0
     volumes:
@@ -319,7 +190,6 @@ services:
       - /app/node_modules
       - /app/dist
     restart: unless-stopped
-    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4002']
     networks:
       - prazo-zero-network
     labels:
@@ -327,43 +197,12 @@ services:
       - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
       - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
 
-  # Team Micro-Frontend - Desenvolvimento
-  team:
-    build:
-      context: .
-      dockerfile: ./prazo-zero/team/Dockerfile
-    container_name: prazo-zero-team
-    ports:
-      - '4004:4004'
-    environment:
-      - NODE_ENV=development
-      - VITE_API_BASE_URL=http://localhost:8000/api/v1/persons-config
-      - VITE_AUTH_SERVICE_URL=http://localhost:8000
-      - PORT=4004
-      - HOST=0.0.0.0
-    volumes:
-      - ./prazo-zero/team:/app
-      - /app/node_modules
-      - /app/dist
-    restart: unless-stopped
-    command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4004']
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.team-dev.rule=Host(`team.prazo-zero.localhost`)'
-      - 'traefik.http.services.team-dev.loadbalancer.server.port=4004'
-
 networks:
   prazo-zero-network:
     driver: bridge
 
 volumes:
   auth-service-go-cache:
-    driver: local
-  database-service-go-cache:
-    driver: local
-  product-service-go-cache:
     driver: local
   persons-config-go-cache:
     driver: local

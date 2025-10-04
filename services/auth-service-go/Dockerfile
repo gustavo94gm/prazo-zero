@@ -13,6 +13,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o auth-service-go .
 FROM alpine:latest
 
 COPY --from=builder /app/auth-service-go .
+COPY --from=builder /app/.env .
 
 EXPOSE 8081
 EXPOSE 6831/udp
