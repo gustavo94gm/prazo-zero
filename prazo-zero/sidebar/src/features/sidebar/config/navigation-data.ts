@@ -1,9 +1,7 @@
 import {
   LifeBuoy,
   Send,
-  Settings2,
   PackageSearch,
-  PackagePlus,
   Home as LucideHome,
   HeartHandshake,
   Users,
@@ -26,19 +24,10 @@ export const navigationData: NavItem[] = [
         url: '/inventory',
       },
       {
-        title: 'Avisos de validade',
-        url: '#',
-      },
-      {
         title: 'Cadastrar Produto',
         url: '/inventory/register',
       },
     ],
-  },
-  {
-    title: 'Cadastrar Produto',
-    url: '/inventory/register',
-    icon: PackagePlus,
   },
   {
     title: 'Doações',
@@ -49,17 +38,6 @@ export const navigationData: NavItem[] = [
     title: 'Equipe',
     url: '/team',
     icon: Users,
-  },
-  {
-    title: 'Configurações',
-    url: '#',
-    icon: Settings2,
-    items: [
-      {
-        title: 'Geral',
-        url: '#',
-      },
-    ],
   },
 ];
 
