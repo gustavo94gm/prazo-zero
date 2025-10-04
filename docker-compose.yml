@@ -54,14 +54,29 @@ services:
     build:
       context: ./services/auth-service-go
       dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+        - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+        - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
+        - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET}
+        - GOOGLE_OAUTH_REDIRECT_URL=${GOOGLE_OAUTH_REDIRECT_URL}
+        - RESEND_API_KEY=${RESEND_API_KEY}
+        - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
+        - APP_NAME=${APP_NAME}
+        - APP_URL=${APP_URL}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=${PORT:-8081}
     container_name: prazo-zero-auth-service
     ports:
-      - '3001:8080'
+      - '3001:8081'
     environment:
       - GO_ENV=production
       - HOST=0.0.0.0
-    env_file:
-      - ./services/auth-service-go/.env
     volumes:
       - ./services/auth-service-go:/app
       - auth-service-go-cache:/go/pkg/mod
@@ -74,7 +89,7 @@ services:
           '--no-verbose',
           '--tries=1',
           '--spider',
-          'http://localhost:8080/health',
+          'http://localhost:8081/health',
         ]
       interval: 30s
       timeout: 10s
@@ -88,12 +103,25 @@ services:
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.auth-service-dev.rule=Host(`auth.prazo-zero.localhost`)'
-      - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=8080'
+      - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=8081'
 
   awise-service:
     build:
       context: ./services/api-external/awise
       dockerfile: Dockerfile
+      args:
+        - AWISE_AUTH_TOKEN=${AWISE_AUTH_TOKEN}
+        - AWISE_BRANCH=${AWISE_BRANCH}
+        - AWISE_COMPANY=${AWISE_COMPANY}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=${PORT:-3003}
+        - HOST=${HOST:-0.0.0.0}
+        - SERVER_READ_TIMEOUT=${SERVER_READ_TIMEOUT:-30s}
+        - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
+        - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
     container_name: prazo-zero-awise-service
     ports:
       - '3005:3003'
@@ -101,8 +129,6 @@ services:
       - GO_ENV=production
       - PORT=3003
       - HOST=0.0.0.0
-    env_file:
-      - ./services/api-external/awise/.env
     volumes:
       - ./services/api-external/awise:/app
       - awise-service-go-cache:/go/pkg/mod
