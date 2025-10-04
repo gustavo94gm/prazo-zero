@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import type { Table as TanstackTable } from '@tanstack/react-table';
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -58,6 +57,4 @@ function PaginationControlsComponent<TData>({
 
 PaginationControlsComponent.displayName = 'PaginationControls';
 
-export const PaginationControls = memo(
-  PaginationControlsComponent
-) as typeof PaginationControlsComponent;
+export const PaginationControls = PaginationControlsComponent;
