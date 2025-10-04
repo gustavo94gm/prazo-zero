@@ -1,0 +1,341 @@
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+// src/cookie-utils.ts
+function serializeCookie(name, value, options = {}) {
+  const enc = encodeURIComponent;
+  const serialized = [`${enc(name)}=${enc(value)}`];
+  if (options.domain) {
+    serialized.push(`Domain=${options.domain}`);
+  }
+  if (options.path) {
+    serialized.push(`Path=${options.path}`);
+  }
+  if (options.expires) {
+    serialized.push(`Expires=${options.expires.toUTCString()}`);
+  }
+  if (options.maxAge) {
+    serialized.push(`Max-Age=${options.maxAge}`);
+  }
+  if (options.secure) {
+    serialized.push("Secure");
+  }
+  if (options.httpOnly) {
+    serialized.push("HttpOnly");
+  }
+  if (options.sameSite) {
+    serialized.push(`SameSite=${options.sameSite}`);
+  }
+  return serialized.join("; ");
+}
+function parseCookies(cookieHeader) {
+  const cookies = {};
+  if (!cookieHeader) {
+    return cookies;
+  }
+  const items = cookieHeader.split(";");
+  for (const item of items) {
+    const [name, value] = item.trim().split("=");
+    if (name && value) {
+      try {
+        cookies[decodeURIComponent(name)] = decodeURIComponent(value);
+      } catch (e) {
+        continue;
+      }
+    }
+  }
+  return cookies;
+}
+function getCookie(name, cookieHeader) {
+  const cookies = parseCookies(cookieHeader);
+  return cookies[name];
+}
+function setBrowserCookie(name, value, options = {}) {
+  if (typeof document === "undefined") {
+    throw new Error(
+      "setBrowserCookie can only be called in a browser environment"
+    );
+  }
+  document.cookie = serializeCookie(name, value, options);
+}
+function getBrowserCookie(name) {
+  if (typeof document === "undefined") {
+    throw new Error(
+      "getBrowserCookie can only be called in a browser environment"
+    );
+  }
+  return getCookie(name, document.cookie);
+}
+function deleteCookie(name, options = {}) {
+  const deleteOptions = {
+    ...options,
+    expires: /* @__PURE__ */ new Date(0),
+    maxAge: 0
+  };
+  if (typeof document !== "undefined") {
+    document.cookie = serializeCookie(name, "", deleteOptions);
+  }
+}
+
+// src/session-manager.ts
+var SessionManager = class {
+  constructor(config) {
+    __publicField(this, "config");
+    __publicField(this, "eventListeners", /* @__PURE__ */ new Map());
+    this.config = config;
+  }
+  getSessionCookie() {
+    if (typeof document !== "undefined") {
+      return getBrowserCookie(this.config.cookieName);
+    }
+    return void 0;
+  }
+  setSession(sessionData) {
+    try {
+      const serializedData = this.serializeSessionData(sessionData);
+      setBrowserCookie(
+        this.config.cookieName,
+        serializedData,
+        this.config.cookieOptions
+      );
+      this.notifySessionChanged();
+    } catch (error) {
+      console.error("Failed to set session:", error);
+      throw new Error("Failed to set session data");
+    }
+  }
+  clearSession() {
+    deleteCookie(this.config.cookieName, this.config.cookieOptions);
+    this.notifySessionChanged();
+  }
+  isSessionValid() {
+    try {
+      const sessionData = this.getSessionData();
+      if (!sessionData) {
+        return false;
+      }
+      const now = Math.floor(Date.now() / 1e3);
+      return sessionData.expiresAt > now;
+    } catch (error) {
+      return false;
+    }
+  }
+  getSessionData() {
+    try {
+      const sessionCookie = this.getSessionCookie();
+      if (!sessionCookie) {
+        return null;
+      }
+      return this.deserializeSessionData(sessionCookie);
+    } catch (error) {
+      console.error("Failed to get session data:", error);
+      return null;
+    }
+  }
+  serializeSessionData(data) {
+    try {
+      const jsonData = JSON.stringify(data);
+      return btoa(jsonData);
+    } catch (error) {
+      throw new Error("Failed to serialize session data");
+    }
+  }
+  deserializeSessionData(serializedData) {
+    try {
+      const jsonData = atob(serializedData);
+      const data = JSON.parse(jsonData);
+      if (!data.userId || !data.email || !data.role || !data.expiresAt || !data.issuedAt || !data.sessionId) {
+        throw new Error("Invalid session data structure");
+      }
+      return data;
+    } catch (error) {
+      throw new Error("Failed to deserialize session data");
+    }
+  }
+  getUserId() {
+    const sessionData = this.getSessionData();
+    return sessionData?.userId || null;
+  }
+  getUserEmail() {
+    const sessionData = this.getSessionData();
+    return sessionData?.email || null;
+  }
+  getUserRole() {
+    const sessionData = this.getSessionData();
+    return sessionData?.role || null;
+  }
+  getUserFullName() {
+    const sessionData = this.getSessionData();
+    if (!sessionData) {
+      return null;
+    }
+    const { firstName, lastName } = sessionData;
+    if (firstName && lastName) {
+      return `${firstName} ${lastName}`;
+    }
+    if (firstName) {
+      return firstName;
+    }
+    if (lastName) {
+      return lastName;
+    }
+    return null;
+  }
+  getSessionId() {
+    const sessionData = this.getSessionData();
+    return sessionData?.sessionId || null;
+  }
+  hasRole(role) {
+    const userRole = this.getUserRole();
+    return userRole === role;
+  }
+  hasAnyRole(roles) {
+    const userRole = this.getUserRole();
+    return userRole ? roles.includes(userRole) : false;
+  }
+  on(event, callback) {
+    if (!this.eventListeners.has(event)) {
+      this.eventListeners.set(event, /* @__PURE__ */ new Set());
+    }
+    this.eventListeners.get(event).add(callback);
+  }
+  off(event, callback) {
+    if (this.eventListeners.has(event)) {
+      if (callback) {
+        const callbacks = this.eventListeners.get(event);
+        callbacks.delete(callback);
+        if (callbacks.size === 0) {
+          this.eventListeners.delete(event);
+        }
+      } else {
+        this.eventListeners.delete(event);
+      }
+    }
+  }
+  notifySessionChanged() {
+    const listeners = this.eventListeners.get("onSessionChanged");
+    if (listeners) {
+      const session = this.getSession();
+      listeners.forEach((callback) => {
+        try {
+          callback(session);
+        } catch (error) {
+          console.error("Error in session change callback:", error);
+        }
+      });
+    }
+  }
+  getSession() {
+    const sessionData = this.getSessionData();
+    if (!sessionData) {
+      return null;
+    }
+    const userSession = {
+      user: {
+        id: sessionData.userId,
+        email: sessionData.email,
+        name: this.getUserFullName() || sessionData.userId,
+        emailVerified: true,
+        createdAt: new Date(sessionData.issuedAt * 1e3).toISOString(),
+        updatedAt: new Date(sessionData.issuedAt * 1e3).toISOString()
+      },
+      company: null,
+      preferences: {},
+      session: {
+        token: sessionData.accessToken || "",
+        refreshToken: "",
+        expiresAt: new Date(sessionData.expiresAt * 1e3),
+        createdAt: new Date(sessionData.issuedAt * 1e3),
+        lastActivity: new Date(sessionData.issuedAt * 1e3)
+      },
+      permissions: []
+    };
+    return userSession;
+  }
+  async fetchSession() {
+    return this.getSession();
+  }
+  async getAuthHeaders() {
+    const sessionData = this.getSessionData();
+    if (!sessionData) {
+      return {};
+    }
+    const accessToken = sessionData.accessToken;
+    const headers = {};
+    if (accessToken) {
+      headers["Authorization"] = `Bearer ${accessToken}`;
+    }
+    return headers;
+  }
+};
+
+// src/index.ts
+var DEFAULT_CONFIG = {
+  cookieName: "auth-session",
+  cookieOptions: {
+    path: "/",
+    secure: true,
+    httpOnly: false,
+    sameSite: "lax",
+    maxAge: 24 * 60 * 60
+  }
+};
+var defaultSessionManager = new SessionManager(DEFAULT_CONFIG);
+function setSession(sessionData) {
+  defaultSessionManager.setSession(sessionData);
+}
+async function clearSession() {
+  defaultSessionManager.clearSession();
+}
+function isSessionValid() {
+  return defaultSessionManager.isSessionValid();
+}
+function getSessionData() {
+  return defaultSessionManager.getSessionData();
+}
+function getUserId() {
+  return defaultSessionManager.getUserId();
+}
+function getUserEmail() {
+  return defaultSessionManager.getUserEmail();
+}
+function getUserRole() {
+  return defaultSessionManager.getUserRole();
+}
+function getUserFullName() {
+  return defaultSessionManager.getUserFullName();
+}
+function getSessionId() {
+  return defaultSessionManager.getSessionId();
+}
+function hasRole(role) {
+  return defaultSessionManager.hasRole(role);
+}
+function hasAnyRole(roles) {
+  return defaultSessionManager.hasAnyRole(roles);
+}
+async function getAuthHeaders() {
+  return defaultSessionManager.getAuthHeaders();
+}
+export {
+  DEFAULT_CONFIG,
+  SessionManager,
+  clearSession,
+  deleteCookie,
+  getAuthHeaders,
+  getBrowserCookie,
+  getSessionData,
+  getSessionId,
+  getUserEmail,
+  getUserFullName,
+  getUserId,
+  getUserRole,
+  hasAnyRole,
+  hasRole,
+  isSessionValid,
+  defaultSessionManager as sessionManager,
+  setBrowserCookie,
+  setSession
+};
+//# sourceMappingURL=index.mjs.map
