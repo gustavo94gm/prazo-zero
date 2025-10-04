@@ -22,24 +22,37 @@ function getSoonestInventory(product: Product): Inventory | null {
   );
 }
 
-export const batchColumn = columnHelper.display({
-  id: 'batch_number',
-  header: ({ column }) => <SortButton column={column}>Lote</SortButton>,
-  cell: ({ row }) => {
-    const product = row.original as ProductWithVariations;
-
+export const batchColumn = columnHelper.accessor(
+  (product) => {
     const variationFromProduct =
       product?.variations && Object.keys(product.variations).length > 0
         ? Object.values(product.variations)[0]
         : undefined;
 
-    const variation = variationFromProduct;
-
-    if (variation) return variation;
+    if (variationFromProduct) return variationFromProduct;
 
     const soonestInventory = getSoonestInventory(product as Product);
-    return soonestInventory?.batch_number || '-';
+    return soonestInventory?.batch_number ?? undefined;
   },
-  size: 120,
-  enableHiding: true,
-});
+  {
+    id: 'batch_number',
+    header: ({ column }) => <SortButton column={column}>Lote</SortButton>,
+    cell: ({ row }) => {
+      const product = row.original as ProductWithVariations;
+
+      const variationFromProduct =
+        product?.variations && Object.keys(product.variations).length > 0
+          ? Object.values(product.variations)[0]
+          : undefined;
+
+      const variation = variationFromProduct;
+
+      if (variation) return variation;
+
+      const soonestInventory = getSoonestInventory(product as Product);
+      return soonestInventory?.batch_number || '-';
+    },
+    size: 120,
+    enableHiding: true,
+  }
+);
