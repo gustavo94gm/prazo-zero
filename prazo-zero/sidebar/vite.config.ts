@@ -4,6 +4,13 @@ import path from 'path';
 import tailwindcss from '@tailwindcss/vite';
 import federation from '@originjs/vite-plugin-federation';
 
+const getRemoteUrl = (serviceName: string, defaultPort: string) => {
+  const envVar = process.env[`VITE_${serviceName.toUpperCase()}_URL`];
+  if (envVar) return envVar;
+
+  return `http://localhost:${defaultPort}/assets/remoteEntry.js`;
+};
+
 export default defineConfig({
   plugins: [
     react(),
@@ -11,11 +18,11 @@ export default defineConfig({
     federation({
       name: 'sidebar',
       remotes: {
-        home: 'http://localhost:4003/assets/remoteEntry.js',
-        inventory: 'http://localhost:4001/assets/remoteEntry.js',
-        authentication: 'http://localhost:4000/assets/remoteEntry.js',
-        team: 'http://localhost:4004/assets/remoteEntry.js',
-        inventory_register: 'http://localhost:4005/assets/remoteEntry.js',
+        home: getRemoteUrl('home', '4003'),
+        inventory: getRemoteUrl('inventory', '4001'),
+        authentication: getRemoteUrl('authentication', '4000'),
+        team: getRemoteUrl('team', '4004'),
+        inventory_register: getRemoteUrl('inventory_register', '4005'),
       },
       shared: ['react', 'react-dom'],
     }),

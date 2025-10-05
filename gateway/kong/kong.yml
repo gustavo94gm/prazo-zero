@@ -9,14 +9,6 @@ services:
           minute: 100
           hour: 1000
 
-  - name: database-service
-    url: http://database-service:3002
-    plugins:
-      - name: rate-limiting
-        config:
-          minute: 300
-          hour: 3000
-
   - name: product-service
     host: product-service
     port: 3003
@@ -77,6 +69,8 @@ routes:
             - 'http://localhost:4003'
             - 'http://localhost:4004'
             - 'http://localhost:5173'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
           credentials: true
           headers:
             - 'Authorization'
@@ -100,6 +94,8 @@ routes:
             - 'http://localhost:4003'
             - 'http://localhost:4004'
             - 'http://localhost:5173'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
           credentials: true
           headers:
             - 'Authorization'
@@ -125,6 +121,8 @@ routes:
         config:
           origins:
             - 'http://localhost:4002'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
           credentials: true
           headers:
             - 'Authorization'
@@ -140,6 +138,8 @@ routes:
         config:
           origins:
             - 'http://localhost:4002'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
           credentials: true
           headers:
             - 'Authorization'
@@ -180,6 +180,8 @@ routes:
           origins:
             - 'http://localhost:4002'
             - 'http://localhost:4001'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
           credentials: true
           headers:
             - 'Authorization'

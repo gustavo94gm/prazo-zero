@@ -28,4 +28,5 @@ export default defineConfig({
     minify: false,
     cssCodeSplit: false,
   },
+  base: process.env.NODE_ENV === 'production' ? '/' : '/',
 });
