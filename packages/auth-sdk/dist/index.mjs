@@ -159,7 +159,7 @@ function AuthProvider({ children, authClient }) {
           console.log(
             `Attempting to initialize session (attempt ${retryCount + 1}/${maxRetries + 1})`
           );
-          session = await sessionManager2.getSession();
+          session = sessionManager2.getSession();
           console.log(
             "Session initialization successful:",
             session ? "User found" : "No user"

@@ -101,7 +101,6 @@ export class AuthClient {
     await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
       method: 'GET',
     });
-    await sessionManager.fetchSession();
   }
 
   async sendOTP(data: { email: string }): Promise<void> {
@@ -116,7 +115,6 @@ export class AuthClient {
       method: 'POST',
       body: JSON.stringify(data),
     });
-    await sessionManager.fetchSession();
   }
 }
 
