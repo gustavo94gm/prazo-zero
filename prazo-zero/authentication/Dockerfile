@@ -2,9 +2,11 @@ FROM node:22-alpine AS builder
 
 RUN npm install -g pnpm
 
-COPY . ./
-
 WORKDIR /app
+
+COPY package.json pnpm-workspace.yaml ./
+COPY packages ./packages
+COPY prazo-zero/authentication ./prazo-zero/authentication
 
 RUN pnpm install --no-frozen-lockfile
 

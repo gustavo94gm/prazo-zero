@@ -2,9 +2,11 @@ FROM node:22-alpine AS builder
 
 RUN npm install -g pnpm
 
-COPY . ./
-
 WORKDIR /app
+
+COPY package.json pnpm-workspace.yaml ./
+COPY packages ./packages
+COPY prazo-zero/inventory-control ./prazo-zero/inventory-control
 
 RUN pnpm install --no-frozen-lockfile
 
