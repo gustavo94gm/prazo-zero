@@ -2,17 +2,13 @@ FROM node:22-alpine AS builder
 
 RUN npm install -g pnpm
 
+COPY . ./
+
 WORKDIR /app
-
-COPY packages ./packages
-COPY prazo-zero/inventory-control/package.json ./
-COPY prazo-zero/inventory-control/pnpm-lock.yaml ./
-
-RUN echo -e "packages:\n  - 'packages/*'\n  - 'prazo-zero/inventory-control'" > pnpm-workspace.yaml
 
 RUN pnpm install --no-frozen-lockfile
 
-COPY prazo-zero/inventory-control ./
+WORKDIR /app/prazo-zero/inventory-control
 
 RUN pnpm build
 
@@ -22,7 +18,7 @@ WORKDIR /app
 
 RUN npm install -g serve
 
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/prazo-zero/inventory-control/dist ./dist
 
 EXPOSE 4001
 
