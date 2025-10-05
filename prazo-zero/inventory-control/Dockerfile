@@ -10,7 +10,7 @@ COPY prazo-zero/inventory-control/pnpm-lock.yaml ./
 
 RUN echo -e "packages:\n  - 'packages/*'\n  - 'prazo-zero/inventory-control'" > pnpm-workspace.yaml
 
-RUN pnpm install --frozen-lockfile --reporter=silent
+RUN pnpm install --frozen-lockfile
 
 COPY prazo-zero/inventory-control ./
 
