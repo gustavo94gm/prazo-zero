@@ -19,7 +19,10 @@ services:
       KONG_ADMIN_LISTEN: '0.0.0.0:8001'
       KONG_ADMIN_GUI_URL: 'http://localhost:8002'
     volumes:
-      - './gateway/kong/kong.yml:/opt/kong.yml:ro'
+      - type: bind
+        source: ./gateway/kong/kong.yml
+        target: /opt/kong.yml
+        read_only: true
     healthcheck:
       test: ['CMD', 'kong', 'health']
       interval: 30s
