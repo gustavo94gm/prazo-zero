@@ -77,8 +77,11 @@ services:
     environment:
       - GO_ENV=production
       - HOST=0.0.0.0
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
     volumes:
-      - ./services/auth-service-go:/app
       - auth-service-go-cache:/go/pkg/mod
     restart: unless-stopped
     healthcheck:
@@ -129,8 +132,11 @@ services:
       - GO_ENV=production
       - PORT=3003
       - HOST=0.0.0.0
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
     volumes:
-      - ./services/api-external/awise:/app
       - awise-service-go-cache:/go/pkg/mod
     restart: unless-stopped
     healthcheck:
@@ -166,9 +172,7 @@ services:
       - PORT=4000
       - HOST=0.0.0.0
     volumes:
-      - ./prazo-zero/authentication:/app
       - /app/node_modules
-      - /app/dist
     restart: unless-stopped
     networks:
       - prazo-zero-network
@@ -189,9 +193,7 @@ services:
       - PORT=4001
       - HOST=0.0.0.0
     volumes:
-      - ./prazo-zero/inventory-control:/app
       - /app/node_modules
-      - /app/dist
     restart: unless-stopped
     networks:
       - prazo-zero-network
@@ -210,11 +212,9 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4002
-      - HOST=0.0.0
+      - HOST=0.0.0.0
     volumes:
-      - ./prazo-zero/sidebar:/app
       - /app/node_modules
-      - /app/dist
     restart: unless-stopped
     networks:
       - prazo-zero-network
