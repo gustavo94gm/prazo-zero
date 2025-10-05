@@ -4,6 +4,8 @@ RUN npm install -g pnpm
 
 COPY packages/auth-sdk /packages/auth-sdk
 
+COPY packages/session /packages/session
+
 WORKDIR /app
 
 COPY prazo-zero/authentication/package.json ./
