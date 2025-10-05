@@ -5,9 +5,10 @@ RUN npm install -g pnpm
 WORKDIR /app
 
 COPY packages ./packages
-
 COPY prazo-zero/authentication/package.json ./
 COPY prazo-zero/authentication/pnpm-lock.yaml ./
+
+RUN echo "packages:\n  - 'packages/*'\n  - 'prazo-zero/authentication'" > pnpm-workspace.yaml
 
 RUN pnpm install --frozen-lockfile
 
@@ -23,6 +24,6 @@ RUN npm install -g serve
 
 COPY --from=builder /app/dist ./dist
 
-EXPOSE 400
+EXPOSE 4000
 
 CMD ["serve", "-s", "dist", "-l", "4000", "-n"]

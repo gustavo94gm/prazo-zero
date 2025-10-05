@@ -5,9 +5,10 @@ RUN npm install -g pnpm
 WORKDIR /app
 
 COPY packages ./packages
-
 COPY prazo-zero/inventory-control/package.json ./
 COPY prazo-zero/inventory-control/pnpm-lock.yaml ./
+
+RUN echo "packages:\n  - 'packages/*'\n  - 'prazo-zero/inventory-control'" > pnpm-workspace.yaml
 
 RUN pnpm install --frozen-lockfile
 
