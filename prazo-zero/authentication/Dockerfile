@@ -2,15 +2,14 @@ FROM node:22-alpine AS builder
 
 RUN npm install -g pnpm
 
-COPY packages/auth-sdk /packages/auth-sdk
-
-COPY packages/session /packages/session
-
 WORKDIR /app
 
-COPY prazo-zero/authentication/package.json ./
+COPY packages ./packages
 
-RUN pnpm install
+COPY prazo-zero/authentication/package.json ./
+COPY prazo-zero/authentication/pnpm-lock.yaml ./
+
+RUN pnpm install --frozen-lockfile
 
 COPY prazo-zero/authentication ./
 
@@ -24,6 +23,6 @@ RUN npm install -g serve
 
 COPY --from=builder /app/dist ./dist
 
-EXPOSE 4000
+EXPOSE 400
 
 CMD ["serve", "-s", "dist", "-l", "4000", "-n"]

@@ -2,15 +2,14 @@ FROM node:22-alpine AS builder
 
 RUN npm install -g pnpm
 
-COPY packages/auth-sdk /packages/auth-sdk
-
-COPY packages/session /packages/session
-
 WORKDIR /app
 
-COPY prazo-zero/inventory-control/package.json prazo-zero/inventory-control/pnpm-lock.yaml ./
+COPY packages ./packages
 
-RUN pnpm install
+COPY prazo-zero/inventory-control/package.json ./
+COPY prazo-zero/inventory-control/pnpm-lock.yaml ./
+
+RUN pnpm install --frozen-lockfile
 
 COPY prazo-zero/inventory-control ./
 
