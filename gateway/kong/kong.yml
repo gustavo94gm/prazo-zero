@@ -105,12 +105,6 @@ routes:
             - 'Authorization'
             - 'Set-Cookie'
 
-  - name: database-routes
-    service: database-service
-    paths:
-      - /api/v1/database
-    strip_path: false
-
   - name: product-routes
     service: product-service
     paths:
