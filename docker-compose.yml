@@ -185,26 +185,26 @@ services:
       - 'traefik.http.routers.awise-service-dev.rule=Host(`awise.prazo-zero.localhost`)'
       - 'traefik.http.services.awise-service-dev.loadbalancer.server.port=3003'
 
-    authentication:
-      build:
-        context: .
-        dockerfile: prazo-zero/authentication/Dockerfile
-      container_name: prazo-zero-authentication
-      ports:
-        - '4000:4000'
-      environment:
-        - NODE_ENV=production
-        - PORT=4000
-        - HOST=0.0.0.0
-      volumes:
-        - /app/node_modules
-      restart: unless-stopped
-      networks:
-        - prazo-zero-network
-      labels:
-        - 'traefik.enable=true'
-        - 'traefik.http.routers.authentication-dev.rule=Host(`auth.prazo-zero.localhost`)'
-        - 'traefik.http.services.authentication-dev.loadbalancer.server.port=4000'
+  authentication:
+    build:
+      context: .
+      dockerfile: prazo-zero/authentication/Dockerfile
+    container_name: prazo-zero-authentication
+    ports:
+      - '4000:4000'
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - HOST=0.0.0.0
+    volumes:
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.authentication-dev.rule=Host(`auth.prazo-zero.localhost`)'
+      - 'traefik.http.services.authentication-dev.loadbalancer.server.port=4000'
 
   inventory-control:
     build:
