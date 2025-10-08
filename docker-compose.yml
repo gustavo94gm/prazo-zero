@@ -32,31 +32,16 @@ services:
       KONG_CLUSTER_SERVER_NAME: ''
       KONG_LUA_SSL_TRUSTED_CERTIFICATE: '/etc/ssl/certs/ca-certificates.crt'
     volumes:
-      - ./gateway/kong/kong.yml:/opt/kong.yml:ro
+      - type: bind
+        source: ./gateway/kong/kong.yml
+        target: /opt/kong.yml
+        read_only: true
+      - type: bind
+        source: ./gateway/kong/entrypoint.sh
+        target: /entrypoint.sh
+        read_only: true
     user: '0:0'
-    command: >
-      sh -c "
-      # Wait a moment for volumes to be mounted
-      sleep 2 &&
-      # List contents of /opt to understand the current state
-      echo 'Contents of /opt:' && ls -la /opt &&
-      # Check if there's an issue with the config file
-      if [ -d /opt/kong.yml ]; then
-        echo 'ERROR: /opt/kong.yml is a directory. This indicates a Docker volume mounting issue.' &&
-        echo 'You need to remove any cached volumes before starting:' &&
-        echo ' docker-compose down' &&
-        echo '  docker volume prune  # optionally, with caution' &&
-        echo '  docker-compose up -d' &&
-        exit 1
-      elif [ ! -f /opt/kong.yml ]; then
-        echo 'ERROR: Config file not found at /opt/kong.yml' &&
-        exit 1
-      else
-        echo 'Config file found, starting Kong' &&
-        # Start Kong
-        kong docker-start
-      fi
-      "
+    command: sh /entrypoint.sh
     healthcheck:
       test: ['CMD', 'kong', 'health']
       interval: 30s
