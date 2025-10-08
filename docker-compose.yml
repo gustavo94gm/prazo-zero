@@ -227,26 +227,26 @@ services:
       - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
       - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4001'
 
-#   sidebar:
-#     build:
-#       context: .
-#       dockerfile: ./prazo-zero/sidebar/Dockerfile
-#     container_name: prazo-zero-sidebar
-#     ports:
-#       - '4002:4002'
-#     environment:
-#       - NODE_ENV=production
-#       - PORT=4002
-#       - HOST=0.0.0.0
-#     volumes:
-#       - /app/node_modules
-#     restart: unless-stopped
-#     networks:
-#       - prazo-zero-network
-#     labels:
-#       - 'traefik.enable=true'
-#       - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
-#       - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
+  sidebar:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/sidebar/Dockerfile
+    container_name: prazo-zero-sidebar
+    ports:
+      - '4002:4002'
+    environment:
+      - NODE_ENV=production
+      - PORT=4002
+      - HOST=0.0.0.0
+    volumes:
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
+      - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
 
 networks:
   prazo-zero-network:
