@@ -34,9 +34,14 @@ services:
     volumes:
       - type: bind
         source: ./gateway/kong/kong.yml
-        target: /opt/kong.yml
+        target: /tmp/kong.yml
         read_only: true
     user: '0:0'
+    command: >
+      sh -c "
+      cp /tmp/kong.yml /opt/kong.yml &&
+      kong docker-start
+      "
     healthcheck:
       test: ['CMD', 'kong', 'health']
       interval: 30s
