@@ -1,6 +1,6 @@
 export const API_BASE_URLS = {
-  PRODUCT_SERVICE: 'http://localhost:8000/api/v1',
-  AWISE_SERVICE: 'http://localhost:8000/api/awise',
+  PRODUCT_SERVICE: 'http://localhost:3003/api/v1',
+  AWISE_SERVICE: 'http://localhost:3003/api/awise',
 } as const;
 
 export const QUERY_CONFIG = {

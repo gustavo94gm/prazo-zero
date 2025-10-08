@@ -294,13 +294,33 @@ func main() {
 
 	r.Use(middleware.LoggingMiddleware(logger))
 
-	r.HandleFunc("/health", healthCheck).Methods("GET")
-	r.HandleFunc("/api/awise/products", getAwiseProducts).Methods("GET")
+	r.HandleFunc("/health", healthCheck).Methods("GET", "OPTIONS")
+	r.HandleFunc("/api/awise/products", getAwiseProducts).Methods("GET", "OPTIONS")
 
 	c := cors.New(cors.Options{
-		AllowedOrigins: []string{"*"},
-		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowedHeaders: []string{"*"},
+		AllowedOrigins: []string{
+			"http://localhost:3003",
+		},
+		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"},
+		AllowedHeaders: []string{
+			"Accept",
+			"Content-Type",
+			"Content-Length",
+			"Accept-Encoding",
+			"X-CSRF-Token",
+			"Authorization",
+			"X-Requested-With",
+			"X-Total-Count",
+			"X-Request-ID",
+		},
+		ExposedHeaders: []string{
+			"Content-Length",
+			"Content-Type",
+			"X-Total-Count",
+			"X-Request-ID",
+		},
+		AllowCredentials: true,
+		MaxAge:           300, // 5 minutes
 	})
 	
 	handler := c.Handler(r)
