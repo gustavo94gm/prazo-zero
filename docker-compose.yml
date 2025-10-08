@@ -32,16 +32,25 @@ services:
       KONG_CLUSTER_SERVER_NAME: ''
       KONG_LUA_SSL_TRUSTED_CERTIFICATE: '/etc/ssl/certs/ca-certificates.crt'
     volumes:
-      - kong_config_data:/opt
-      - ./gateway/kong/kong.yml:/tmp/kong.yml:ro
+      - ./gateway/kong/kong.yml:/opt/kong.yml:ro
     user: '0:0'
     command: >
       sh -c "
-      if [ -f /tmp/kong.yml ]; then
-        cp /tmp/kong.yml /opt/kong.yml
-      else
-        echo 'ERROR: Config file not found at /tmp/kong.yml' && exit 1
+      # Wait a moment for volumes to be mounted
+      sleep 2 &&
+      # Verify the file exists
+      if [ ! -f /opt/kong.yml ]; then
+        echo 'ERROR: Config file not found at /opt/kong.yml' &&
+        echo 'Available files in /opt:' && ls -la /opt &&
+        exit 1
       fi &&
+      # Verify it's not a directory
+      if [ -d /opt/kong.yml ]; then
+        echo 'ERROR: /opt/kong.yml is a directory, not a file' &&
+        ls -la /opt &&
+        exit 1
+      fi &&
+      # Start Kong
       kong docker-start
       "
     healthcheck:
@@ -247,9 +256,6 @@ services:
 #       - 'traefik.enable=true'
 #       - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
 #       - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
-
-volumes:
-  kong_config_data:
 
 networks:
   prazo-zero-network:
