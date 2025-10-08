@@ -36,20 +36,20 @@ services:
     user: '0:0'
     command: >
       sh -c "
-      # Wait a moment for volumes to be mounted
+      # Wait a moment for volumes to be potentially mounted
       sleep 2 &&
-      # Verify the file exists
+      # Check if /opt/kong.yml exists as a directory (common issue)
+      if [ -d /opt/kong.yml ]; then
+        echo 'Removing directory at /opt/kong.yml' &&
+        rm -rf /opt/kong.yml
+      fi &&
+      # Now verify the file exists (should be mounted as file)
       if [ ! -f /opt/kong.yml ]; then
-        echo 'ERROR: Config file not found at /opt/kong.yml' &&
+        echo 'ERROR: Config file still not found at /opt/kong.yml' &&
         echo 'Available files in /opt:' && ls -la /opt &&
         exit 1
       fi &&
-      # Verify it's not a directory
-      if [ -d /opt/kong.yml ]; then
-        echo 'ERROR: /opt/kong.yml is a directory, not a file' &&
-        ls -la /opt &&
-        exit 1
-      fi &&
+      echo 'Config file found, starting Kong' &&
       # Start Kong
       kong docker-start
       "
