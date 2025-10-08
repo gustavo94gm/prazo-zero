@@ -32,7 +32,10 @@ services:
       KONG_CLUSTER_SERVER_NAME: ''
       KONG_LUA_SSL_TRUSTED_CERTIFICATE: '/etc/ssl/certs/ca-certificates.crt'
     volumes:
-      - ./gateway/kong/kong.yml:/opt/kong.yml:ro
+      - type: bind
+        source: ./gateway/kong/kong.yml
+        target: /opt/kong.yml
+        read_only: true
     user: '0:0'
     healthcheck:
       test: ['CMD', 'kong', 'health']
