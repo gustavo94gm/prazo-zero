@@ -300,6 +300,7 @@ func main() {
 	c := cors.New(cors.Options{
 		AllowedOrigins: []string{
 			"http://localhost:3003",
+			"http://hg8o8c8ssos040g08kscs0s0.91.108.125.137.sslip.io",
 		},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"},
 		AllowedHeaders: []string{
