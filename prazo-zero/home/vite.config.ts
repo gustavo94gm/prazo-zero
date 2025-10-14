@@ -29,6 +29,6 @@ export default defineConfig({
     cssCodeSplit: false,
   },
   server: {
-    cors: false,
+    cors: true,
   },
 });

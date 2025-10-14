@@ -6,9 +6,16 @@ import federation from '@originjs/vite-plugin-federation';
 
 const getRemoteUrl = (serviceName: string, defaultPort: string) => {
   const envVar = process.env[`VITE_${serviceName.toUpperCase()}_URL`];
-  if (envVar) return envVar;
+  if (envVar) {
+    if (envVar.endsWith('remoteEntry.js')) {
+      return envVar;
+    }
+    return envVar.endsWith('/')
+      ? `${envVar}remoteEntry.js`
+      : `${envVar}/remoteEntry.js`;
+  }
 
-  return `http://localhost:${defaultPort}/assets/remoteEntry.js`;
+  return `http://localhost:${defaultPort}/remoteEntry.js`;
 };
 
 export default defineConfig({
@@ -39,6 +46,6 @@ export default defineConfig({
     cssCodeSplit: false,
   },
   server: {
-    cors: false,
+    cors: true,
   },
 });

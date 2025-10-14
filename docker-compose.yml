@@ -196,7 +196,7 @@ services:
       - NODE_ENV=production
       - PORT=4000
       - HOST=0.0.0.0
-      - VITE_AUTHENTICATION_URL=http://authentication:4000
+      - VITE_AUTHENTICATION_URL=http://authentication:4000/assets
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -218,7 +218,7 @@ services:
       - NODE_ENV=production
       - PORT=4001
       - HOST=0.0.0.0
-      - VITE_INVENTORY_URL=http://inventory-control:4001
+      - VITE_INVENTORY_URL=http://inventory-control:4001/assets
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -240,11 +240,11 @@ services:
       - NODE_ENV=production
       - PORT=4002
       - HOST=0.0.0.0
-      - VITE_HOME_URL=http://home:4003
-      - VITE_INVENTORY_URL=http://inventory-control:4001
-      - VITE_AUTHENTICATION_URL=http://authentication:4000
-      - VITE_TEAM_URL=http://team:4004
-      - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005
+      - VITE_HOME_URL=http://home:4003/assets
+      - VITE_INVENTORY_URL=http://inventory-control:4001/assets
+      - VITE_AUTHENTICATION_URL=http://authentication:4000/assets
+      - VITE_TEAM_URL=http://team:4004/assets
+      - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005/assets
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -266,7 +266,7 @@ services:
       - NODE_ENV=production
       - PORT=4003
       - HOST=0.0.0.0
-      - VITE_HOME_URL=http://home:4003
+      - VITE_HOME_URL=http://home:4003/assets
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -288,7 +288,7 @@ services:
   #     - NODE_ENV=production
   #     - PORT=4004
   #     - HOST=0.0.0.0
-  #     - VITE_TEAM_URL=http://team:4004
+  #     - VITE_TEAM_URL=http://team:4004/assets
   #   volumes:
   #     - /app/node_modules
   #   restart: unless-stopped
@@ -310,7 +310,7 @@ services:
   #     - NODE_ENV=production
   #     - PORT=4005
   #     - HOST=0.0.0.0
-  #     - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005
+  #     - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005/assets
   #   volumes:
   #     - /app/node_modules
   #   restart: unless-stopped

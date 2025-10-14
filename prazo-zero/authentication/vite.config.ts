@@ -30,6 +30,6 @@ export default defineConfig({
   },
   base: process.env.NODE_ENV === 'production' ? '/' : '/',
   server: {
-    cors: false,
+    cors: true,
   },
 });
