@@ -29,6 +29,15 @@ export default defineConfig({
     cssCodeSplit: false,
   },
   server: {
-    cors: true,
+    cors: {
+      origin: '*',
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    },
+  },
+  preview: {
+    cors: {
+      origin: '*',
+    },
   },
 });

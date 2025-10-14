@@ -15,7 +15,7 @@ const getRemoteUrl = (serviceName: string, defaultPort: string) => {
       : `${envVar}/remoteEntry.js`;
   }
 
-  return `http://localhost:${defaultPort}/remoteEntry.js`;
+  return `http://91.108.125.137:${defaultPort}/remoteEntry.js`;
 };
 
 export default defineConfig({
@@ -46,6 +46,15 @@ export default defineConfig({
     cssCodeSplit: false,
   },
   server: {
-    cors: true,
+    cors: {
+      origin: '*',
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    },
+  },
+  preview: {
+    cors: {
+      origin: '*',
+    },
   },
 });
