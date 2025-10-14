@@ -196,6 +196,7 @@ services:
       - NODE_ENV=production
       - PORT=4000
       - HOST=0.0.0.0
+      - VITE_AUTHENTICATION_URL=http://authentication:4000
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -217,6 +218,7 @@ services:
       - NODE_ENV=production
       - PORT=4001
       - HOST=0.0.0.0
+      - VITE_INVENTORY_URL=http://inventory-control:4001
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -238,6 +240,11 @@ services:
       - NODE_ENV=production
       - PORT=4002
       - HOST=0.0.0.0
+      - VITE_HOME_URL=http://home:4003
+      - VITE_INVENTORY_URL=http://inventory-control:4001
+      - VITE_AUTHENTICATION_URL=http://authentication:4000
+      - VITE_TEAM_URL=http://team:4004
+      - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005
     volumes:
       - /app/node_modules
     restart: unless-stopped
@@ -247,6 +254,72 @@ services:
       - 'traefik.enable=true'
       - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
       - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
+
+  home:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/home/Dockerfile
+    container_name: prazo-zero-home
+    ports:
+      - '4003:4003'
+    environment:
+      - NODE_ENV=production
+      - PORT=4003
+      - HOST=0.0.0.0
+      - VITE_HOME_URL=http://home:4003
+    volumes:
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.home-dev.rule=Host(`home.prazo-zero.localhost`)'
+      - 'traefik.http.services.home-dev.loadbalancer.server.port=4003'
+
+  # team:
+  #   build:
+  #     context: .
+  #     dockerfile: ./prazo-zero/team/Dockerfile
+  #   container_name: prazo-zero-team
+  #   ports:
+  #     - '4004:4004'
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4004
+  #     - HOST=0.0.0.0
+  #     - VITE_TEAM_URL=http://team:4004
+  #   volumes:
+  #     - /app/node_modules
+  #   restart: unless-stopped
+  #   networks:
+  #     - prazo-zero-network
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.team-dev.rule=Host(`team.prazo-zero.localhost`)'
+  #     - 'traefik.http.services.team-dev.loadbalancer.server.port=4004'
+
+  # inventory-register:
+  #   build:
+  #     context: .
+  #     dockerfile: ./prazo-zero/inventory-register/Dockerfile
+  #   container_name: prazo-zero-inventory-register
+  #   ports:
+  #     - '4005:4005'
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4005
+  #     - HOST=0.0.0.0
+  #     - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005
+  #   volumes:
+  #     - /app/node_modules
+  #   restart: unless-stopped
+  #   networks:
+  #     - prazo-zero-network
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.inventory-register-dev.rule=Host(`inventory-register.prazo-zero.localhost`)'
+  #     - 'traefik.http.services.inventory-register-dev.loadbalancer.server.port=4005'
 
 networks:
   prazo-zero-network:

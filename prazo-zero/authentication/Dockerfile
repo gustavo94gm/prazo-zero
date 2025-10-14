@@ -24,4 +24,4 @@ COPY --from=builder /app/prazo-zero/authentication/dist ./dist
 
 EXPOSE 4000
 
-CMD ["serve", "-s", "dist", "-l", "4000", "-n"]
+CMD ["serve", "-s", "dist", "-l", "4000", "-n", "--cors"]

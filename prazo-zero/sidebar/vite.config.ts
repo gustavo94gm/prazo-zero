@@ -8,7 +8,7 @@ const getRemoteUrl = (serviceName: string, defaultPort: string) => {
   const envVar = process.env[`VITE_${serviceName.toUpperCase()}_URL`];
   if (envVar) return envVar;
 
-  return `http://localhost:${defaultPort}/dist/assets/remoteEntry.js`;
+  return `http://localhost:${defaultPort}/assets/remoteEntry.js`;
 };
 
 export default defineConfig({
