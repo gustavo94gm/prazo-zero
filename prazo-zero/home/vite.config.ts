@@ -28,4 +28,7 @@ export default defineConfig({
     minify: false,
     cssCodeSplit: false,
   },
+  server: {
+    cors: false,
+  },
 });

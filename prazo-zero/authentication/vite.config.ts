@@ -29,4 +29,7 @@ export default defineConfig({
     cssCodeSplit: false,
   },
   base: process.env.NODE_ENV === 'production' ? '/' : '/',
+  server: {
+    cors: false,
+  },
 });
