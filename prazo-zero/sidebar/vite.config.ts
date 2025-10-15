@@ -15,7 +15,24 @@ const getRemoteUrl = (serviceName: string, defaultPort: string) => {
       : `${envVar}/remoteEntry.js`;
   }
 
-  return `http://91.108.125.137:${defaultPort}/remoteEntry.js`;
+  if (process.env.NODE_ENV === 'production' || process.env.DOCKER_ENV) {
+    return `http://${serviceName}:4000/remoteEntry.js`.replace(
+      ':4000',
+      serviceName === 'home'
+        ? ':4003'
+        : serviceName === 'inventory'
+        ? ':4001'
+        : serviceName === 'authentication'
+        ? ':4000'
+        : serviceName === 'team'
+        ? ':4004'
+        : serviceName === 'inventory_register'
+        ? ':4005'
+        : ':4000'
+    );
+  }
+
+  return `http://localhost:${defaultPort}/remoteEntry.js`;
 };
 
 export default defineConfig({
@@ -31,7 +48,7 @@ export default defineConfig({
         team: getRemoteUrl('team', '4004'),
         inventory_register: getRemoteUrl('inventory_register', '4005'),
       },
-      shared: ['react', 'react-dom'],
+      shared: ['react', 'react-dom', 'react-router-dom'],
     }),
   ],
   resolve: {
@@ -50,11 +67,19 @@ export default defineConfig({
       origin: '*',
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
+    host: '0.0.0.0',
+    port: 4002,
   },
   preview: {
     cors: {
       origin: '*',
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
+    host: '0.0.0.0',
+    port: 4002,
   },
 });

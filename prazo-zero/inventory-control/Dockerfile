@@ -24,4 +24,4 @@ COPY --from=builder /app/prazo-zero/inventory-control/dist ./dist
 
 EXPOSE 4001
 
-CMD ["serve", "-s", "dist", "-l", "4001", "-n"]
+CMD ["serve", "-l", "4001", "--cors", "dist"]

@@ -26,4 +26,4 @@ COPY --from=builder /app/dist ./dist
 
 EXPOSE 4003
 
-CMD ["serve", "-s", "dist", "-l", "4003", "-n", "--cors"]
+CMD ["serve", "-l", "4003", "--cors", "dist"]
