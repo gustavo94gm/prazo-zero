@@ -15,24 +15,7 @@ const getRemoteUrl = (serviceName: string, defaultPort: string) => {
       : `${envVar}/remoteEntry.js`;
   }
 
-  if (process.env.NODE_ENV === 'production' || process.env.DOCKER_ENV) {
-    return `http://${serviceName}:4000/remoteEntry.js`.replace(
-      ':4000',
-      serviceName === 'home'
-        ? ':4003'
-        : serviceName === 'inventory'
-        ? ':4001'
-        : serviceName === 'authentication'
-        ? ':4000'
-        : serviceName === 'team'
-        ? ':4004'
-        : serviceName === 'inventory_register'
-        ? ':4005'
-        : ':4000'
-    );
-  }
-
-  return `http://localhost:${defaultPort}/remoteEntry.js`;
+  return `http://91.108.125.137:${defaultPort}/assets/remoteEntry.js`;
 };
 
 export default defineConfig({
