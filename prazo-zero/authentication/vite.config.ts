@@ -27,6 +27,12 @@ export default defineConfig({
     modulePreload: false,
     minify: false,
     cssCodeSplit: false,
+    rollupOptions: {
+      external: [],
+      output: {
+        format: 'esm',
+      },
+    },
   },
   base: process.env.NODE_ENV === 'production' ? '/' : '/',
   server: {
