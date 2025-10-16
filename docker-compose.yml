@@ -133,101 +133,101 @@ services:
   #       - 'traefik.http.routers.auth-service-dev.rule=Host(`auth.prazo-zero.localhost`)'
   #       - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=8081'
 
-  awise-service:
-    build:
-      context: ./services/api-external/awise
-      dockerfile: Dockerfile
-      args:
-        - AWISE_AUTH_TOKEN=${AWISE_AUTH_TOKEN}
-        - AWISE_BRANCH=${AWISE_BRANCH}
-        - AWISE_COMPANY=${AWISE_COMPANY}
-        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
-        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
-        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
-        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
-        - PORT=${PORT:-3003}
-        - HOST=${HOST:-0.0.0.0}
-        - SERVER_READ_TIMEOUT=${SERVER_READ_TIMEOUT:-30s}
-        - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
-        - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
-    container_name: prazo-zero-awise-service
-    ports:
-      - '3003:3003'
-    environment:
-      - GO_ENV=production
-      - PORT=3003
-      - HOST=0.0.0.0
-      - JAEGER_AGENT_HOST=jaeger
-      - JAEGER_AGENT_PORT=4318
-      - JAEGER_SAMPLER_TYPE=const
-      - JAEGER_SAMPLER_PARAM=1
-    volumes:
-      - awise-service-go-cache:/go/pkg/mod
-    restart: unless-stopped
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'wget',
-          '--no-verbose',
-          '--tries=1',
-          '--spider',
-          'http://localhost:3003/health',
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.awise-service-dev.rule=Host(`awise.prazo-zero.localhost`)'
-      - 'traefik.http.services.awise-service-dev.loadbalancer.server.port=3003'
+  # awise-service:
+  #   build:
+  #     context: ./services/api-external/awise
+  #     dockerfile: Dockerfile
+  #     args:
+  #       - AWISE_AUTH_TOKEN=${AWISE_AUTH_TOKEN}
+  #       - AWISE_BRANCH=${AWISE_BRANCH}
+  #       - AWISE_COMPANY=${AWISE_COMPANY}
+  #       - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+  #       - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+  #       - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+  #       - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+  #       - PORT=${PORT:-3003}
+  #       - HOST=${HOST:-0.0.0.0}
+  #       - SERVER_READ_TIMEOUT=${SERVER_READ_TIMEOUT:-30s}
+  #       - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
+  #       - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
+  #   container_name: prazo-zero-awise-service
+  #   ports:
+  #     - '3003:3003'
+  #   environment:
+  #     - GO_ENV=production
+  #     - PORT=3003
+  #     - HOST=0.0.0.0
+  #     - JAEGER_AGENT_HOST=jaeger
+  #     - JAEGER_AGENT_PORT=4318
+  #     - JAEGER_SAMPLER_TYPE=const
+  #     - JAEGER_SAMPLER_PARAM=1
+  #   volumes:
+  #     - awise-service-go-cache:/go/pkg/mod
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test:
+  #       [
+  #         'CMD',
+  #         'wget',
+  #         '--no-verbose',
+  #         '--tries=1',
+  #         '--spider',
+  #         'http://localhost:3003/health',
+  #       ]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   networks:
+  #     - prazo-zero-network
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.awise-service-dev.rule=Host(`awise.prazo-zero.localhost`)'
+  #     - 'traefik.http.services.awise-service-dev.loadbalancer.server.port=3003'
 
-  authentication:
-    build:
-      context: .
-      dockerfile: prazo-zero/authentication/Dockerfile
-    container_name: prazo-zero-authentication
-    ports:
-      - '4000:4000'
-    environment:
-      - NODE_ENV=production
-      - PORT=4000
-      - HOST=0.0.0.0
-      - VITE_AUTHENTICATION_URL=http://authentication:4000/assets
-    volumes:
-      - /app/node_modules
-    restart: unless-stopped
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.authentication-dev.rule=Host(`auth.prazo-zero.localhost`)'
-      - 'traefik.http.services.authentication-dev.loadbalancer.server.port=4000'
+  # authentication:
+  #   build:
+  #     context: .
+  #     dockerfile: prazo-zero/authentication/Dockerfile
+  #   container_name: prazo-zero-authentication
+  #   ports:
+  #     - '4000:4000'
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4000
+  #     - HOST=0.0.0.0
+  #     - VITE_AUTHENTICATION_URL=http://authentication:4000/assets
+  #   volumes:
+  #     - /app/node_modules
+  #   restart: unless-stopped
+  #   networks:
+  #     - prazo-zero-network
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.authentication-dev.rule=Host(`auth.prazo-zero.localhost`)'
+  #     - 'traefik.http.services.authentication-dev.loadbalancer.server.port=4000'
 
-  inventory-control:
-    build:
-      context: .
-      dockerfile: ./prazo-zero/inventory-control/Dockerfile
-    container_name: prazo-zero-inventory-control
-    ports:
-      - '4001:4001'
-    environment:
-      - NODE_ENV=production
-      - PORT=4001
-      - HOST=0.0.0.0
-      - VITE_INVENTORY_URL=http://inventory-control:4001/assets
-    volumes:
-      - /app/node_modules
-    restart: unless-stopped
-    networks:
-      - prazo-zero-network
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
-      - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4001'
+  # inventory-control:
+  #   build:
+  #     context: .
+  #     dockerfile: ./prazo-zero/inventory-control/Dockerfile
+  #   container_name: prazo-zero-inventory-control
+  #   ports:
+  #     - '4001:4001'
+  #   environment:
+  #     - NODE_ENV=production
+  #     - PORT=4001
+  #     - HOST=0.0.0.0
+  #     - VITE_INVENTORY_URL=http://inventory-control:4001/assets
+  #   volumes:
+  #     - /app/node_modules
+  #   restart: unless-stopped
+  #   networks:
+  #     - prazo-zero-network
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
+  #     - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4001'
 
   sidebar:
     build:
@@ -353,5 +353,5 @@ volumes:
   #   driver: local
   # persons-config-go-cache:
   #   driver: local
-  awise-service-go-cache:
-    driver: local
+  # awise-service-go-cache:
+  #   driver: local
