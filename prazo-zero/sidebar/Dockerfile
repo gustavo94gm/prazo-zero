@@ -16,14 +16,6 @@ COPY prazo-zero/sidebar ./
 
 RUN pnpm build
 
-FROM node:22-alpine
-
-WORKDIR /app
-
-RUN npm install -g serve
-
-COPY --from=builder /app/dist ./dist
-
 EXPOSE 4002
 
-CMD ["serve", "-l", "4002", "--cors", "dist"]
+CMD ["pnpm", "dev"]

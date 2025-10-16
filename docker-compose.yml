@@ -237,7 +237,7 @@ services:
     ports:
       - '4002:4002'
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=4002
       - HOST=0.0.0.0
       - VITE_HOME_URL=http://home:4003/assets
@@ -263,7 +263,7 @@ services:
     ports:
       - '4003:4003'
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=4003
       - HOST=0.0.0.0
       - VITE_HOME_URL=http://home:4003/assets
@@ -276,6 +276,29 @@ services:
       - 'traefik.enable=true'
       - 'traefik.http.routers.home-dev.rule=Host(`home.prazo-zero.localhost`)'
       - 'traefik.http.services.home-dev.loadbalancer.server.port=4003'
+
+  root-config:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/root-config/Dockerfile
+    container_name: prazo-zero-root-config
+    ports:
+      - '4000:4000'
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - HOST=0.0.0.0
+      - SIDEBAR_URL=http://sidebar:4002
+      - HOME_URL=http://home:4003
+    volumes:
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.root-config-dev.rule=Host(`root-config.prazo-zero.localhost`)'
+      - 'traefik.http.services.root-config-dev.loadbalancer.server.port=4000'
 
   # team:
   #   build:

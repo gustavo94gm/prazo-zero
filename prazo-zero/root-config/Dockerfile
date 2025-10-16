@@ -4,7 +4,7 @@ RUN npm install -g pnpm
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY prazo-zero/root-config/package.json prazo-zero/root-config/pnpm-lock.yaml ./
 COPY packages ./packages
 COPY prazo-zero/root-config ./prazo-zero/root-config
 
