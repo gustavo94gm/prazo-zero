@@ -18,12 +18,14 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider authClient={authClient}>
-        <App />
-      </AuthProvider>
-    </QueryClientProvider>
-  </StrictMode>
-);
+if (!(window as any).singleSpaNavigate) {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider authClient={authClient}>
+          <App />
+        </AuthProvider>
+      </QueryClientProvider>
+    </StrictMode>
+  );
+}
