@@ -2,21 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
-import federation from '@originjs/vite-plugin-federation';
 
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    federation({
-      name: 'home',
-      filename: 'remoteEntry.js',
-      exposes: {
-        './HomeApp': './src/App.tsx',
-      },
-      shared: ['react', 'react-dom'],
-    }),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -27,6 +15,25 @@ export default defineConfig({
     modulePreload: false,
     minify: false,
     cssCodeSplit: false,
+    lib: {
+      entry: './src/single-spa-application.tsx',
+      name: 'home',
+      formats: ['umd'],
+    },
+    rollupOptions: {
+      external: ['single-spa'],
+      output: {
+        globals: {
+          'single-spa': 'singleSpa',
+        },
+        entryFileNames: (chunkInfo) => {
+          if (chunkInfo.name === 'home') {
+            return 'home.js';
+          }
+          return '[name].[hash].js';
+        },
+      },
+    },
   },
   server: {
     cors: {
@@ -45,7 +52,7 @@ export default defineConfig({
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
-    host: '0.0.0',
+    host: '0.0.0.0',
     port: 4003,
   },
 });
