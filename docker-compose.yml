@@ -240,13 +240,8 @@ services:
       - NODE_ENV=development
       - PORT=4002
       - HOST=0.0.0.0
-      - VITE_HOME_URL=http://home:4003/assets
-      - VITE_INVENTORY_URL=http://inventory-control:4001/assets
-      - VITE_AUTHENTICATION_URL=http://authentication:4000/assets
-      - VITE_TEAM_URL=http://team:4004/assets
-      - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005/assets
-    volumes:
-      - /app/node_modules
+      - VITE_SIDEBAR_URL=http://sidebar:4002
+      - VITE_HOME_URL=http://home:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network
@@ -266,9 +261,7 @@ services:
       - NODE_ENV=development
       - PORT=4003
       - HOST=0.0.0.0
-      - VITE_HOME_URL=http://home:4003/assets
-    volumes:
-      - /app/node_modules
+      - VITE_HOME_URL=http://home:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network
@@ -288,10 +281,8 @@ services:
       - NODE_ENV=development
       - PORT=4000
       - HOST=0.0.0.0
-      - SIDEBAR_URL=http://sidebar:4002
-      - HOME_URL=http://home:4003
-    volumes:
-      - /app/node_modules
+      - VITE_SIDEBAR_URL=http://sidebar:4002
+      - VITE_HOME_URL=http://home:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network

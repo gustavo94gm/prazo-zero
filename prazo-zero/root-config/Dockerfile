@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:22-alpine
 
 RUN npm install -g pnpm
 
@@ -13,8 +13,6 @@ COPY prazo-zero/root-config/package.json prazo-zero/root-config/pnpm-lock.yaml .
 RUN pnpm install --frozen-lockfile
 
 COPY prazo-zero/root-config ./
-
-RUN pnpm build
 
 EXPOSE 4000
 

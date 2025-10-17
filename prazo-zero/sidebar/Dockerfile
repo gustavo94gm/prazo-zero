@@ -16,4 +16,4 @@ COPY prazo-zero/sidebar ./
 
 EXPOSE 4002
 
-CMD ["sh", "-c", "NODE_ENV=development npx vite --port 4002"]
+CMD ["pnpm", "dev"]

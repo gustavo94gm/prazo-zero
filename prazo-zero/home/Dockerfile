@@ -16,4 +16,4 @@ COPY prazo-zero/home ./
 
 EXPOSE 4003
 
-CMD ["sh", "-c", "NODE_ENV=development npx vite --port 4003"]
+CMD ["pnpm", "dev"]
