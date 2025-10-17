@@ -347,11 +347,10 @@ services:
 networks:
   prazo-zero-network:
     driver: bridge
-
-volumes:
-  # auth-service-go-cache:
-  #   driver: local
-  # persons-config-go-cache:
-  #   driver: local
-  # awise-service-go-cache:
-  #   driver: local
+# volumes:
+# auth-service-go-cache:
+#   driver: local
+# persons-config-go-cache:
+#   driver: local
+# awise-service-go-cache:
+#   driver: local
