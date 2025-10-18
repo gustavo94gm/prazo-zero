@@ -2,9 +2,18 @@ FROM node:22-alpine
 
 RUN npm install -g pnpm
 
-COPY packages/auth-sdk /packages/auth-sdk
+WORKDIR /packages
 
-COPY packages/session /packages/session
+COPY packages/auth-sdk ./auth-sdk
+COPY packages/session ./session
+
+WORKDIR /packages/auth-sdk
+RUN pnpm install --frozen-lockfile
+
+WORKDIR /packages/session
+RUN pnpm install --frozen-lockfile
+
+RUN pnpm build
 
 WORKDIR /app
 
