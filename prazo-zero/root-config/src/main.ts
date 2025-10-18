@@ -8,14 +8,35 @@ import { singleSpaLayout } from './layout';
 
 const routes = constructRoutes(singleSpaLayout);
 
-const devUrls: Record<string, string> = {
-  sidebar: 'http://91.108.125.137:4002/src/single-spa-application.tsx',
-  home: 'http://91.108.125.137:4003/src/single-spa-application.tsx',
+const isDevMode = import.meta.env.DEV;
+
+const appUrls: Record<string, { dev: string; preview: string }> = {
+  sidebar: {
+    dev: 'http://localhost:4002/src/single-spa-application.tsx',
+    preview: 'http://91.108.125.137:4002/sidebar.js',
+  },
+  home: {
+    dev: 'http://localhost:4003/src/single-spa-application.tsx',
+    preview: 'http://91.108.125.137:4003/home.js',
+  },
 };
 
-const cssUrls: Record<string, string> = {
-  sidebar: 'http://91.108.125.137:4002/src/index.css',
-  home: 'http://91.108.125.137:4003/src/index.css',
+const cssUrls: Record<string, { dev?: string; preview?: string }> = {
+  sidebar: {
+    dev: 'http://localhost:4002/src/index.css',
+  },
+  home: {
+    dev: 'http://localhost:4003/src/index.css',
+  },
+};
+
+// Helper to get the correct URL based on mode
+const getAppUrl = (name: string): string => {
+  return isDevMode ? appUrls[name].dev : appUrls[name].preview;
+};
+
+const getCssUrl = (name: string): string | null => {
+  return isDevMode ? cssUrls[name].dev || null : cssUrls[name].preview || null;
 };
 
 const ensureSidebarLoaded = async (): Promise<any> => {
@@ -31,14 +52,13 @@ const ensureSidebarLoaded = async (): Promise<any> => {
       }
     };
 
-    if (sidebarName in cssUrls) {
-      const existingCss = document.querySelector(
-        `link[href="${cssUrls[sidebarName]}"]`
-      );
+    const cssUrl = getCssUrl(sidebarName);
+    if (cssUrl) {
+      const existingCss = document.querySelector(`link[href="${cssUrl}"]`);
       if (!existingCss) {
         const cssLink = document.createElement('link');
         cssLink.rel = 'stylesheet';
-        cssLink.href = cssUrls[sidebarName];
+        cssLink.href = cssUrl;
         cssLink.onload = () =>
           console.log(`${sidebarName} CSS loaded successfully`);
         cssLink.onerror = () =>
@@ -47,12 +67,11 @@ const ensureSidebarLoaded = async (): Promise<any> => {
       }
     }
 
-    const existingScript = document.querySelector(
-      `script[src="${devUrls[sidebarName]}"]`
-    );
+    const scriptUrl = getAppUrl(sidebarName);
+    const existingScript = document.querySelector(`script[src="${scriptUrl}"]`);
     if (!existingScript) {
       const script = document.createElement('script');
-      script.src = devUrls[sidebarName];
+      script.src = scriptUrl;
       script.type = 'module';
 
       script.onload = () => {
@@ -107,15 +126,14 @@ const applications = constructApplications({
     }
 
     return new Promise((resolve, reject) => {
-      if (name in devUrls) {
-        if (name in cssUrls) {
-          const existingCss = document.querySelector(
-            `link[href="${cssUrls[name]}"]`
-          );
+      if (name in appUrls) {
+        const cssUrl = getCssUrl(name);
+        if (cssUrl) {
+          const existingCss = document.querySelector(`link[href="${cssUrl}"]`);
           if (!existingCss) {
             const cssLink = document.createElement('link');
             cssLink.rel = 'stylesheet';
-            cssLink.href = cssUrls[name];
+            cssLink.href = cssUrl;
             cssLink.onload = () =>
               console.log(`${name} CSS loaded successfully`);
             cssLink.onerror = () => console.error(`Failed to load ${name} CSS`);
@@ -123,12 +141,13 @@ const applications = constructApplications({
           }
         }
 
+        const scriptUrl = getAppUrl(name);
         const existingScript = document.querySelector(
-          `script[src="${devUrls[name]}"]`
+          `script[src="${scriptUrl}"]`
         );
         if (!existingScript) {
           const script = document.createElement('script');
-          script.src = devUrls[name];
+          script.src = scriptUrl;
           script.type = 'module';
 
           script.onload = () => {
