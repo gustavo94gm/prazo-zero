@@ -10,27 +10,29 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify('production'),
+    'process.env': JSON.stringify({}),
+    process: JSON.stringify({}),
+  },
   build: {
     target: 'esnext',
     modulePreload: false,
     minify: false,
-    cssCodeSplit: false,
-    lib: {
-      entry: './src/single-spa-application.tsx',
-      name: 'home',
-      formats: ['umd'],
-    },
     rollupOptions: {
+      input: {
+        home: './src/single-spa-application.tsx',
+      },
       external: ['single-spa'],
       output: {
+        format: 'umd',
+        name: 'home',
+        exports: 'named',
+        entryFileNames: '[name].js',
+        chunkFileNames: '[name].js',
+        assetFileNames: '[name].[ext]',
         globals: {
           'single-spa': 'singleSpa',
-        },
-        entryFileNames: (chunkInfo) => {
-          if (chunkInfo.name === 'home') {
-            return 'home.js';
-          }
-          return '[name].[hash].js';
         },
       },
     },
