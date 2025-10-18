@@ -18,22 +18,22 @@ export const singleSpaLayout = `
         </div>
       </route>
       <route path="/sign-in" exact>
-        <div id="content-area">
+        <div id="content-area" class="fullscreen-content">
           <application name="authentication"></application>
         </div>
       </route>
       <route path="/sign-up">
-        <div id="content-area">
+        <div id="content-area" class="fullscreen-content">
           <application name="authentication"></application>
         </div>
       </route>
       <route path="/verify-magic-link">
-        <div id="content-area">
+        <div id="content-area" class="fullscreen-content">
           <application name="authentication"></application>
         </div>
       </route>
       <route path="/verify-otp">
-        <div id="content-area">
+        <div id="content-area" class="fullscreen-content">
           <application name="authentication"></application>
         </div>
       </route>
