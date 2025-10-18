@@ -1,27 +1,21 @@
-FROM node:22-alpine AS builder
+FROM node:22-alpine
 
 RUN npm install -g pnpm
 
+COPY packages/auth-sdk /packages/auth-sdk
+
+COPY packages/session /packages/session
+
 WORKDIR /app
 
-COPY package.json pnpm-workspace.yaml ./
-COPY packages ./packages
-COPY prazo-zero/authentication ./prazo-zero/authentication
+COPY prazo-zero/authentication/package.json prazo-zero/authentication/pnpm-lock.yaml ./
 
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
-WORKDIR /app/prazo-zero/authentication
+COPY prazo-zero/authentication ./
 
 RUN pnpm build
 
-FROM node:22-alpine
+EXPOSE 4001
 
-WORKDIR /app
-
-RUN npm install -g serve
-
-COPY --from=builder /app/prazo-zero/authentication/dist ./dist
-
-EXPOSE 4000
-
-CMD ["serve", "-l", "4000", "--cors", "dist"]
+CMD ["pnpm", "preview"]

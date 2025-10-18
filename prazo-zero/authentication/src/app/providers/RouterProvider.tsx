@@ -6,5 +6,5 @@ interface RouterProviderProps {
 }
 
 export function RouterProvider({ children }: RouterProviderProps) {
-  return <Router basename='/auth'>{children}</Router>;
+  return <Router>{children}</Router>;
 }
