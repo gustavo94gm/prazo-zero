@@ -16,4 +16,4 @@ COPY prazo-zero/root-config ./
 
 EXPOSE 4000
 
-CMD ["pnpm", "dev"]
+CMD ["sh", "-c", "pnpm dev --host 0.0.0.0"]

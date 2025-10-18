@@ -9,13 +9,13 @@ import { singleSpaLayout } from './layout';
 const routes = constructRoutes(singleSpaLayout);
 
 const devUrls: Record<string, string> = {
-  sidebar: 'http://localhost:4002/src/single-spa-application.tsx',
-  home: 'http://localhost:4003/src/single-spa-application.tsx',
+  sidebar: 'http://91.108.125.137:4002/src/single-spa-application.tsx',
+  home: 'http://91.108.125.137:4003/src/single-spa-application.tsx',
 };
 
 const cssUrls: Record<string, string> = {
-  sidebar: 'http://localhost:4002/src/index.css',
-  home: 'http://localhost:4003/src/index.css',
+  sidebar: 'http://91.108.125.137:4002/src/index.css',
+  home: 'http://91.108.125.137:4003/src/index.css',
 };
 
 const ensureSidebarLoaded = async (): Promise<any> => {

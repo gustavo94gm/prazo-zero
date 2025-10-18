@@ -44,6 +44,7 @@ export default defineConfig({
     },
     host: '0.0.0.0',
     port: 4003,
+    strictPort: false,
   },
   preview: {
     cors: {

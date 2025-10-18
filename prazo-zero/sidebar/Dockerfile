@@ -16,4 +16,4 @@ COPY prazo-zero/sidebar ./
 
 EXPOSE 4002
 
-CMD ["pnpm", "dev"]
+CMD ["sh", "-c", "pnpm dev --host 0.0.0.0"]

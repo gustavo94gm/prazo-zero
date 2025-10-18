@@ -240,8 +240,8 @@ services:
       - NODE_ENV=development
       - PORT=4002
       - HOST=0.0.0.0
-      - VITE_SIDEBAR_URL=http://sidebar:4002
-      - VITE_HOME_URL=http://home:4003
+      - VITE_SIDEBAR_URL=http://91.108.125.137:4002
+      - VITE_HOME_URL=http://91.108.125.137:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network
@@ -261,7 +261,7 @@ services:
       - NODE_ENV=development
       - PORT=4003
       - HOST=0.0.0.0
-      - VITE_HOME_URL=http://home:4003
+      - VITE_HOME_URL=http://91.108.125.137:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network
@@ -281,8 +281,8 @@ services:
       - NODE_ENV=development
       - PORT=4000
       - HOST=0.0.0.0
-      - VITE_SIDEBAR_URL=http://sidebar:4002
-      - VITE_HOME_URL=http://home:4003
+      - VITE_SIDEBAR_URL=http://91.108.125.137:4002
+      - VITE_HOME_URL=http://91.108.125.137:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network
