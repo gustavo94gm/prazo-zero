@@ -14,6 +14,8 @@ RUN pnpm install --frozen-lockfile
 
 COPY prazo-zero/sidebar ./
 
+RUN pnpm build
+
 EXPOSE 4002
 
-CMD ["sh", "-c", "pnpm dev --host 0.0.0.0"]
+CMD ["pnpm", "preview"]
