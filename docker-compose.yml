@@ -237,18 +237,14 @@ services:
     ports:
       - '4002:4002'
     environment:
-      - NODE_ENV=development
-      - PORT=4002
-      - HOST=0.0.0.0
-      - VITE_SIDEBAR_URL=http://91.108.125.137:4002
-      - VITE_HOME_URL=http://91.108.125.137:4003
+      - NODE_ENV=production
     restart: unless-stopped
     networks:
       - prazo-zero-network
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.sidebar-dev.rule=Host(`sidebar.prazo-zero.localhost`)'
-      - 'traefik.http.services.sidebar-dev.loadbalancer.server.port=4002'
+      - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazo-zero.localhost`)'
+      - 'traefik.http.services.sidebar.loadbalancer.server.port=4002'
 
   home:
     build:
@@ -258,17 +254,14 @@ services:
     ports:
       - '4003:4003'
     environment:
-      - NODE_ENV=development
-      - PORT=4003
-      - HOST=0.0.0.0
-      - VITE_HOME_URL=http://91.108.125.137:4003
+      - NODE_ENV=production
     restart: unless-stopped
     networks:
       - prazo-zero-network
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.home-dev.rule=Host(`home.prazo-zero.localhost`)'
-      - 'traefik.http.services.home-dev.loadbalancer.server.port=4003'
+      - 'traefik.http.routers.home.rule=Host(`home.prazo-zero.localhost`)'
+      - 'traefik.http.services.home.loadbalancer.server.port=4003'
 
   root-config:
     build:
@@ -278,18 +271,16 @@ services:
     ports:
       - '4000:4000'
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - PORT=4000
       - HOST=0.0.0.0
-      - VITE_SIDEBAR_URL=http://91.108.125.137:4002
-      - VITE_HOME_URL=http://91.108.125.137:4003
     restart: unless-stopped
     networks:
       - prazo-zero-network
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.root-config-dev.rule=Host(`root-config.prazo-zero.localhost`)'
-      - 'traefik.http.services.root-config-dev.loadbalancer.server.port=4000'
+      - 'traefik.http.routers.root-config.rule=Host(`root-config.prazo-zero.localhost`)'
+      - 'traefik.http.services.root-config.loadbalancer.server.port=4000'
 
   # team:
   #   build:
