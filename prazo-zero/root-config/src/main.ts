@@ -19,6 +19,10 @@ const appUrls: Record<string, { dev: string; preview: string }> = {
     dev: 'http://localhost:4003/src/single-spa-application.tsx',
     preview: 'http://91.108.125.137:4003/home.js',
   },
+  authentication: {
+    dev: 'http://localhost:4001/src/single-spa-application.tsx',
+    preview: 'http://91.108.125.137:4001/authentication.js',
+  },
 };
 
 const cssUrls: Record<string, { dev?: string; preview?: string }> = {
@@ -27,6 +31,9 @@ const cssUrls: Record<string, { dev?: string; preview?: string }> = {
   },
   home: {
     dev: 'http://localhost:4003/src/index.css',
+  },
+  authentication: {
+    dev: 'http://localhost:4001/src/index.css',
   },
 };
 
