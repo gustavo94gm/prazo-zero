@@ -130,8 +130,14 @@ export class AuthClient {
       body: JSON.stringify(data),
     });
 
+    logger.debug('OTP verification response:', response);
+
     if (response.session_data) {
+      logger.debug('Storing session data:', response.session_data);
       sessionManager.setSession(response.session_data);
+      logger.debug('Session stored successfully');
+    } else {
+      logger.error('No session_data in response');
     }
   }
 
