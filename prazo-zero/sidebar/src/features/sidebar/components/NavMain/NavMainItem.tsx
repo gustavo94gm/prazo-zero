@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import {
   Collapsible,
@@ -20,14 +19,25 @@ interface NavMainItemProps {
 }
 
 export function NavMainItem({ item }: NavMainItemProps) {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, url: string) => {
+    e.preventDefault();
+    if (url === '#') return;
+
+    if ((window as any).singleSpaNavigate) {
+      (window as any).singleSpaNavigate(url);
+    } else {
+      window.history.pushState({}, '', url);
+    }
+  };
+
   return (
     <Collapsible key={item.title} asChild defaultOpen={item.isActive}>
       <SidebarMenuItem>
         <SidebarMenuButton asChild tooltip={item.title}>
-          <Link to={item.url}>
+          <a href={item.url} onClick={(e) => handleClick(e, item.url)}>
             <item.icon />
             <span>{item.title}</span>
-          </Link>
+          </a>
         </SidebarMenuButton>
         {item.items?.length ? (
           <>
@@ -42,9 +52,12 @@ export function NavMainItem({ item }: NavMainItemProps) {
                 {item.items?.map((subItem) => (
                   <SidebarMenuSubItem key={subItem.title}>
                     <SidebarMenuSubButton asChild>
-                      <Link to={subItem.url}>
+                      <a
+                        href={subItem.url}
+                        onClick={(e) => handleClick(e, subItem.url)}
+                      >
                         <span>{subItem.title}</span>
-                      </Link>
+                      </a>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
                 ))}

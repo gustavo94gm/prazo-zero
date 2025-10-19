@@ -21,7 +21,7 @@ export const navigationData: NavItem[] = [
     items: [
       {
         title: 'Produtos cadastrados',
-        url: '/inventory',
+        url: '/inventory-control',
       },
       {
         title: 'Cadastrar Produto',

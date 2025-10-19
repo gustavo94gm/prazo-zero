@@ -1,10 +1,12 @@
-import { registerApplication, start } from 'single-spa';
+import { registerApplication, start, navigateToUrl } from 'single-spa';
 import {
   constructApplications,
   constructRoutes,
   constructLayoutEngine,
 } from 'single-spa-layout';
 import { singleSpaLayout } from './layout';
+
+(window as any).singleSpaNavigate = navigateToUrl;
 
 const routes = constructRoutes(singleSpaLayout);
 

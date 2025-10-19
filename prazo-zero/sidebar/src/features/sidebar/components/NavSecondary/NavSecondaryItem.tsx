@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import type { NavSecondaryItem as NavSecondaryItemType } from '@/features/sidebar/types';
 
@@ -7,13 +6,24 @@ interface NavSecondaryItemProps {
 }
 
 export function NavSecondaryItem({ item }: NavSecondaryItemProps) {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, url: string) => {
+    e.preventDefault();
+    if (url === '#') return;
+
+    if ((window as any).singleSpaNavigate) {
+      (window as any).singleSpaNavigate(url);
+    } else {
+      window.history.pushState({}, '', url);
+    }
+  };
+
   return (
     <SidebarMenuItem key={item.title}>
       <SidebarMenuButton asChild size='sm'>
-        <Link to={item.url}>
+        <a href={item.url} onClick={(e) => handleClick(e, item.url)}>
           <item.icon />
           <span>{item.title}</span>
-        </Link>
+        </a>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
