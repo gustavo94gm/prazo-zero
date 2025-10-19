@@ -10,3 +10,9 @@
   transition: margin-left 0.3s ease;
   border: 1px solid red;
 }
+
+#content-area.fullscreen-content {
+  margin-left: 0;
+  top: 0;
+  z-index: 1000;
+}
