@@ -146,43 +146,41 @@ services:
   #     - 'traefik.http.routers.persons-config-dev.rule=Host(`persons.prazo-zero.localhost`)'
   #     - 'traefik.http.services.persons-config-dev.loadbalancer.server.port=8080'
 
-  # awise-service:
-  #   build:
-  #     context: ./services/api-external/awise
-  #     dockerfile: Dockerfile.dev
-  #   container_name: prazo-zero-awise-service
-  #   ports:
-  #     - '3003:3003'
-  #   environment:
-  #     - GO_ENV=development
-  #     - PORT=3003
-  #     - HOST=0.0.0.0
-  #   env_file:
-  #     - ./services/api-external/awise/.env
-  #   volumes:
-  #     - ./services/api-external/awise:/app
-  #     - awise-service-go-cache:/go/pkg/mod
-  #   restart: unless-stopped
-  #   healthcheck:
-  #     test:
-  #       [
-  #         'CMD',
-  #         'wget',
-  #         '--no-verbose',
-  #         '--tries=1',
-  #         '--spider',
-  #         'http://localhost:3003/health',
-  #       ]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 10s
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.awise-service-dev.rule=Host(`awise.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.awise-service-dev.loadbalancer.server.port=3003'
+  awise-service:
+    build:
+      context: ./services/api-external/awise
+      dockerfile: Dockerfile.dev
+    container_name: prazo-zero-awise-service
+    ports:
+      - '3003:3003'
+    environment:
+      - GO_ENV=development
+    env_file:
+      - ./services/api-external/awise/.env
+    volumes:
+      - ./services/api-external/awise:/app
+      - awise-service-go-cache:/go/pkg/mod
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3003/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.awise-service-dev.rule=Host(`awise.prazo-zero.localhost`)'
+      - 'traefik.http.services.awise-service-dev.loadbalancer.server.port=3003'
 
   authentication:
     build:
@@ -316,12 +314,13 @@ services:
 networks:
   prazo-zero-network:
     driver: bridge
-# volumes:
-#   auth-service-go-cache:
-#     driver: local
-#   product-service-go-cache:
-#     driver: local
-#   persons-config-go-cache:
-#     driver: local
-#   awise-service-go-cache:
-#     driver: local
+
+volumes:
+  # auth-service-go-cache:
+  #   driver: local
+  # product-service-go-cache:
+  #   driver: local
+  # persons-config-go-cache:
+  #   driver: local
+  awise-service-go-cache:
+    driver: local
