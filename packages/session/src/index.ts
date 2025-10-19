@@ -16,7 +16,7 @@ const DEFAULT_CONFIG: SessionConfig = {
   cookieOptions: {
     path: '/',
     secure: true,
-    httpOnly: false,
+    httpOnly: true,
     sameSite: 'lax',
     maxAge: 24 * 60 * 60,
   },
@@ -60,6 +60,11 @@ export function getUserFullName(): string | null {
 
 export function getSessionId(): string | null {
   return defaultSessionManager.getSessionId();
+}
+
+export function getAccessToken(): string | null {
+  const sessionData = defaultSessionManager.getSessionData();
+  return sessionData?.accessToken || null;
 }
 
 export function hasRole(role: string): boolean {

@@ -26,6 +26,7 @@ __export(index_exports, {
   SessionManager: () => SessionManager,
   clearSession: () => clearSession,
   deleteCookie: () => deleteCookie,
+  getAccessToken: () => getAccessToken,
   getAuthHeaders: () => getAuthHeaders,
   getBrowserCookie: () => getBrowserCookie,
   getSessionData: () => getSessionData,
@@ -124,8 +125,12 @@ var SessionManager = class {
   constructor(config) {
     __publicField(this, "config");
     __publicField(this, "eventListeners", /* @__PURE__ */ new Map());
+    __publicField(this, "storageKey", "session_data");
     this.config = config;
   }
+  /**
+   * @deprecated Use getSessionData() instead. Cookies are now HttpOnly for security.
+   */
   getSessionCookie() {
     if (typeof document !== "undefined") {
       return getBrowserCookie(this.config.cookieName);
@@ -133,20 +138,22 @@ var SessionManager = class {
     return void 0;
   }
   setSession(sessionData) {
+    if (typeof window === "undefined") {
+      console.warn("setSession called outside browser environment");
+      return;
+    }
     try {
-      const serializedData = this.serializeSessionData(sessionData);
-      setBrowserCookie(
-        this.config.cookieName,
-        serializedData,
-        this.config.cookieOptions
-      );
+      sessionStorage.setItem(this.storageKey, JSON.stringify(sessionData));
       this.notifySessionChanged();
     } catch (error) {
-      console.error("Failed to set session:", error);
+      console.error("Failed to store session data:", error);
       throw new Error("Failed to set session data");
     }
   }
   clearSession() {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem(this.storageKey);
+    }
     deleteCookie(this.config.cookieName, this.config.cookieOptions);
     this.notifySessionChanged();
   }
@@ -163,35 +170,23 @@ var SessionManager = class {
     }
   }
   getSessionData() {
-    try {
-      const sessionCookie = this.getSessionCookie();
-      if (!sessionCookie) {
-        return null;
-      }
-      return this.deserializeSessionData(sessionCookie);
-    } catch (error) {
-      console.error("Failed to get session data:", error);
+    if (typeof window === "undefined") {
       return null;
     }
-  }
-  serializeSessionData(data) {
     try {
-      const jsonData = JSON.stringify(data);
-      return btoa(jsonData);
-    } catch (error) {
-      throw new Error("Failed to serialize session data");
-    }
-  }
-  deserializeSessionData(serializedData) {
-    try {
-      const jsonData = atob(serializedData);
-      const data = JSON.parse(jsonData);
-      if (!data.userId || !data.email || !data.role || !data.expiresAt || !data.issuedAt || !data.sessionId) {
-        throw new Error("Invalid session data structure");
+      const data = sessionStorage.getItem(this.storageKey);
+      if (!data) {
+        return null;
       }
-      return data;
+      const sessionData = JSON.parse(data);
+      if (!sessionData.userId || !sessionData.email || !sessionData.role || !sessionData.expiresAt || !sessionData.issuedAt || !sessionData.sessionId) {
+        console.error("Invalid session data structure");
+        return null;
+      }
+      return sessionData;
     } catch (error) {
-      throw new Error("Failed to deserialize session data");
+      console.error("Failed to parse session data:", error);
+      return null;
     }
   }
   getUserId() {
@@ -317,7 +312,7 @@ var DEFAULT_CONFIG = {
   cookieOptions: {
     path: "/",
     secure: true,
-    httpOnly: false,
+    httpOnly: true,
     sameSite: "lax",
     maxAge: 24 * 60 * 60
   }
@@ -350,6 +345,10 @@ function getUserFullName() {
 function getSessionId() {
   return defaultSessionManager.getSessionId();
 }
+function getAccessToken() {
+  const sessionData = defaultSessionManager.getSessionData();
+  return sessionData?.accessToken || null;
+}
 function hasRole(role) {
   return defaultSessionManager.hasRole(role);
 }
@@ -365,6 +364,7 @@ async function getAuthHeaders() {
   SessionManager,
   clearSession,
   deleteCookie,
+  getAccessToken,
   getAuthHeaders,
   getBrowserCookie,
   getSessionData,

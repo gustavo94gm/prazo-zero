@@ -53,14 +53,16 @@ type SessionCallback = (session: UserSession | null) => void;
 declare class SessionManager {
     private config;
     private eventListeners;
+    private readonly storageKey;
     constructor(config: SessionConfig);
+    /**
+     * @deprecated Use getSessionData() instead. Cookies are now HttpOnly for security.
+     */
     getSessionCookie(): string | undefined;
     setSession(sessionData: SessionData): void;
     clearSession(): void;
     isSessionValid(): boolean;
     getSessionData(): SessionData | null;
-    private serializeSessionData;
-    private deserializeSessionData;
     getUserId(): string | null;
     getUserEmail(): string | null;
     getUserRole(): string | null;
@@ -92,9 +94,10 @@ declare function getUserEmail(): string | null;
 declare function getUserRole(): string | null;
 declare function getUserFullName(): string | null;
 declare function getSessionId(): string | null;
+declare function getAccessToken(): string | null;
 declare function hasRole(role: string): boolean;
 declare function hasAnyRole(roles: string[]): boolean;
 
 declare function getAuthHeaders(): Promise<Record<string, string>>;
 
-export { type CookieOptions, DEFAULT_CONFIG, type SessionConfig, type SessionData, SessionManager, type UserSession, clearSession, deleteCookie, getAuthHeaders, getBrowserCookie, getSessionData, getSessionId, getUserEmail, getUserFullName, getUserId, getUserRole, hasAnyRole, hasRole, isSessionValid, defaultSessionManager as sessionManager, setBrowserCookie, setSession };
+export { type CookieOptions, DEFAULT_CONFIG, type SessionConfig, type SessionData, SessionManager, type UserSession, clearSession, deleteCookie, getAccessToken, getAuthHeaders, getBrowserCookie, getSessionData, getSessionId, getUserEmail, getUserFullName, getUserId, getUserRole, hasAnyRole, hasRole, isSessionValid, defaultSessionManager as sessionManager, setBrowserCookie, setSession };

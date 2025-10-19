@@ -1,9 +1,5 @@
 import { SessionData, SessionConfig, UserSession } from './types';
-import {
-  setBrowserCookie,
-  getBrowserCookie,
-  deleteCookie,
-} from './cookie-utils';
+import { getBrowserCookie, deleteCookie } from './cookie-utils';
 
 type SessionEvent = 'onSessionChanged';
 type SessionCallback = (session: UserSession | null) => void;
@@ -11,11 +7,15 @@ type SessionCallback = (session: UserSession | null) => void;
 export class SessionManager {
   private config: SessionConfig;
   private eventListeners: Map<SessionEvent, Set<SessionCallback>> = new Map();
+  private readonly storageKey = 'session_data';
 
   constructor(config: SessionConfig) {
     this.config = config;
   }
 
+  /**
+   * @deprecated Use getSessionData() instead. Cookies are now HttpOnly for security.
+   */
   public getSessionCookie(): string | undefined {
     if (typeof document !== 'undefined') {
       return getBrowserCookie(this.config.cookieName);
@@ -25,22 +25,25 @@ export class SessionManager {
   }
 
   public setSession(sessionData: SessionData): void {
-    try {
-      const serializedData = this.serializeSessionData(sessionData);
-      setBrowserCookie(
-        this.config.cookieName,
-        serializedData,
-        this.config.cookieOptions
-      );
+    if (typeof window === 'undefined') {
+      console.warn('setSession called outside browser environment');
+      return;
+    }
 
+    try {
+      sessionStorage.setItem(this.storageKey, JSON.stringify(sessionData));
       this.notifySessionChanged();
     } catch (error) {
-      console.error('Failed to set session:', error);
+      console.error('Failed to store session data:', error);
       throw new Error('Failed to set session data');
     }
   }
 
   public clearSession(): void {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem(this.storageKey);
+    }
+
     deleteCookie(this.config.cookieName, this.config.cookieOptions);
 
     this.notifySessionChanged();
@@ -61,47 +64,34 @@ export class SessionManager {
   }
 
   public getSessionData(): SessionData | null {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+
     try {
-      const sessionCookie = this.getSessionCookie();
-      if (!sessionCookie) {
+      const data = sessionStorage.getItem(this.storageKey);
+      if (!data) {
         return null;
       }
 
-      return this.deserializeSessionData(sessionCookie);
-    } catch (error) {
-      console.error('Failed to get session data:', error);
-      return null;
-    }
-  }
-
-  private serializeSessionData(data: SessionData): string {
-    try {
-      const jsonData = JSON.stringify(data);
-      return btoa(jsonData);
-    } catch (error) {
-      throw new Error('Failed to serialize session data');
-    }
-  }
-
-  private deserializeSessionData(serializedData: string): SessionData {
-    try {
-      const jsonData = atob(serializedData);
-      const data = JSON.parse(jsonData);
+      const sessionData = JSON.parse(data) as SessionData;
 
       if (
-        !data.userId ||
-        !data.email ||
-        !data.role ||
-        !data.expiresAt ||
-        !data.issuedAt ||
-        !data.sessionId
+        !sessionData.userId ||
+        !sessionData.email ||
+        !sessionData.role ||
+        !sessionData.expiresAt ||
+        !sessionData.issuedAt ||
+        !sessionData.sessionId
       ) {
-        throw new Error('Invalid session data structure');
+        console.error('Invalid session data structure');
+        return null;
       }
 
-      return data as SessionData;
+      return sessionData;
     } catch (error) {
-      throw new Error('Failed to deserialize session data');
+      console.error('Failed to parse session data:', error);
+      return null;
     }
   }
 
