@@ -120,6 +120,20 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 	branch := cfg.AwiseBranch
 	company := cfg.AwiseCompany
 
+	maskedToken := ""
+	if len(authToken) > 8 {
+		maskedToken = authToken[:4] + "..." + authToken[len(authToken)-4:]
+	} else if authToken != "" {
+		maskedToken = "****"
+	} else {
+		maskedToken = "<EMPTY>"
+	}
+	
+	log.Printf("[Awise Config] Token: %s, Branch: %s, Company: %s", 
+		maskedToken, 
+		func() string { if branch == "" { return "<EMPTY>" }; return branch }(),
+		func() string { if company == "" { return "<EMPTY>" }; return company }())
+
 	url := "https://api.useawise.com/products/list"
 	
 	client := &http.Client{
@@ -164,6 +178,21 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 
 	if resp.StatusCode != http.StatusOK {
 		log.Printf("Awise API returned status code: %d, body: %s", resp.StatusCode, string(body))
+		
+		if resp.StatusCode == http.StatusUnauthorized {
+			log.Printf("[DEBUG 401] Headers sent - Authorization: Bearer %s..., X-Branch: %s, X-Company: %s",
+				func() string { 
+					if len(authToken) > 8 { 
+						return authToken[:8] 
+					} else if authToken != "" { 
+						return "****" 
+					}
+					return "<EMPTY>" 
+				}(),
+				branch,
+				company)
+		}
+		
 		http.Error(w, fmt.Sprintf("Awise API returned error: %d", resp.StatusCode), resp.StatusCode)
 		return
 	}
@@ -277,6 +306,20 @@ func main() {
 
 	logger, _ := zap.NewProduction()
 	defer logger.Sync()
+
+	maskedToken := ""
+	if len(cfg.AwiseAuthToken) > 8 {
+		maskedToken = cfg.AwiseAuthToken[:4] + "..." + cfg.AwiseAuthToken[len(cfg.AwiseAuthToken)-4:]
+	} else if cfg.AwiseAuthToken != "" {
+		maskedToken = "****"
+	} else {
+		maskedToken = "<EMPTY>"
+	}
+	
+	logger.Info("Awise configuration loaded",
+		zap.String("token", maskedToken),
+		zap.String("branch", func() string { if cfg.AwiseBranch == "" { return "<EMPTY>" }; return cfg.AwiseBranch }()),
+		zap.String("company", func() string { if cfg.AwiseCompany == "" { return "<EMPTY>" }; return cfg.AwiseCompany }()))
 
 	tp, err := telemetry.InitTracer(&cfg)
 	if err != nil {

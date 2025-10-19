@@ -157,6 +157,9 @@ services:
       - GO_ENV=production
       - PORT=3003
       - HOST=0.0.0.0
+      - AWISE_AUTH_TOKEN=${AWISE_AUTH_TOKEN}
+      - AWISE_BRANCH=${AWISE_BRANCH}
+      - AWISE_COMPANY=${AWISE_COMPANY}
       - JAEGER_AGENT_HOST=jaeger
       - JAEGER_AGENT_PORT=4318
       - JAEGER_SAMPLER_TYPE=const
