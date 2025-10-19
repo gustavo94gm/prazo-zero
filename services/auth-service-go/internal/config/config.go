@@ -28,9 +28,33 @@ type Config struct {
 
 func LoadConfig(path string) (config Config, err error) {
 	viper.AutomaticEnv()
+	
+	viper.SetConfigName(".env")
+	viper.SetConfigType("env")
+	viper.AddConfigPath(path)
+	viper.AddConfigPath(".")
+
+	viper.SetDefault("PORT", "3001")
+	viper.SetDefault("JAEGER_SAMPLER_TYPE", "const")
+	viper.SetDefault("JAEGER_SAMPLER_PARAM", 1.0)
+
+	if err := viper.ReadInConfig(); err != nil {
+	}
 
 	err = viper.Unmarshal(&config)
+	if err != nil {
+		return config, err
+	}
 	
+	if config.Port == "" {
+		config.Port = os.Getenv("PORT")
+	}
+	if config.DBSource == "" {
+		config.DBSource = os.Getenv("DB_SOURCE")
+	}
+	if config.JWTSecret == "" {
+		config.JWTSecret = os.Getenv("JWT_SECRET")
+	}
 	if config.ResendAPIKey == "" {
 		config.ResendAPIKey = os.Getenv("RESEND_API_KEY")
 	}
@@ -44,5 +68,5 @@ func LoadConfig(path string) (config Config, err error) {
 		config.AppURL = os.Getenv("APP_URL")
 	}
 	
-	return
+	return config, nil
 }

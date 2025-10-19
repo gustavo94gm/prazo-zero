@@ -75,63 +75,61 @@ services:
   #       - 'traefik.http.routers.jaeger-dev.rule=Host(`jaeger.prazo-zero.localhost`)'
   #       - 'traefik.http.services.jaeger-dev.loadbalancer.server.port=16686'
 
-  #   auth-service:
-  #     build:
-  #       context: ./services/auth-service-go
-  #       dockerfile: Dockerfile
-  #       args:
-  #         - DB_SOURCE=${DB_SOURCE}
-  #         - JWT_SECRET=${JWT_SECRET}
-  #         - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
-  #         - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
-  #         - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
-  #         - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET}
-  #         - GOOGLE_OAUTH_REDIRECT_URL=${GOOGLE_OAUTH_REDIRECT_URL}
-  #         - RESEND_API_KEY=${RESEND_API_KEY}
-  #         - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
-  #         - APP_NAME=${APP_NAME}
-  #         - APP_URL=${APP_URL}
-  #         - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
-  #         - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
-  #         - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
-  #         - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
-  #         - PORT=${PORT:-8081}
-  #     container_name: prazo-zero-auth-service
-  #     ports:
-  #       - '3001:8081'
-  #     environment:
-  #       - GO_ENV=production
-  #       - HOST=0.0.0.0
-  #       - JAEGER_AGENT_HOST=jaeger
-  #       - JAEGER_AGENT_PORT=4318
-  #       - JAEGER_SAMPLER_TYPE=const
-  #       - JAEGER_SAMPLER_PARAM=1
-  #     volumes:
-  #       - auth-service-go-cache:/go/pkg/mod
-  #     restart: unless-stopped
-  #     healthcheck:
-  #       test:
-  #         [
-  #           'CMD',
-  #           'wget',
-  #           '--no-verbose',
-  #           '--tries=1',
-  #           '--spider',
-  #           'http://localhost:8081/health',
-  #         ]
-  #       interval: 30s
-  #       timeout: 10s
-  #       retries: 3
-  #       start_period: 10s
-  #     depends_on:
-  #       jaeger:
-  #         condition: service_started
-  #     networks:
-  #       - prazo-zero-network
-  #     labels:
-  #       - 'traefik.enable=true'
-  #       - 'traefik.http.routers.auth-service-dev.rule=Host(`auth.prazo-zero.localhost`)'
-  #       - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=8081'
+  auth-service:
+    build:
+      context: ./services/auth-service-go
+      dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+        - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+        - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
+        - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET}
+        - GOOGLE_OAUTH_REDIRECT_URL=${GOOGLE_OAUTH_REDIRECT_URL}
+        - RESEND_API_KEY=${RESEND_API_KEY}
+        - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
+        - APP_NAME=${APP_NAME}
+        - APP_URL=${APP_URL}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=${PORT:-3001}
+    container_name: prazo-zero-auth-service
+    ports:
+      - '3001:3001'
+    environment:
+      - GO_ENV=production
+      - HOST=0.0.0.0
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+    volumes:
+      - auth-service-go-cache:/go/pkg/mod
+      - tmp:/tmp
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3001/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazo-zero.localhost`)'
+      - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
 
   awise-service:
     build:

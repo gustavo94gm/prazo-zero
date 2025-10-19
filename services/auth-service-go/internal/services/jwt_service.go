@@ -15,8 +15,11 @@ import (
 )
 
 type CustomClaims struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
+	Name       string `json:"name"`
+	Email      string `json:"email"`
+	AvatarURL  string `json:"avatar_url"`
+	Provider   string `json:"provider"`
+	ProviderID string `json:"provider_id"`
 	jwt.RegisteredClaims
 }
 
@@ -61,8 +64,11 @@ func (s *JWTService) GenerateTokenPair(user *domain.User) (accessToken, refreshT
 
 func (s *JWTService) GenerateToken(user *domain.User) (string, error) {
 	claims := &CustomClaims{
-		Name:  user.Name,
-		Email: user.Email,
+		Name:       user.Name,
+		Email:      user.Email,
+		AvatarURL:  user.AvatarURL,
+		Provider:   user.Provider,
+		ProviderID: user.ProviderID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   user.ID.String(),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(s.cfg.AccessTokenTTL)),
