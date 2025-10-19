@@ -5,8 +5,11 @@ import {
   constructLayoutEngine,
 } from 'single-spa-layout';
 import { singleSpaLayout } from './layout';
+import { initAuthGuard, setupRouteGuard } from './auth-guard';
 
 (window as any).singleSpaNavigate = navigateToUrl;
+
+initAuthGuard();
 
 const routes = constructRoutes(singleSpaLayout);
 
@@ -224,6 +227,8 @@ applications.forEach((application) => {
   console.log(`Registering application: ${application.name}`);
   registerApplication(application);
 });
+
+setupRouteGuard();
 
 console.log('Activating layout engine');
 layout.activate();
