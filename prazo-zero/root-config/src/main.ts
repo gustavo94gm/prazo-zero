@@ -19,6 +19,10 @@ const appUrls: Record<string, { dev: string; preview: string }> = {
     dev: 'http://localhost:4003/src/single-spa-application.tsx',
     preview: 'http://91.108.125.137:4003/home.js',
   },
+  'inventory-control': {
+    dev: 'http://localhost:4004/src/single-spa-application.tsx',
+    preview: 'http://91.108.125.137:4004/inventory-control.js',
+  },
   authentication: {
     dev: 'http://localhost:4001/src/single-spa-application.tsx',
     preview: 'http://91.108.125.137:4001/authentication.js',
@@ -32,12 +36,14 @@ const cssUrls: Record<string, { dev?: string; preview?: string }> = {
   home: {
     dev: 'http://localhost:4003/src/index.css',
   },
+  'inventory-control': {
+    dev: 'http://localhost:4004/src/index.css',
+  },
   authentication: {
     dev: 'http://localhost:4001/src/index.css',
   },
 };
 
-// Helper to get the correct URL based on mode
 const getAppUrl = (name: string): string => {
   return isDevMode ? appUrls[name].dev : appUrls[name].preview;
 };
