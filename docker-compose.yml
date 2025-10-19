@@ -134,10 +134,8 @@ services:
         ]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - prazo-zero-network
+      retries: 5
+      start_period: 40s
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.auth-service.rule=Host(`auth.prazo-zero.localhost`)'
@@ -192,8 +190,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    networks:
-      - prazo-zero-network
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.awise-service.rule=Host(`awise.prazo-zero.localhost`)'
@@ -209,8 +205,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    networks:
-      - prazo-zero-network
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.authentication.rule=Host(`authentication.prazo-zero.localhost`)'
@@ -226,8 +220,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    networks:
-      - prazo-zero-network
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazo-zero.localhost`)'
@@ -243,8 +235,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    networks:
-      - prazo-zero-network
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazo-zero.localhost`)'
@@ -260,8 +250,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    networks:
-      - prazo-zero-network
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.home.rule=Host(`home.prazo-zero.localhost`)'
@@ -279,8 +267,6 @@ services:
       - PORT=4000
       - HOST=0.0.0.0
     restart: unless-stopped
-    networks:
-      - prazo-zero-network
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.root-config.rule=Host(`root-config.prazo-zero.localhost`)'
@@ -329,10 +315,6 @@ services:
   #     - 'traefik.enable=true'
   #     - 'traefik.http.routers.inventory-register-dev.rule=Host(`inventory-register.prazo-zero.localhost`)'
   #     - 'traefik.http.services.inventory-register-dev.loadbalancer.server.port=4005'
-
-networks:
-  prazo-zero-network:
-    driver: bridge
 
 volumes:
   auth-service-go-cache:
