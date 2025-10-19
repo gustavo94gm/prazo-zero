@@ -122,6 +122,9 @@ services:
       - auth-service-go-cache:/go/pkg/mod
       - tmp:/tmp
     restart: unless-stopped
+    networks:
+      - default
+      - database_network
     healthcheck:
       test:
         [
@@ -315,6 +318,13 @@ services:
   #     - 'traefik.enable=true'
   #     - 'traefik.http.routers.inventory-register-dev.rule=Host(`inventory-register.prazo-zero.localhost`)'
   #     - 'traefik.http.services.inventory-register-dev.loadbalancer.server.port=4005'
+
+networks:
+  default:
+    driver: bridge
+  database_network:
+    external: true
+    name: ${DATABASE_NETWORK:-coolify}
 
 volumes:
   auth-service-go-cache:
