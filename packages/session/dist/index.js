@@ -128,22 +128,20 @@ var SessionManager = class {
     __publicField(this, "storageKey", "session_data");
     this.config = config;
   }
-  /**
-   * @deprecated Use getSessionData() instead. Cookies are now HttpOnly for security.
-   */
-  getSessionCookie() {
-    if (typeof document !== "undefined") {
-      return getBrowserCookie(this.config.cookieName);
-    }
-    return void 0;
-  }
   setSession(sessionData) {
     if (typeof window === "undefined") {
       console.warn("setSession called outside browser environment");
       return;
     }
     try {
-      sessionStorage.setItem(this.storageKey, JSON.stringify(sessionData));
+      localStorage.setItem(this.storageKey, JSON.stringify(sessionData));
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: this.storageKey,
+          newValue: JSON.stringify(sessionData),
+          url: window.location.href
+        })
+      );
       this.notifySessionChanged();
     } catch (error) {
       console.error("Failed to store session data:", error);
@@ -152,7 +150,14 @@ var SessionManager = class {
   }
   clearSession() {
     if (typeof window !== "undefined") {
-      sessionStorage.removeItem(this.storageKey);
+      localStorage.removeItem(this.storageKey);
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: this.storageKey,
+          newValue: null,
+          url: window.location.href
+        })
+      );
     }
     deleteCookie(this.config.cookieName, this.config.cookieOptions);
     this.notifySessionChanged();
@@ -174,7 +179,7 @@ var SessionManager = class {
       return null;
     }
     try {
-      const data = sessionStorage.getItem(this.storageKey);
+      const data = localStorage.getItem(this.storageKey);
       if (!data) {
         return null;
       }

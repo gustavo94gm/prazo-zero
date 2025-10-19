@@ -1,5 +1,5 @@
 import { SessionData, SessionConfig, UserSession } from './types';
-import { getBrowserCookie, deleteCookie } from './cookie-utils';
+import { deleteCookie } from './cookie-utils';
 
 type SessionEvent = 'onSessionChanged';
 type SessionCallback = (session: UserSession | null) => void;
@@ -13,17 +13,6 @@ export class SessionManager {
     this.config = config;
   }
 
-  /**
-   * @deprecated Use getSessionData() instead. Cookies are now HttpOnly for security.
-   */
-  public getSessionCookie(): string | undefined {
-    if (typeof document !== 'undefined') {
-      return getBrowserCookie(this.config.cookieName);
-    }
-
-    return undefined;
-  }
-
   public setSession(sessionData: SessionData): void {
     if (typeof window === 'undefined') {
       console.warn('setSession called outside browser environment');
@@ -31,7 +20,16 @@ export class SessionManager {
     }
 
     try {
-      sessionStorage.setItem(this.storageKey, JSON.stringify(sessionData));
+      localStorage.setItem(this.storageKey, JSON.stringify(sessionData));
+
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: this.storageKey,
+          newValue: JSON.stringify(sessionData),
+          url: window.location.href,
+        })
+      );
+
       this.notifySessionChanged();
     } catch (error) {
       console.error('Failed to store session data:', error);
@@ -41,7 +39,15 @@ export class SessionManager {
 
   public clearSession(): void {
     if (typeof window !== 'undefined') {
-      sessionStorage.removeItem(this.storageKey);
+      localStorage.removeItem(this.storageKey);
+
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: this.storageKey,
+          newValue: null,
+          url: window.location.href,
+        })
+      );
     }
 
     deleteCookie(this.config.cookieName, this.config.cookieOptions);
@@ -69,7 +75,7 @@ export class SessionManager {
     }
 
     try {
-      const data = sessionStorage.getItem(this.storageKey);
+      const data = localStorage.getItem(this.storageKey);
       if (!data) {
         return null;
       }

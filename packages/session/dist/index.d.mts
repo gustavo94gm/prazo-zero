@@ -55,10 +55,6 @@ declare class SessionManager {
     private eventListeners;
     private readonly storageKey;
     constructor(config: SessionConfig);
-    /**
-     * @deprecated Use getSessionData() instead. Cookies are now HttpOnly for security.
-     */
-    getSessionCookie(): string | undefined;
     setSession(sessionData: SessionData): void;
     clearSession(): void;
     isSessionValid(): boolean;
