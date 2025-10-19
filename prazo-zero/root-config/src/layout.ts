@@ -1,18 +1,20 @@
 export const singleSpaLayout = `
   <single-spa-router>
     <div class="main-container">
-      <application name="sidebar"></application>
       <route default>
+        <application name="sidebar"></application>
         <div id="content-area">
           <application name="home"></application>
         </div>
       </route>
       <route path="/" exact>
+        <application name="sidebar"></application>
         <div id="content-area">
           <application name="home"></application>
         </div>
       </route>
       <route path="/home" exact>
+        <application name="sidebar"></application>
         <div id="content-area">
           <application name="home"></application>
         </div>

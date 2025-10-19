@@ -223,36 +223,11 @@ layout.activate();
 console.log('Starting single-spa');
 start();
 
-const authRoutes = [
-  '/sign-in',
-  '/sign-up',
-  '/verify-magic-link',
-  '/verify-otp',
-];
-
-function toggleSidebarVisibility() {
-  const currentPath = window.location.pathname;
-  const isAuthRoute = authRoutes.some((route) => currentPath.startsWith(route));
-
-  const sidebarContainer = document.querySelector(
-    '[data-sidebar="sidebar"]'
-  ) as HTMLElement;
-  if (sidebarContainer) {
-    if (isAuthRoute) {
-      sidebarContainer.style.display = 'none';
-    } else {
-      sidebarContainer.style.display = '';
-    }
-  }
-}
-
 window.addEventListener('single-spa:routing-event', () => {
   console.log('Routing event triggered');
   console.log('Current route:', window.location.hash);
   console.log('Current pathname:', window.location.pathname);
   console.log('Current URL:', window.location.href);
-
-  toggleSidebarVisibility();
 
   console.log(
     'Content area exists:',
@@ -276,7 +251,6 @@ window.addEventListener('single-spa:routing-event', () => {
   }
 });
 
-setTimeout(toggleSidebarVisibility, 100);
 console.log('Routes constructed:', routes);
 console.log('Applications constructed:', applications);
 

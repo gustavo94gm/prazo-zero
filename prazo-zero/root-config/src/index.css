@@ -8,14 +8,5 @@
   z-index: 10;
   margin-left: var(--sidebar-width, 256px);
   transition: margin-left 0.3s ease;
-}
-
-#content-area {
   border: 1px solid red;
-}
-
-#content-area.fullscreen-content {
-  margin-left: 0;
-  top: 0;
-  z-index: 1000;
 }
