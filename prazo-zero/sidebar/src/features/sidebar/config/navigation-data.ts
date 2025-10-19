@@ -25,7 +25,8 @@ export const navigationData: NavItem[] = [
       },
       {
         title: 'Cadastrar Produto',
-        url: '/inventory/register',
+        url: '/inventory-register',
+        badge: 'Em breve',
       },
     ],
   },
@@ -33,11 +34,13 @@ export const navigationData: NavItem[] = [
     title: 'Doações',
     url: '/donations',
     icon: HeartHandshake,
+    badge: 'Em breve',
   },
   {
     title: 'Equipe',
     url: '/team',
     icon: Users,
+    badge: 'Em breve',
   },
 ];
 
@@ -46,10 +49,12 @@ export const secondaryNavigationData: NavSecondaryItem[] = [
     title: 'Suporte',
     url: '#',
     icon: LifeBuoy,
+    badge: 'Em breve',
   },
   {
     title: 'Feedback',
     url: '#',
     icon: Send,
+    badge: 'Em breve',
   },
 ];

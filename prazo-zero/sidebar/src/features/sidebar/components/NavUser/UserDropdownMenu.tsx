@@ -6,6 +6,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
 import { UserAvatar, UserInfo } from '@/features/sidebar/components/NavUser';
 
 interface UserDropdownMenuProps {
@@ -45,10 +46,16 @@ export function UserDropdownMenu({
         <DropdownMenuItem>
           <UserCog />
           Conta
+          <Badge variant='em_breve' className='ml-auto'>
+            Em breve
+          </Badge>
         </DropdownMenuItem>
         <DropdownMenuItem>
           <Bell />
           Notificações
+          <Badge variant='em_breve' className='ml-auto'>
+            Em breve
+          </Badge>
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />

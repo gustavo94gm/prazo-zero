@@ -1,4 +1,5 @@
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { Badge } from '@/components/ui/badge';
 import type { NavSecondaryItem as NavSecondaryItemType } from '@/features/sidebar/types';
 
 interface NavSecondaryItemProps {
@@ -23,6 +24,11 @@ export function NavSecondaryItem({ item }: NavSecondaryItemProps) {
         <a href={item.url} onClick={(e) => handleClick(e, item.url)}>
           <item.icon />
           <span>{item.title}</span>
+          {item.badge && (
+            <Badge variant='em_breve' className='ml-auto'>
+              {item.badge}
+            </Badge>
+          )}
         </a>
       </SidebarMenuButton>
     </SidebarMenuItem>

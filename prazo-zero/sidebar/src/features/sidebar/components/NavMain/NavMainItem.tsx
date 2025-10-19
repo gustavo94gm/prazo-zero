@@ -12,6 +12,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
+import { Badge } from '@/components/ui/badge';
 import type { NavItem } from '@/features/sidebar/types';
 
 interface NavMainItemProps {
@@ -37,6 +38,11 @@ export function NavMainItem({ item }: NavMainItemProps) {
           <a href={item.url} onClick={(e) => handleClick(e, item.url)}>
             <item.icon />
             <span>{item.title}</span>
+            {item.badge && (
+              <Badge variant='em_breve' className='ml-auto'>
+                {item.badge}
+              </Badge>
+            )}
           </a>
         </SidebarMenuButton>
         {item.items?.length ? (
@@ -57,6 +63,11 @@ export function NavMainItem({ item }: NavMainItemProps) {
                         onClick={(e) => handleClick(e, subItem.url)}
                       >
                         <span>{subItem.title}</span>
+                        {subItem.badge && (
+                          <Badge variant='em_breve' className='ml-auto'>
+                            {subItem.badge}
+                          </Badge>
+                        )}
                       </a>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
