@@ -323,8 +323,10 @@ networks:
     driver: bridge
 
 volumes:
-  # auth-service-go-cache:
-  #   driver: local
+  auth-service-go-cache:
+    driver: local
+  tmp:
+    driver: local
   # persons-config-go-cache:
   #   driver: local
   awise-service-go-cache:

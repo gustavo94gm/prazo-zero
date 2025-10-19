@@ -11,14 +11,14 @@ COPY . .
 
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
     -ldflags='-w -s -extldflags "-static"' \
-    -o auth-service .
+    -o auth-service-go ./cmd
 
 FROM scratch
 
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 
-COPY --from=builder /app/auth-service /auth-service
+COPY --from=builder /app/auth-service-go /auth-service-go
 
 EXPOSE 3001
 
-CMD ["/auth-service"]
+CMD ["/auth-service-go"]
