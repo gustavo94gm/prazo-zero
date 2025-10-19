@@ -1,5 +1,5 @@
 export const AUTH_SERVICE_URL =
-  import.meta.env.VITE_AUTH_SERVICE_URL || 'http://localhost:8000';
+  import.meta.env.VITE_AUTH_SERVICE_URL || 'http://localhost:3001';
 
 export const SIDEBAR_URL = import.meta.env.VITE_SIDEBAR_URL || '/';
 

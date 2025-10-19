@@ -139,6 +139,7 @@ func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 		"access_token":  accessToken,
 		"refresh_token": refreshToken,
 		"expires_in":    3600 * 24,
+		"session_data":  sessionData,
 	})
 }
 
@@ -228,6 +229,7 @@ func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 		"access_token":  accessToken,
 		"refresh_token": refreshToken,
 		"expires_in":    3600 * 24,
+		"session_data":  sessionData,
 	})
 }
 
@@ -297,5 +299,6 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 		"access_token":  accessToken,
 		"refresh_token": newRefreshToken,
 		"expires_in":    3600 * 24,
+		"session_data":  sessionData,
 	})
 }

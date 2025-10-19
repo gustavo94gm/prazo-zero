@@ -52,7 +52,7 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 		return
 	}
 
-	accessToken, _, err := h.jwtService.GenerateTokenPair(user)
+	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(user)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate tokens"})
 		return
@@ -70,7 +70,7 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 
 	c.SetCookie("oauth_state", "", -1, "/", "", false, true)
 
-	frontendURL := "http://localhost:4000/auth/sign-in"
+	frontendURL := "http://localhost:4000/auth/callback?access_token=" + accessToken + "&refresh_token=" + refreshToken
 	c.Redirect(http.StatusTemporaryRedirect, frontendURL)
 }
 
