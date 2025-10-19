@@ -202,27 +202,22 @@ services:
       - 'traefik.http.routers.authentication.rule=Host(`authentication.prazo-zero.localhost`)'
       - 'traefik.http.services.authentication.loadbalancer.server.port=4001'
 
-  # inventory-control:
-  #   build:
-  #     context: .
-  #     dockerfile: ./prazo-zero/inventory-control/Dockerfile
-  #   container_name: prazo-zero-inventory-control
-  #   ports:
-  #     - '4001:4001'
-  #   environment:
-  #     - NODE_ENV=production
-  #     - PORT=4001
-  #     - HOST=0.0.0.0
-  #     - VITE_INVENTORY_URL=http://inventory-control:4001/assets
-  #   volumes:
-  #     - /app/node_modules
-  #   restart: unless-stopped
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4001'
+  inventory-control:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/inventory-control/Dockerfile
+    container_name: prazo-zero-inventory-control
+    ports:
+      - '4004:4004'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazo-zero.localhost`)'
+      - 'traefik.http.services.inventory-control.loadbalancer.server.port=4004'
 
   sidebar:
     build:

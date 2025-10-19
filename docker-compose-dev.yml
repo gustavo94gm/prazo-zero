@@ -204,30 +204,26 @@ services:
       - 'traefik.http.routers.authentication-dev.rule=Host(`authentication.prazo-zero.localhost`)'
       - 'traefik.http.services.authentication-dev.loadbalancer.server.port=4001'
 
-  # inventory-control:
-  #   build:
-  #     context: .
-  #     dockerfile: ./prazo-zero/inventory-control/Dockerfile.dev
-  #   container_name: prazo-zero-inventory-control
-  #   ports:
-  #     - '4001:4001'
-  #   environment:
-  #     - NODE_ENV=development
-  #     - VITE_PRODUCT_SERVICE_URL=http://localhost:8000/api/v1/products
-  #     - VITE_AUTH_SERVICE_URL=http://localhost:8000/api/v1/auth
-  #     - PORT=4001
-  #     - HOST=0.0.0
-  #   volumes:
-  #     - ./prazo-zero/inventory-control:/app
-  #     - /app/dist
-  #   restart: unless-stopped
-  #   command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4001']
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4001'
+  inventory-control:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/inventory-control/Dockerfile.dev
+    container_name: prazo-zero-inventory-control
+    ports:
+      - '4004:4004'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./prazo-zero/inventory-control:/app
+      - /app/dist
+    restart: unless-stopped
+    command: ['pnpm', 'dev']
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.inventory-control-dev.rule=Host(`inventory.prazo-zero.localhost`)'
+      - 'traefik.http.services.inventory-control-dev.loadbalancer.server.port=4004'
 
   sidebar:
     build:
