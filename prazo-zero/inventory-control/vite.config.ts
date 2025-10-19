@@ -2,31 +2,40 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import tailwindcss from '@tailwindcss/vite';
-import federation from '@originjs/vite-plugin-federation';
 
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    federation({
-      name: 'inventory',
-      filename: 'remoteEntry.js',
-      exposes: {
-        './InventoryApp': './src/App.tsx',
-      },
-      shared: ['react', 'react-dom'],
-    }),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify('production'),
+    'process.env': JSON.stringify({}),
+    process: JSON.stringify({}),
+  },
   build: {
     target: 'esnext',
     modulePreload: false,
     minify: false,
-    cssCodeSplit: false,
+    rollupOptions: {
+      input: {
+        inventoryControl: './src/single-spa-application.tsx',
+      },
+      external: ['single-spa'],
+      output: {
+        format: 'umd',
+        name: 'inventoryControl',
+        exports: 'named',
+        entryFileNames: '[name].js',
+        chunkFileNames: '[name].js',
+        assetFileNames: '[name].[ext]',
+        globals: {
+          'single-spa': 'singleSpa',
+        },
+      },
+    },
   },
   server: {
     cors: {
@@ -35,8 +44,9 @@ export default defineConfig({
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
+    strictPort: false,
     host: '0.0.0.0',
-    port: 4001,
+    port: 4004,
   },
   preview: {
     cors: {
@@ -45,7 +55,8 @@ export default defineConfig({
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
-    host: '0.0.0',
-    port: 4001,
+    strictPort: false,
+    host: '0.0.0.0',
+    port: 4004,
   },
 });
