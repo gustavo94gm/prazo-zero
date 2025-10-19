@@ -21,12 +21,12 @@ export default defineConfig({
     minify: false,
     rollupOptions: {
       input: {
-        inventoryControl: './src/single-spa-application.tsx',
+        'inventory-control': './src/single-spa-application.tsx',
       },
       external: ['single-spa'],
       output: {
         format: 'umd',
-        name: 'inventoryControl',
+        name: 'inventory-control',
         exports: 'named',
         entryFileNames: '[name].js',
         chunkFileNames: '[name].js',
