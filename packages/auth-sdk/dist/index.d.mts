@@ -51,6 +51,7 @@ declare class AuthClient {
         email: string;
     }): Promise<void>;
     verifyOTP(data: OTPInput): Promise<void>;
+    refreshToken(refreshToken: string): Promise<void>;
 }
 declare const createAuthClient: (options: AuthClientOptions) => AuthClient;
 

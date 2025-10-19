@@ -111,9 +111,12 @@ var AuthClient = class {
     });
   }
   async verifyMagicLink(token) {
-    await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
+    const response = await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
       method: "GET"
     });
+    if (response.session_data) {
+      sessionManager.setSession(response.session_data);
+    }
   }
   async sendOTP(data) {
     await this.request("/api/v1/auth/otp/generate", {
@@ -122,10 +125,22 @@ var AuthClient = class {
     });
   }
   async verifyOTP(data) {
-    await this.request("/api/v1/auth/otp/verify", {
+    const response = await this.request("/api/v1/auth/otp/verify", {
       method: "POST",
       body: JSON.stringify(data)
     });
+    if (response.session_data) {
+      sessionManager.setSession(response.session_data);
+    }
+  }
+  async refreshToken(refreshToken) {
+    const response = await this.request("/api/v1/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    if (response.session_data) {
+      sessionManager.setSession(response.session_data);
+    }
   }
 };
 var createAuthClient = (options) => new AuthClient(options);

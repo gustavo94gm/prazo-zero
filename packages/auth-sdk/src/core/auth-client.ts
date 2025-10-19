@@ -98,9 +98,18 @@ export class AuthClient {
   }
 
   async verifyMagicLink(token: string): Promise<void> {
-    await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
+    const response = await this.request<{
+      access_token: string;
+      refresh_token: string;
+      expires_in: number;
+      session_data: any;
+    }>(`/api/v1/auth/magic-link/callback?token=${token}`, {
       method: 'GET',
     });
+
+    if (response.session_data) {
+      sessionManager.setSession(response.session_data);
+    }
   }
 
   async sendOTP(data: { email: string }): Promise<void> {
@@ -111,10 +120,35 @@ export class AuthClient {
   }
 
   async verifyOTP(data: OTPInput): Promise<void> {
-    await this.request('/api/v1/auth/otp/verify', {
+    const response = await this.request<{
+      access_token: string;
+      refresh_token: string;
+      expires_in: number;
+      session_data: any;
+    }>('/api/v1/auth/otp/verify', {
       method: 'POST',
       body: JSON.stringify(data),
     });
+
+    if (response.session_data) {
+      sessionManager.setSession(response.session_data);
+    }
+  }
+
+  async refreshToken(refreshToken: string): Promise<void> {
+    const response = await this.request<{
+      access_token: string;
+      refresh_token: string;
+      expires_in: number;
+      session_data: any;
+    }>('/api/v1/auth/refresh', {
+      method: 'POST',
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+
+    if (response.session_data) {
+      sessionManager.setSession(response.session_data);
+    }
   }
 }
 
