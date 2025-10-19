@@ -299,6 +299,32 @@ func healthCheck(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	log.Printf("[ENV DEBUG] Raw environment variables:")
+	log.Printf("  AWISE_AUTH_TOKEN: %s", func() string {
+		val := os.Getenv("AWISE_AUTH_TOKEN")
+		if val == "" {
+			return "<NOT SET>"
+		}
+		if len(val) > 8 {
+			return val[:4] + "..." + val[len(val)-4:]
+		}
+		return "****"
+	}())
+	log.Printf("  AWISE_BRANCH: %s", func() string {
+		val := os.Getenv("AWISE_BRANCH")
+		if val == "" {
+			return "<NOT SET>"
+		}
+		return val
+	}())
+	log.Printf("  AWISE_COMPANY: %s", func() string {
+		val := os.Getenv("AWISE_COMPANY")
+		if val == "" {
+			return "<NOT SET>"
+		}
+		return val
+	}())
+
 	cfg, err := config.LoadConfig(".")
 	if err != nil {
 		log.Fatalf("Could not load config: %v", err)
