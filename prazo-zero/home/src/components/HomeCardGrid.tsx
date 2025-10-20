@@ -5,6 +5,7 @@ export interface CardInfo {
   href: string;
   titulo: string;
   descricao: string;
+  emBreve?: boolean;
 }
 
 interface HomeCardGridProps {
