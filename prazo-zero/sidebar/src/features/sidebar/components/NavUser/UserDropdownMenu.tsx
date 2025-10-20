@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar, UserInfo } from '@/features/sidebar/components/NavUser';
+import { clearSession } from '@prazo-zero/session';
 
 interface UserDropdownMenuProps {
   isMobile: boolean;
@@ -24,6 +25,11 @@ export function UserDropdownMenu({
   displayEmail,
   initials,
 }: UserDropdownMenuProps) {
+  const handleLogout = async () => {
+    await clearSession();
+    window.location.href = '/sign-in';
+  };
+
   return (
     <DropdownMenuContent
       className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
@@ -59,7 +65,7 @@ export function UserDropdownMenu({
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuItem>
+      <DropdownMenuItem onClick={handleLogout}>
         <LogOut />
         Sair
       </DropdownMenuItem>
