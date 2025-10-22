@@ -55,7 +55,7 @@ func NewResendEmailService(cfg config.Config) *ResendEmailService {
 }
 
 func (s *ResendEmailService) SendMagicLink(email, link string) error {
-	subject := fmt.Sprintf("🔐 Acesse sua conta no %s", s.appName)
+	subject := ("Seu link de acesso direto")
 
 	htmlContent := fmt.Sprintf(`
 <!DOCTYPE html>
@@ -65,17 +65,18 @@ func (s *ResendEmailService) SendMagicLink(email, link string) error {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Magic Link - %s</title>
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-        .container { background: #f9f9f9; padding: 30px; border-radius: 10px; }
-        .header { text-align: center; margin-bottom: 30px; }
-        .button { display: inline-block; background: #007bff; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; }
-        .footer { margin-top: 30px; font-size: 12px; color: #666; }
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #1a1a1a; margin: 0; padding: 40px 20px; background-color: #f5f5f5; }
+        .container { max-width: 500px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header { text-align: center; margin-bottom: 30px; color: #2d5f3f; }
+        .button { display: inline-block; background: #2d5f3f; color: white !important; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .button:hover { background: #3d7f5f; }
+        .footer { margin-top: 30px; font-size: 12px; color: #666; border-top: 1px solid #e0e0e0; padding-top: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔐 Acesso Rápido</h1>
+            <h1>Acesso Rápido</h1>
             <h2>%s</h2>
         </div>
         
@@ -84,19 +85,19 @@ func (s *ResendEmailService) SendMagicLink(email, link string) error {
         <p>Recebemos uma solicitação para acessar sua conta. Clique no botão abaixo para fazer login instantaneamente:</p>
         
         <p style="text-align: center; margin: 30px 0;">
-            <a href="%s" class="button">🚀 Acessar Minha Conta</a>
+            <a href="%s" class="button">Acessar Minha Conta</a>
         </p>
         
-        <p><strong>⚠️ Importante:</strong></p>
-        <ul>
+        <p><strong>Importante:</strong></p>
+        <ul style="color: #555;">
             <li>Este link é válido por apenas 15 minutos</li>
             <li>Só pode ser usado uma vez</li>
             <li>Se você não solicitou este acesso, ignore este email</li>
-        </ul>
+            <li>Se você responder este email, não seremos notificados. Para suporte, entre em contato através deste <a href="https://prazozero.com.br/#contact">link</a></li>
+            </ul>
         
         <div class="footer">
             <p>Este email foi enviado para: %s</p>
-            <p>Se você não solicitou este login, pode ignorar este email com segurança.</p>
         </div>
     </div>
 </body>
@@ -119,8 +120,10 @@ IMPORTANTE:
 Este email foi enviado para: %s
 `, s.appName, link, email)
 
+	fromName := fmt.Sprintf("%s <%s>", s.appName, s.fromEmail)
+	
 	params := &resend.SendEmailRequest{
-		From:    s.fromEmail,
+		From:    fromName,
 		To:      []string{email},
 		Subject: subject,
 		Html:    htmlContent,
@@ -137,7 +140,7 @@ Este email foi enviado para: %s
 }
 
 func (s *ResendEmailService) SendOTP(email, otp string) error {
-	subject := fmt.Sprintf("🔢 Seu código de verificação - %s", s.appName)
+	subject := "Seu código de verificação"
 
 	htmlContent := fmt.Sprintf(`
 <!DOCTYPE html>
@@ -147,17 +150,17 @@ func (s *ResendEmailService) SendOTP(email, otp string) error {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Código de Verificação - %s</title>
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-        .container { background: #f9f9f9; padding: 30px; border-radius: 10px; }
-        .header { text-align: center; margin-bottom: 30px; }
-        .otp-code { font-size: 36px; font-weight: bold; color: #007bff; background: white; padding: 20px; border-radius: 10px; text-align: center; letter-spacing: 8px; margin: 20px 0; }
-        .footer { margin-top: 30px; font-size: 12px; color: #666; }
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #1a1a1a; margin: 0; padding: 40px 20px; background-color: #f5f5f5; }
+        .container { max-width: 500px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header { text-align: center; margin-bottom: 30px; color: #2d5f3f; }
+        .otp-code { font-size: 42px; font-weight: bold; color: #2d5f3f; background: #ffffff; padding: 25px; border: 3px dashed #2d5f3f; border-radius: 10px; text-align: center; letter-spacing: 10px; margin: 30px 0; box-shadow: 0 2px 8px rgba(45, 95, 63, 0.1); }
+        .footer { margin-top: 30px; font-size: 12px; color: #666; border-top: 1px solid #e0e0e0; padding-top: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔢 Código de Verificação</h1>
+            <h1>Código de Verificação</h1>
             <h2>%s</h2>
         </div>
         
@@ -167,17 +170,17 @@ func (s *ResendEmailService) SendOTP(email, otp string) error {
         
         <div class="otp-code">%s</div>
         
-        <p><strong>⚠️ Importante:</strong></p>
-        <ul>
+        <p><strong>Importante:</strong></p>
+        <ul style="color: #555;">
             <li>Este código é válido por apenas 5 minutos</li>
             <li>Só pode ser usado uma vez</li>
             <li>Digite este código na tela de login para acessar sua conta</li>
             <li>Se você não solicitou este código, ignore este email</li>
+            <li>Se você responder este email, não seremos notificados. Para suporte, entre em contato através deste <a href="https://prazozero.com.br/#contact">link</a></li>
         </ul>
         
         <div class="footer">
             <p>Este email foi enviado para: %s</p>
-            <p>Se você não solicitou este código, pode ignorar este email com segurança.</p>
         </div>
     </div>
 </body>
@@ -199,8 +202,10 @@ IMPORTANTE:
 Este email foi enviado para: %s
 `, s.appName, otp, email)
 
+	fromName := fmt.Sprintf("%s <%s>", s.appName, s.fromEmail)
+	
 	params := &resend.SendEmailRequest{
-		From:    s.fromEmail,
+		From:    fromName,
 		To:      []string{email},
 		Subject: subject,
 		Html:    htmlContent,
