@@ -45,7 +45,7 @@ export default function Home() {
     <div className='mx-auto max-w-6xl px-4 py-8'>
       <Saudacao />
       <div className='mb-8'>
-        <UserInfoCard />
+        {import.meta.env.MODE === 'development' && <UserInfoCard />}
       </div>
       <HomeCardGrid cards={cards} />
     </div>
