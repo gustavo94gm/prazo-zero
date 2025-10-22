@@ -95,7 +95,7 @@ services:
         - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
         - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
         - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
-        - PORT=${PORT:-3001}
+        - PORT=3001
     container_name: prazo-zero-auth-service
     ports:
       - '3001:3001'
@@ -117,7 +117,7 @@ services:
       - JAEGER_AGENT_PORT=4318
       - JAEGER_SAMPLER_TYPE=const
       - JAEGER_SAMPLER_PARAM=1
-      - PORT=${PORT:-3001}
+      - PORT=3001
     volumes:
       - auth-service-go-cache:/go/pkg/mod
       - tmp:/tmp
@@ -156,7 +156,7 @@ services:
         - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
         - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
         - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
-        - PORT=${PORT:-3003}
+        - PORT=3003
         - HOST=${HOST:-0.0.0.0}
         - SERVER_READ_TIMEOUT=${SERVER_READ_TIMEOUT:-30s}
         - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
