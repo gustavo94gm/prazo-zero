@@ -139,15 +139,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 40s
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.auth-service.entryPoints=https'
-      - 'traefik.http.routers.auth-service.rule=Host(`api.prazozero.com.br`) && PathPrefix(`/api/v1/auth`)'
-      - 'traefik.http.routers.auth-service.service=auth-service'
-      - 'traefik.http.routers.auth-service.tls=true'
-      - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
-      - 'traefik.http.services.auth-service.loadbalancer.server.scheme=http'
-      - 'traefik.docker.network=default'
 
   awise-service:
     build:
@@ -198,15 +189,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.awise-service.entryPoints=https'
-      - 'traefik.http.routers.awise-service.rule=Host(`api.prazozero.com.br`) && PathPrefix(`/api/v1/awise`)'
-      - 'traefik.http.routers.awise-service.service=awise-service'
-      - 'traefik.http.routers.awise-service.tls=true'
-      - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
-      - 'traefik.http.services.awise-service.loadbalancer.server.scheme=http'
-      - 'traefik.docker.network=default'
 
   authentication:
     build:
@@ -221,14 +203,6 @@ services:
       - NODE_ENV=production
       - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     restart: unless-stopped
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.authentication.entryPoints=https'
-      - 'traefik.http.routers.authentication.rule=Host(`authentication.prazozero.com.br`)'
-      - 'traefik.http.routers.authentication.service=authentication'
-      - 'traefik.http.routers.authentication.tls=true'
-      - 'traefik.http.services.authentication.loadbalancer.server.port=4001'
-      - 'traefik.http.services.authentication.loadbalancer.server.scheme=http'
 
   inventory-control:
     build:
@@ -240,14 +214,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.inventory-control.entryPoints=https'
-      - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazozero.com.br`)'
-      - 'traefik.http.routers.inventory-control.service=inventory-control'
-      - 'traefik.http.routers.inventory-control.tls=true'
-      - 'traefik.http.services.inventory-control.loadbalancer.server.port=4004'
-      - 'traefik.http.services.inventory-control.loadbalancer.server.scheme=http'
 
   sidebar:
     build:
@@ -259,14 +225,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.sidebar.entryPoints=https'
-      - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazozero.com.br`)'
-      - 'traefik.http.routers.sidebar.service=sidebar'
-      - 'traefik.http.routers.sidebar.tls=true'
-      - 'traefik.http.services.sidebar.loadbalancer.server.port=4002'
-      - 'traefik.http.services.sidebar.loadbalancer.server.scheme=http'
 
   home:
     build:
@@ -278,14 +236,6 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.home.entryPoints=https'
-      - 'traefik.http.routers.home.rule=Host(`home.prazozero.com.br`)'
-      - 'traefik.http.routers.home.service=home'
-      - 'traefik.http.routers.home.tls=true'
-      - 'traefik.http.services.home.loadbalancer.server.port=4003'
-      - 'traefik.http.services.home.loadbalancer.server.scheme=http'
 
   root-config:
     build:
@@ -299,14 +249,6 @@ services:
       - PORT=4000
       - HOST=0.0.0.0
     restart: unless-stopped
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.root-config.entryPoints=https'
-      - 'traefik.http.routers.root-config.rule=Host(`prazozero.com.br`)'
-      - 'traefik.http.routers.root-config.service=root-config'
-      - 'traefik.http.routers.root-config.tls=true'
-      - 'traefik.http.services.root-config.loadbalancer.server.port=4000'
-      - 'traefik.http.services.root-config.loadbalancer.server.scheme=http'
 
   # team:
   #   build:
