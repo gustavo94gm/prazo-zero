@@ -142,11 +142,12 @@ services:
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.auth-service.entryPoints=https'
-      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazozero.com.br`)'
+      - 'traefik.http.routers.auth-service.rule=Host(`api.prazozero.com.br`) && PathPrefix(`/api/v1/auth`)'
       - 'traefik.http.routers.auth-service.service=auth-service'
       - 'traefik.http.routers.auth-service.tls=true'
       - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
       - 'traefik.http.services.auth-service.loadbalancer.server.scheme=http'
+      - 'traefik.docker.network=default'
 
   awise-service:
     build:
@@ -200,11 +201,12 @@ services:
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.awise-service.entryPoints=https'
-      - 'traefik.http.routers.awise-service.rule=Host(`awise.prazozero.com.br`)'
+      - 'traefik.http.routers.awise-service.rule=Host(`api.prazozero.com.br`) && PathPrefix(`/api/v1/awise`)'
       - 'traefik.http.routers.awise-service.service=awise-service'
       - 'traefik.http.routers.awise-service.tls=true'
       - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
       - 'traefik.http.services.awise-service.loadbalancer.server.scheme=http'
+      - 'traefik.docker.network=default'
 
   authentication:
     build:
