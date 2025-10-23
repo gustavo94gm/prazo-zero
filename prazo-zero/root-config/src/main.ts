@@ -15,22 +15,37 @@ const routes = constructRoutes(singleSpaLayout);
 
 const isDevMode = import.meta.env.DEV;
 
+const getBaseUrl = (port: number): string => {
+  if (isDevMode) {
+    return `http://localhost:${port}`;
+  }
+
+  const protocol = window.location.protocol;
+  const hostname = window.location.hostname;
+
+  if (hostname === 'app.prazozero.com.br' || protocol === 'https:') {
+    return `${protocol}//${hostname}:${port}`;
+  }
+
+  return `http://91.108.125.137:${port}`;
+};
+
 const appUrls: Record<string, { dev: string; preview: string }> = {
   sidebar: {
     dev: 'http://localhost:4002/src/single-spa-application.tsx',
-    preview: 'http://91.108.125.137:4002/sidebar.js',
+    preview: `${getBaseUrl(4002)}/sidebar.js`,
   },
   home: {
     dev: 'http://localhost:4003/src/single-spa-application.tsx',
-    preview: 'http://91.108.125.137:4003/home.js',
+    preview: `${getBaseUrl(4003)}/home.js`,
   },
   'inventory-control': {
     dev: 'http://localhost:4004/src/single-spa-application.tsx',
-    preview: 'http://91.108.125.137:4004/inventory-control.js',
+    preview: `${getBaseUrl(4004)}/inventory-control.js`,
   },
   authentication: {
     dev: 'http://localhost:4001/src/single-spa-application.tsx',
-    preview: 'http://91.108.125.137:4001/authentication.js',
+    preview: `${getBaseUrl(4001)}/authentication.js`,
   },
 };
 

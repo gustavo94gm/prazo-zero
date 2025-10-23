@@ -44,6 +44,8 @@ export default defineConfig({
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
+    host: '0.0.0.0',
+    port: 4001,
     strictPort: false,
   },
   preview: {
@@ -53,6 +55,9 @@ export default defineConfig({
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     },
+    host: '0.0.0.0',
+    port: 4001,
     strictPort: false,
+    allowedHosts: ['app.prazozero.com.br'],
   },
 });
