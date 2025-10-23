@@ -116,9 +116,23 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	
-	authToken := cfg.AwiseAuthToken
-	branch := cfg.AwiseBranch
-	company := cfg.AwiseCompany
+	userEmail := r.URL.Query().Get("email")
+	if userEmail == "" {
+		log.Printf("Error: User email not provided")
+		http.Error(w, "User email is required", http.StatusBadRequest)
+		return
+	}
+
+	credentials, ok := cfg.UserCredentialsMap[userEmail]
+	if !ok {
+		log.Printf("Error: No credentials found for user email: %s", userEmail)
+		http.Error(w, "No credentials configured for this user", http.StatusUnauthorized)
+		return
+	}
+
+	authToken := credentials.AuthToken
+	branch := credentials.Branch
+	company := credentials.Company
 
 	maskedToken := ""
 	if len(authToken) > 8 {
@@ -129,7 +143,8 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 		maskedToken = "<EMPTY>"
 	}
 	
-	log.Printf("[Awise Config] Token: %s, Branch: %s, Company: %s", 
+	log.Printf("[Awise Config] User: %s, Token: %s, Branch: %s, Company: %s", 
+		userEmail,
 		maskedToken, 
 		func() string { if branch == "" { return "<EMPTY>" }; return branch }(),
 		func() string { if company == "" { return "<EMPTY>" }; return company }())

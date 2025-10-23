@@ -1,5 +1,6 @@
 import { API_BASE_URLS } from '@/core/config/constants';
 import type { Product } from '@/features/inventory/types';
+import { getUserEmail } from '@prazo-zero/session';
 
 interface DirectAwiseProduct {
   id: string;
@@ -72,7 +73,16 @@ function transformAwiseProducts(
 }
 
 export async function fetchAwiseProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_BASE_URLS.AWISE_SERVICE}/products`, {
+  const userEmail = getUserEmail();
+
+  if (!userEmail) {
+    throw new Error('User email not found. Please login again.');
+  }
+
+  const url = new URL(`${API_BASE_URLS.AWISE_SERVICE}/products`);
+  url.searchParams.append('email', userEmail);
+
+  const response = await fetch(url.toString(), {
     method: 'GET',
     credentials: 'include',
     headers: {
