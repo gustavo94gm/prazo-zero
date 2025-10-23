@@ -97,8 +97,8 @@ services:
         - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
         - PORT=3001
     container_name: prazo-zero-auth-service
-    expose:
-      - 3001
+    ports:
+      - '3001:3001'
     environment:
       - GO_ENV=production
       - HOST=0.0.0.0
@@ -141,7 +141,10 @@ services:
       start_period: 40s
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazo-zero.localhost`)'
+      - 'traefik.http.routers.auth-service.entryPoints=https'
+      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazozero.com.br`)'
+      - 'traefik.http.routers.auth-service.service=auth-service'
+      - 'traefik.http.routers.auth-service.tls=true'
       - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
 
   awise-service:
@@ -162,8 +165,8 @@ services:
         - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
         - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
     container_name: prazo-zero-awise-service
-    expose:
-      - 3003
+    ports:
+      - '3003:3003'
     environment:
       - GO_ENV=production
       - PORT=3003
@@ -195,7 +198,10 @@ services:
       start_period: 10s
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.awise-service.rule=Host(`awise.prazo-zero.localhost`)'
+      - 'traefik.http.routers.awise-service.entryPoints=https'
+      - 'traefik.http.routers.awise-service.rule=Host(`awise.prazozero.com.br`)'
+      - 'traefik.http.routers.awise-service.service=awise-service'
+      - 'traefik.http.routers.awise-service.tls=true'
       - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
 
   authentication:
@@ -205,15 +211,18 @@ services:
       args:
         - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     container_name: prazo-zero-authentication
-    expose:
-      - 4001
+    ports:
+      - '4001:4001'
     environment:
       - NODE_ENV=production
       - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     restart: unless-stopped
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.authentication.rule=Host(`authentication.prazo-zero.localhost`)'
+      - 'traefik.http.routers.authentication.entryPoints=https'
+      - 'traefik.http.routers.authentication.rule=Host(`authentication.prazozero.com.br`)'
+      - 'traefik.http.routers.authentication.service=authentication'
+      - 'traefik.http.routers.authentication.tls=true'
       - 'traefik.http.services.authentication.loadbalancer.server.port=4001'
 
   inventory-control:
@@ -221,14 +230,17 @@ services:
       context: .
       dockerfile: ./prazo-zero/inventory-control/Dockerfile
     container_name: prazo-zero-inventory-control
-    expose:
-      - 4004
+    ports:
+      - '4004:4004'
     environment:
       - NODE_ENV=production
     restart: unless-stopped
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazo-zero.localhost`)'
+      - 'traefik.http.routers.inventory-control.entryPoints=https'
+      - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazozero.com.br`)'
+      - 'traefik.http.routers.inventory-control.service=inventory-control'
+      - 'traefik.http.routers.inventory-control.tls=true'
       - 'traefik.http.services.inventory-control.loadbalancer.server.port=4004'
 
   sidebar:
@@ -236,14 +248,17 @@ services:
       context: .
       dockerfile: ./prazo-zero/sidebar/Dockerfile
     container_name: prazo-zero-sidebar
-    expose:
-      - 4002
+    ports:
+      - '4002:4002'
     environment:
       - NODE_ENV=production
     restart: unless-stopped
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazo-zero.localhost`)'
+      - 'traefik.http.routers.sidebar.entryPoints=https'
+      - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazozero.com.br`)'
+      - 'traefik.http.routers.sidebar.service=sidebar'
+      - 'traefik.http.routers.sidebar.tls=true'
       - 'traefik.http.services.sidebar.loadbalancer.server.port=4002'
 
   home:
@@ -251,14 +266,17 @@ services:
       context: .
       dockerfile: ./prazo-zero/home/Dockerfile
     container_name: prazo-zero-home
-    expose:
-      - 4003
+    ports:
+      - '4003:4003'
     environment:
       - NODE_ENV=production
     restart: unless-stopped
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.home.rule=Host(`home.prazo-zero.localhost`)'
+      - 'traefik.http.routers.home.entryPoints=https'
+      - 'traefik.http.routers.home.rule=Host(`home.prazozero.com.br`)'
+      - 'traefik.http.routers.home.service=home'
+      - 'traefik.http.routers.home.tls=true'
       - 'traefik.http.services.home.loadbalancer.server.port=4003'
 
   root-config:
@@ -266,8 +284,8 @@ services:
       context: .
       dockerfile: ./prazo-zero/root-config/Dockerfile
     container_name: prazo-zero-root-config
-    expose:
-      - 4000
+    ports:
+      - '4000:4000'
     environment:
       - NODE_ENV=production
       - PORT=4000
@@ -275,7 +293,10 @@ services:
     restart: unless-stopped
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.root-config.rule=Host(`root-config.prazo-zero.localhost`)'
+      - 'traefik.http.routers.root-config.entryPoints=https'
+      - 'traefik.http.routers.root-config.rule=Host(`prazozero.com.br`)'
+      - 'traefik.http.routers.root-config.service=root-config'
+      - 'traefik.http.routers.root-config.tls=true'
       - 'traefik.http.services.root-config.loadbalancer.server.port=4000'
 
   # team:
