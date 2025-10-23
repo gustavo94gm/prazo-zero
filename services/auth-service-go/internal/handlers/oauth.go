@@ -70,7 +70,7 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 
 	c.SetCookie("oauth_state", "", -1, "/", "", false, true)
 
-	frontendURL := "http://localhost:4000/auth/callback?access_token=" + accessToken + "&refresh_token=" + refreshToken
+	frontendURL := "https://api.prazozero.com.br/auth/callback?access_token=" + accessToken + "&refresh_token=" + refreshToken
 	c.Redirect(http.StatusTemporaryRedirect, frontendURL)
 }
 

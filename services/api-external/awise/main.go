@@ -386,6 +386,7 @@ func main() {
 			"http://localhost:4000",
 			"http://91.108.125.137:4000",
 			"https://app.prazozero.com.br",
+			"https://api.prazozero.com.br",
 		},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"},
 		AllowedHeaders: []string{

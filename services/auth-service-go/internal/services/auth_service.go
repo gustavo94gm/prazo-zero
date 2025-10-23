@@ -61,7 +61,7 @@ func (s *AuthServiceImpl) GenerateMagicLink(ctx context.Context, email string) e
 		return fmt.Errorf("failed to save magic link token: %w", err)
 	}
 
-	magicLink := fmt.Sprintf("http://localhost:3000/verify-magic-link?token=%s", token)
+	magicLink := fmt.Sprintf("https://api.prazozero.com.br/verify-magic-link?token=%s", token)
 	return s.emailSvc.SendMagicLink(email, magicLink)
 }
 
