@@ -8,21 +8,20 @@ const cards: CardInfo[] = [
     href: '/',
     titulo: 'Dashboard',
     descricao:
-      'Tenha a visão geral de quantos produtos entraram e saíram do seu estoque',
+      'Quer saber os dados de quantos produtos, quais, e com que frequência estão sendo vendidos? Esse relatório lhe ajuda com isso.',
     emBreve: true,
   },
   {
     href: '/',
     titulo: 'Avisos de validade',
     descricao:
-      'Acompanhe a validade de todos os seus produtos, incluindo produtos com validade próxima',
+      'Acompanhe a validade de todos os seus produtos cadastrados, evitando perdas desnecessárias.',
     emBreve: true,
   },
   {
-    href: '/',
+    href: '/inventory-control',
     titulo: 'Controle',
     descricao: 'Gerencie todos os seus produtos cadastrados em nosso sistema',
-    emBreve: true,
   },
   {
     href: '/',
