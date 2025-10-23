@@ -139,6 +139,10 @@ services:
       timeout: 10s
       retries: 5
       start_period: 40s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazo-zero.localhost`)'
+      - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
 
   awise-service:
     build:
@@ -189,6 +193,10 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.awise-service.rule=Host(`awise.prazo-zero.localhost`)'
+      - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
 
   authentication:
     build:
@@ -203,6 +211,10 @@ services:
       - NODE_ENV=production
       - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     restart: unless-stopped
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.authentication.rule=Host(`authentication.prazo-zero.localhost`)'
+      - 'traefik.http.services.authentication.loadbalancer.server.port=4001'
 
   inventory-control:
     build:
@@ -214,6 +226,10 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazo-zero.localhost`)'
+      - 'traefik.http.services.inventory-control.loadbalancer.server.port=4004'
 
   sidebar:
     build:
@@ -225,6 +241,10 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazo-zero.localhost`)'
+      - 'traefik.http.services.sidebar.loadbalancer.server.port=4002'
 
   home:
     build:
@@ -236,6 +256,10 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.home.rule=Host(`home.prazo-zero.localhost`)'
+      - 'traefik.http.services.home.loadbalancer.server.port=4003'
 
   root-config:
     build:
@@ -249,6 +273,10 @@ services:
       - PORT=4000
       - HOST=0.0.0.0
     restart: unless-stopped
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.root-config.rule=Host(`root-config.prazo-zero.localhost`)'
+      - 'traefik.http.services.root-config.loadbalancer.server.port=4000'
 
   # team:
   #   build:
