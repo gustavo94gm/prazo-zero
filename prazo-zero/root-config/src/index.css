@@ -7,7 +7,6 @@
   overflow: auto;
   z-index: 10;
   transition: margin-left 0.3s ease;
-  border: 1px solid red;
   margin-left: 0;
 }
 

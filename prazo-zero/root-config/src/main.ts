@@ -15,37 +15,22 @@ const routes = constructRoutes(singleSpaLayout);
 
 const isDevMode = import.meta.env.DEV;
 
-const getBaseUrl = (port: number): string => {
-  if (isDevMode) {
-    return `http://localhost:${port}`;
-  }
-
-  const protocol = window.location.protocol;
-  const hostname = window.location.hostname;
-
-  if (hostname === 'app.prazozero.com.br' || protocol === 'https:') {
-    return `${protocol}//${hostname}:${port}`;
-  }
-
-  return `http://91.108.125.137:${port}`;
-};
-
 const appUrls: Record<string, { dev: string; preview: string }> = {
   sidebar: {
     dev: 'http://localhost:4002/src/single-spa-application.tsx',
-    preview: `${getBaseUrl(4002)}/sidebar.js`,
+    preview: 'https://sidebar.prazozero.com.br/sidebar.js',
   },
   home: {
     dev: 'http://localhost:4003/src/single-spa-application.tsx',
-    preview: `${getBaseUrl(4003)}/home.js`,
+    preview: 'https://home.prazozero.com.br/home.js',
   },
   'inventory-control': {
     dev: 'http://localhost:4004/src/single-spa-application.tsx',
-    preview: `${getBaseUrl(4004)}/inventory-control.js`,
+    preview: 'https://inventory.prazozero.com.br/inventory-control.js',
   },
   authentication: {
     dev: 'http://localhost:4001/src/single-spa-application.tsx',
-    preview: `${getBaseUrl(4001)}/authentication.js`,
+    preview: 'https://auth.prazozero.com.br/authentication.js',
   },
 };
 

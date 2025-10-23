@@ -58,6 +58,6 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 4001,
     strictPort: false,
-    allowedHosts: ['app.prazozero.com.br'],
+    allowedHosts: ['auth.prazozero.com.br', 'app.prazozero.com.br'],
   },
 });

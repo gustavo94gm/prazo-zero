@@ -57,6 +57,6 @@ export default defineConfig({
     },
     host: '0.0.0.0',
     port: 4003,
-    allowedHosts: ['app.prazozero.com.br'],
+    allowedHosts: ['home.prazozero.com.br', 'app.prazozero.com.br'],
   },
 });
