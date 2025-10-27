@@ -11,6 +11,31 @@ import { initAuthGuard, setupRouteGuard } from './auth-guard';
 
 initAuthGuard();
 
+const createLoader = () => {
+  let loaderContainer = document.getElementById('loader-container');
+  if (!loaderContainer) {
+    loaderContainer = document.createElement('div');
+    loaderContainer.id = 'loader-container';
+    loaderContainer.innerHTML = '<span class="loader"></span>';
+    document.body.appendChild(loaderContainer);
+  }
+  return loaderContainer;
+};
+
+const showLoader = () => {
+  const loader = createLoader();
+  loader.classList.add('show');
+};
+
+const hideLoader = () => {
+  const loader = document.getElementById('loader-container');
+  if (loader) {
+    loader.classList.remove('show');
+  }
+};
+
+let loadingApps = new Set<string>();
+
 const routes = constructRoutes(singleSpaLayout);
 
 const isDevMode = import.meta.env.DEV;
@@ -138,6 +163,11 @@ const applications = constructApplications({
   async loadApp({ name }) {
     console.log(`Starting to load application: ${name}`);
 
+    loadingApps.add(name);
+    if (loadingApps.size === 1) {
+      showLoader();
+    }
+
     if (name === 'home') {
       console.log('Waiting for sidebar to be loaded before loading home');
       await ensureSidebarLoaded();
@@ -182,6 +212,10 @@ const applications = constructApplications({
               if (app) {
                 console.log(`${name} application is now available on window`);
                 clearTimeout(timeout);
+                loadingApps.delete(name);
+                if (loadingApps.size === 0) {
+                  hideLoader();
+                }
                 resolve(app);
               } else {
                 setTimeout(checkForApp, 100);
@@ -192,6 +226,10 @@ const applications = constructApplications({
 
           script.onerror = (error) => {
             console.error(`Error loading ${name} application:`, error);
+            loadingApps.delete(name);
+            if (loadingApps.size === 0) {
+              hideLoader();
+            }
             reject(new Error(`Error loading ${name} application`));
           };
 
@@ -207,6 +245,10 @@ const applications = constructApplications({
             if (app) {
               console.log(`${name} application is now available on window`);
               clearTimeout(timeout);
+              loadingApps.delete(name);
+              if (loadingApps.size === 0) {
+                hideLoader();
+              }
               resolve(app);
             } else {
               setTimeout(checkForApp, 100);
@@ -215,6 +257,10 @@ const applications = constructApplications({
           checkForApp();
         }
       } else {
+        loadingApps.delete(name);
+        if (loadingApps.size === 0) {
+          hideLoader();
+        }
         reject(new Error(`Unknown application: ${name}`));
       }
     });
