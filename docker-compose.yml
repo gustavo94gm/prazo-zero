@@ -1,4 +1,37 @@
 services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    container_name: prazo-zero-caddy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./gateway/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+      - caddy_logs:/var/log/caddy
+    networks:
+      - default
+    depends_on:
+      - auth-service
+      - awise-service
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
   # kong:
   #   image: kong:latest
   #   container_name: prazo-zero-kong
@@ -97,8 +130,8 @@ services:
         - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
         - PORT=3001
     container_name: prazo-zero-auth-service
-    ports:
-      - '3001:3001'
+    expose:
+      - '3001'
     environment:
       - GO_ENV=production
       - HOST=0.0.0.0
@@ -139,13 +172,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 40s
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.auth-service.entryPoints=https'
-      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazozero.com.br`)'
-      - 'traefik.http.routers.auth-service.service=auth-service'
-      - 'traefik.http.routers.auth-service.tls=true'
-      - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
 
   awise-service:
     build:
@@ -165,8 +191,8 @@ services:
         - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
         - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
     container_name: prazo-zero-awise-service
-    ports:
-      - '3003:3003'
+    expose:
+      - '3003'
     environment:
       - GO_ENV=production
       - PORT=3003
@@ -196,13 +222,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.awise-service.entryPoints=https'
-      - 'traefik.http.routers.awise-service.rule=Host(`awise.prazozero.com.br`)'
-      - 'traefik.http.routers.awise-service.service=awise-service'
-      - 'traefik.http.routers.awise-service.tls=true'
-      - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
 
   authentication:
     build:
@@ -358,4 +377,10 @@ volumes:
   # persons-config-go-cache:
   #   driver: local
   awise-service-go-cache:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+  caddy_logs:
     driver: local

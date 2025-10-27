@@ -1,0 +1,78 @@
+{
+	email contato@prazozero.com.br
+	
+}
+
+api.prazozero.com.br {
+	log {
+		output file /var/log/caddy/api.log
+		format json
+		level INFO
+	}
+
+	header {
+		-Server
+		
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		
+		Access-Control-Allow-Origin "*"
+		Access-Control-Allow-Methods "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+		Access-Control-Allow-Headers "Content-Type, Authorization"
+	}
+
+	handle_path /auth/* {
+		reverse_proxy auth-service:3001 {
+			fail_duration 30s
+			max_fails 3
+			unhealthy_status 5xx
+			
+			header_up Host {upstream_hostport}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 30s
+			}
+		}
+	}
+
+	handle_path /awise/* {
+		reverse_proxy awise-service:3003 {
+			fail_duration 30s
+			max_fails 3
+			unhealthy_status 5xx
+			
+			header_up Host {upstream_hostport}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 30s
+			}
+		}
+	}
+
+	handle /health {
+		respond "OK" 200
+	}
+
+	handle {
+		respond `{
+			"message": "Prazo-zero API Gateway",
+			"version": "1.0.0",
+			"endpoints": {
+				"auth": "/auth/*",
+				"awise": "/awise/*",
+				"health": "/health"
+			}
+		}` 200 {
+			header Content-Type application/json
+		}
+	}
+}
