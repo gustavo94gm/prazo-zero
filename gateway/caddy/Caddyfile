@@ -30,8 +30,6 @@ api.prazozero.com.br {
 			
 			header_up Host {upstream_hostport}
 			header_up X-Real-IP {remote_host}
-			header_up X-Forwarded-For {remote_host}
-			header_up X-Forwarded-Proto {scheme}
 			
 			transport http {
 				dial_timeout 5s
@@ -48,8 +46,6 @@ api.prazozero.com.br {
 			
 			header_up Host {upstream_hostport}
 			header_up X-Real-IP {remote_host}
-			header_up X-Forwarded-For {remote_host}
-			header_up X-Forwarded-Proto {scheme}
 			
 			transport http {
 				dial_timeout 5s
@@ -59,20 +55,23 @@ api.prazozero.com.br {
 	}
 
 	handle /health {
+		header Content-Type "text/plain"
 		respond "OK" 200
 	}
 
 	handle {
-		respond `{
-			"message": "Prazo-zero API Gateway",
-			"version": "1.0.0",
-			"endpoints": {
-				"auth": "/auth/*",
-				"awise": "/awise/*",
-				"health": "/health"
-			}
-		}` 200 {
-			header Content-Type application/json
-		}
+		header Content-Type "application/json"
+		respond 200 {
+			body `{
+	"message": "Prazo-zero API Gateway",
+	"version": "1.0.0",
+	"endpoints": {
+		"auth": "/auth/*",
+		"awise": "/awise/*",
+		"health": "/health"
 	}
+    }`
+		close	
+    }
+}
 }
