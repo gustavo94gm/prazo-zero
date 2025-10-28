@@ -2,7 +2,7 @@ const isProduction = import.meta.env.MODE === 'production';
 
 export const API_BASE_URLS = {
   PRODUCT_SERVICE: isProduction
-    ? 'https://api.prazozero.com.br/'
+    ? 'https://api.prazozero.com.br/api/v1'
     : 'http://localhost:3003/api/v1',
   AWISE_SERVICE: isProduction
     ? 'https://api.prazozero.com.br/api/awise'
