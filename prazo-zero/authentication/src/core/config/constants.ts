@@ -1,6 +1,6 @@
 export const AUTH_SERVICE_URL =
   import.meta.env.MODE === 'production'
-    ? 'https://api.prazozero.com.br'
+    ? 'https://auth.prazozero.com.br'
     : 'http://localhost:3001';
 
 export const SIDEBAR_URL = import.meta.env.VITE_SIDEBAR_URL || '/';
