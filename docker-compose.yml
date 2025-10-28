@@ -8,6 +8,7 @@ services:
     restart: unless-stopped
     expose:
       - '80'
+      - '443'
     volumes:
       - caddy_data:/data
       - caddy_config:/config
@@ -17,14 +18,8 @@ services:
     depends_on:
       - auth-service
       - awise-service
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.caddy-gateway.entryPoints=https'
-      - 'traefik.http.routers.caddy-gateway.rule=Host(`api.prazozero.com.br`)'
-      - 'traefik.http.routers.caddy-gateway.service=caddy-gateway'
-      - 'traefik.http.routers.caddy-gateway.tls=true'
-      - 'traefik.http.routers.caddy-gateway.tls.certresolver=letsencrypt'
-      - 'traefik.http.services.caddy-gateway.loadbalancer.server.port=80'
+    environment:
+      - CADDY_DOMAIN=api.prazozero.com.br
 
   # kong:
   #   image: kong:latest
