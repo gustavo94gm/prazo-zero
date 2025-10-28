@@ -55,7 +55,7 @@ const appUrls: Record<string, { dev: string; preview: string }> = {
   },
   authentication: {
     dev: 'http://localhost:4001/src/single-spa-application.tsx',
-    preview: 'https://auth.prazozero.com.br/authentication.js',
+    preview: 'https://authentication.prazozero.com.br/authentication.js',
   },
 };
 
