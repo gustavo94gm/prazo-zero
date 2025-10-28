@@ -1,9 +1,8 @@
 {
-	email contato@prazozero.com.br
-	
+	auto_https off
 }
 
-api.prazozero.com.br {
+:80 {
 	log {
 		output file /var/log/caddy/api.log
 		format json

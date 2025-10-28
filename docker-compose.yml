@@ -6,10 +6,8 @@ services:
     image: prazo-zero-caddy:latest
     container_name: prazo-zero-caddy
     restart: unless-stopped
-    ports:
-      - '80:80'
-      - '443:443'
-      - '443:443/udp'
+    expose:
+      - '80'
     volumes:
       - caddy_data:/data
       - caddy_config:/config
@@ -19,6 +17,14 @@ services:
     depends_on:
       - auth-service
       - awise-service
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.caddy-gateway.entryPoints=https'
+      - 'traefik.http.routers.caddy-gateway.rule=Host(`api.prazozero.com.br`)'
+      - 'traefik.http.routers.caddy-gateway.service=caddy-gateway'
+      - 'traefik.http.routers.caddy-gateway.tls=true'
+      - 'traefik.http.routers.caddy-gateway.tls.certresolver=letsencrypt'
+      - 'traefik.http.services.caddy-gateway.loadbalancer.server.port=80'
 
   # kong:
   #   image: kong:latest
