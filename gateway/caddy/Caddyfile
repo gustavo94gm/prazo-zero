@@ -1,8 +1,3 @@
-{
-	auto_https off
-	local_certs
-}
-
 api.prazozero.com.br:80 {
 	log {
 		output file /var/log/caddy/api-http.log
