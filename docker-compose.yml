@@ -169,6 +169,7 @@ services:
       - 'traefik.http.routers.auth-service.rule=Host(`auth.prazozero.com.br`)'
       - 'traefik.http.routers.auth-service.service=auth-service'
       - 'traefik.http.routers.auth-service.tls=true'
+      - 'traefik.http.routers.auth-service.tls.certresolver=letsencrypt'
       - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
 
   awise-service:
@@ -231,6 +232,7 @@ services:
       - 'traefik.http.routers.awise-service.rule=Host(`awise.prazozero.com.br`)'
       - 'traefik.http.routers.awise-service.service=awise-service'
       - 'traefik.http.routers.awise-service.tls=true'
+      - 'traefik.http.routers.awise-service.tls.certresolver=letsencrypt'
       - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
 
   authentication:
