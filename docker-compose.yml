@@ -147,6 +147,7 @@ services:
     networks:
       - default
       - database_network
+      - coolify
     healthcheck:
       test:
         [
@@ -163,6 +164,7 @@ services:
       start_period: 40s
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.auth-service.entryPoints=https'
       - 'traefik.http.routers.auth-service.rule=Host(`auth.prazozero.com.br`)'
       - 'traefik.http.routers.auth-service.service=auth-service'
@@ -204,6 +206,10 @@ services:
       - awise-service-go-cache:/go/pkg/mod
       - /tmp:/tmp
     restart: unless-stopped
+    networks:
+      - default
+      - database_network
+      - coolify
     healthcheck:
       test:
         [
@@ -220,6 +226,7 @@ services:
       start_period: 10s
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.awise-service.entryPoints=https'
       - 'traefik.http.routers.awise-service.rule=Host(`awise.prazozero.com.br`)'
       - 'traefik.http.routers.awise-service.service=awise-service'
@@ -239,8 +246,11 @@ services:
       - NODE_ENV=production
       - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     restart: unless-stopped
+    networks:
+      - coolify
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.authentication.entryPoints=https'
       - 'traefik.http.routers.authentication.rule=Host(`authentication.prazozero.com.br`)'
       - 'traefik.http.routers.authentication.service=authentication'
@@ -257,8 +267,11 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    networks:
+      - coolify
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.inventory-control.entryPoints=https'
       - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazozero.com.br`)'
       - 'traefik.http.routers.inventory-control.service=inventory-control'
@@ -275,8 +288,11 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    networks:
+      - coolify
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.sidebar.entryPoints=https'
       - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazozero.com.br`)'
       - 'traefik.http.routers.sidebar.service=sidebar'
@@ -293,8 +309,11 @@ services:
     environment:
       - NODE_ENV=production
     restart: unless-stopped
+    networks:
+      - coolify
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.home.entryPoints=https'
       - 'traefik.http.routers.home.rule=Host(`home.prazozero.com.br`)'
       - 'traefik.http.routers.home.service=home'
@@ -313,8 +332,11 @@ services:
       - PORT=4000
       - HOST=0.0.0.0
     restart: unless-stopped
+    networks:
+      - coolify
     labels:
       - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
       - 'traefik.http.routers.root-config.entryPoints=https'
       - 'traefik.http.routers.root-config.rule=Host(`prazozero.com.br`)'
       - 'traefik.http.routers.root-config.service=root-config'
@@ -371,6 +393,9 @@ networks:
   database_network:
     external: true
     name: ${DATABASE_NETWORK:-coolify}
+  coolify:
+    external: true
+    name: coolify
 
 volumes:
   auth-service-go-cache:
