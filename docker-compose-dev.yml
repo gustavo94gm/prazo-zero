@@ -1,21 +1,21 @@
 services:
-  # jaeger:
-  #   image: jaegertracing/all-in-one:latest
-  #   container_name: prazo-zero-jaeger
-  #   restart: unless-stopped
-  #   ports:
-  #     - '16686:16686'
-  #     - '4317:4317'
-  #     - '4318:4318'
-  #     - '14268:14268'
-  #   environment:
-  #     - COLLECTOR_OTLP_ENABLED=true
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.jaeger-dev.rule=Host(`jaeger.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.jaeger-dev.loadbalancer.server.port=16686'
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: prazo-zero-jaeger
+    restart: unless-stopped
+    ports:
+      - '16686:16686'
+      - '4317:4317'
+      - '4318:4318'
+      - '14268:14268'
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.jaeger-dev.rule=Host(`jaeger.prazo-zero.localhost`)'
+      - 'traefik.http.services.jaeger-dev.loadbalancer.server.port=16686'
 
   auth-service:
     build:
