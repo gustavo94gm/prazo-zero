@@ -98,8 +98,10 @@ services:
       - 'traefik.http.routers.jaeger.entryPoints=https'
       - 'traefik.http.routers.jaeger.rule=Host(`jaeger.prazozero.com.br`)'
       - 'traefik.http.services.jaeger.loadbalancer.server.port=16686'
-      - 'traefik.http.routers.auth-service.tls=true'
+      - 'traefik.http.routers.jaeger.tls=true'
       - 'traefik.http.routers.jaeger.service=jaeger'
+      - 'traefik.http.routers.jaeger.middlewares=jaeger-auth'
+      - 'traefik.http.middlewares.jaeger-auth.basicauth.users=admin:$$apr1$$H6uskkkW$$IgXLP6ewTrSuBkTrqE8wj/'
 
   auth-service:
     build:
