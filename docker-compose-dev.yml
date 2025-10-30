@@ -281,30 +281,26 @@ services:
       - 'traefik.http.routers.root-config-dev.rule=Host(`root-config.prazo-zero.localhost`)'
       - 'traefik.http.services.root-config-dev.loadbalancer.server.port=4000'
 
-  # team:
-  #   build:
-  #     context: .
-  #     dockerfile: ./prazo-zero/team/Dockerfile.dev
-  #   container_name: prazo-zero-team
-  #   ports:
-  #     - '4004:4004'
-  #   environment:
-  #     - NODE_ENV=development
-  #     - VITE_API_BASE_URL=http://localhost:8000/api/v1/persons-config
-  #     - VITE_AUTH_SERVICE_URL=http://localhost:8000
-  #     - PORT=4004
-  #     - HOST=0.0.0.0
-  #   volumes:
-  #     - ./prazo-zero/team:/app
-  #     - /app/dist
-  #   restart: unless-stopped
-  #   command: ['pnpm', 'dev', '--host', '0.0.0.0', '--port', '4004']
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.team-dev.rule=Host(`team.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.team-dev.loadbalancer.server.port=4004'
+  team:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/team/Dockerfile.dev
+    container_name: prazo-zero-team
+    ports:
+      - '4005:4005'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./prazo-zero/team:/app
+      - /app/dist
+    restart: unless-stopped
+    command: ['pnpm', 'dev']
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.team-dev.rule=Host(`team.prazo-zero.localhost`)'
+      - 'traefik.http.services.team-dev.loadbalancer.server.port=4005'
 
 networks:
   prazo-zero-network:

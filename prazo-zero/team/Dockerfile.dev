@@ -1,15 +1,15 @@
 FROM node:22-alpine
 
-WORKDIR /app
-
 RUN npm install -g pnpm
 
-COPY package.json pnpm-lock.yaml ./
+WORKDIR /app
 
-RUN pnpm install
+COPY prazo-zero/team/package.json prazo-zero/team/pnpm-lock.yaml ./
 
-COPY . .
+RUN pnpm install --frozen-lockfile
 
-EXPOSE 4004
+COPY prazo-zero/team ./
 
-CMD ["pnpm", "dev", "--host", "0.0.0.0"]
+EXPOSE 4005
+
+CMD ["pnpm", "dev"]

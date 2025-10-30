@@ -57,6 +57,10 @@ const appUrls: Record<string, { dev: string; preview: string }> = {
     dev: 'http://localhost:4001/src/single-spa-application.tsx',
     preview: 'https://authentication.prazozero.com.br/authentication.js',
   },
+  team: {
+    dev: 'http://localhost:4005/src/single-spa-application.tsx',
+    preview: 'https://team.prazozero.com.br/team.js',
+  },
 };
 
 const cssUrls: Record<string, { dev?: string; preview?: string }> = {
@@ -71,6 +75,9 @@ const cssUrls: Record<string, { dev?: string; preview?: string }> = {
   },
   authentication: {
     dev: 'http://localhost:4001/src/index.css',
+  },
+  team: {
+    dev: 'http://localhost:4005/src/index.css',
   },
 };
 

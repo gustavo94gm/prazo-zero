@@ -3,7 +3,7 @@ import { Toaster } from 'sonner';
 
 export default function TeamApp() {
   return (
-    <div className='team-app'>
+    <div className='p-5'>
       <Toaster />
       <Dashboard />
     </div>
