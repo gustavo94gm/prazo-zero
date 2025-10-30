@@ -125,9 +125,13 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 
 	credentials, ok := cfg.UserCredentialsMap[userEmail]
 	if !ok {
-		log.Printf("Error: No credentials found for user email: %s", userEmail)
-		http.Error(w, "No credentials configured for this user", http.StatusUnauthorized)
-		return
+		log.Printf("Warning: No credentials found for user email: %s, using OLIVEIRA default", userEmail)
+		credentials, ok = cfg.UserCredentialsMap["gustavooliveira@prazozero.com.br"]
+		if !ok {
+			log.Printf("Error: Fallback credentials not found for: %s", "gustavooliveira@prazozero.com.br")
+			http.Error(w, "No credentials configured", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	authToken := credentials.AuthToken
@@ -384,7 +388,6 @@ func main() {
 	c := cors.New(cors.Options{
 		AllowedOrigins: []string{
 			"http://localhost:4000",
-			"http://91.108.125.137:4000",
 			"https://app.prazozero.com.br",
 		},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"},

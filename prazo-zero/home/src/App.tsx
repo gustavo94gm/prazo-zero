@@ -41,7 +41,7 @@ const cards: CardInfo[] = [
 
 export default function Home() {
   return (
-    <div className='mx-auto max-w-6xl px-4 py-8'>
+    <div className='p-5'>
       <Saudacao />
       <div className='mb-8'>
         {import.meta.env.MODE === 'development' && <UserInfoCard />}

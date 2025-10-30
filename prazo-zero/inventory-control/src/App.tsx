@@ -14,7 +14,7 @@ const fallbackQueryClient = new QueryClient({
 
 function InventoryControlContent() {
   return (
-    <div>
+    <div className='p-5'>
       <InventoryPage />
     </div>
   );
