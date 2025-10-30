@@ -35,6 +35,8 @@ func LoadConfig(path string) (config Config, err error) {
 	viper.AddConfigPath(".")
 
 	viper.SetDefault("PORT", "3001")
+	viper.SetDefault("JAEGER_AGENT_HOST", "jaeger")
+	viper.SetDefault("JAEGER_AGENT_PORT", "4318")
 	viper.SetDefault("JAEGER_SAMPLER_TYPE", "const")
 	viper.SetDefault("JAEGER_SAMPLER_PARAM", 1.0)
 
@@ -66,6 +68,31 @@ func LoadConfig(path string) (config Config, err error) {
 	}
 	if config.AppURL == "" {
 		config.AppURL = os.Getenv("APP_URL")
+	}
+	
+	if config.JaegerAgentHost == "" {
+		if envHost := os.Getenv("JAEGER_AGENT_HOST"); envHost != "" {
+			config.JaegerAgentHost = envHost
+		} else {
+			config.JaegerAgentHost = "jaeger"
+		}
+	}
+	if config.JaegerAgentPort == "" {
+		if envPort := os.Getenv("JAEGER_AGENT_PORT"); envPort != "" {
+			config.JaegerAgentPort = envPort
+		} else {
+			config.JaegerAgentPort = "4318"
+		}
+	}
+	if config.JaegerSamplerType == "" {
+		if envType := os.Getenv("JAEGER_SAMPLER_TYPE"); envType != "" {
+			config.JaegerSamplerType = envType
+		} else {
+			config.JaegerSamplerType = "const"
+		}
+	}
+	if config.JaegerSamplerParam == 0 {
+		config.JaegerSamplerParam = 1.0
 	}
 	
 	return config, nil

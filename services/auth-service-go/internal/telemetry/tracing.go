@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"context"
+	"fmt"
 	"log"
 
 	"auth-service-go/internal/config"
@@ -14,13 +15,28 @@ import (
 )
 
 func InitTracer(cfg *config.Config) (*tracesdk.TracerProvider, error) {
+	if cfg.JaegerAgentHost == "" {
+		log.Printf("[JAEGER WARNING] JAEGER_AGENT_HOST is empty, defaulting to 'jaeger'")
+		cfg.JaegerAgentHost = "jaeger"
+	}
+	if cfg.JaegerAgentPort == "" {
+		log.Printf("[JAEGER WARNING] JAEGER_AGENT_PORT is empty, defaulting to '4318'")
+		cfg.JaegerAgentPort = "4318"
+	}
+
+	endpoint := fmt.Sprintf("%s:%s", cfg.JaegerAgentHost, cfg.JaegerAgentPort)
+	log.Printf("[JAEGER CONFIG] Initializing tracer with endpoint: %s", endpoint)
+
 	exporter, err := otlptracehttp.New(context.Background(),
-		otlptracehttp.WithEndpoint(cfg.JaegerAgentHost+":"+cfg.JaegerAgentPort),
+		otlptracehttp.WithEndpoint(endpoint),
 		otlptracehttp.WithInsecure(),
 	)
 	if err != nil {
+		log.Printf("[JAEGER ERROR] Failed to create exporter: %v", err)
 		return nil, err
 	}
+	
+	log.Printf("[JAEGER SUCCESS] Tracer exporter created successfully")
 
 	var sampler tracesdk.Sampler
 	switch cfg.JaegerSamplerType {
