@@ -5,7 +5,7 @@ import { ReactNode } from 'react';
 
 declare const magicLinkSchema: z.ZodObject<{
     email: z.ZodEmail;
-    name: z.ZodString;
+    name: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 declare const otpSchema: z.ZodObject<{
     email: z.ZodEmail;

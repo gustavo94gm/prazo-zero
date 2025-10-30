@@ -195,7 +195,7 @@ var createAuthClient = (options) => new AuthClient(options);
 var import_zod = require("zod");
 var magicLinkSchema = import_zod.z.object({
   email: import_zod.z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido"),
-  name: import_zod.z.string()
+  name: import_zod.z.string().optional()
 });
 var otpSchema = import_zod.z.object({
   email: import_zod.z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido"),
