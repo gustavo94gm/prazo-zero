@@ -88,7 +88,6 @@ const ensureSidebarLoaded = async (): Promise<any> => {
     const checkForApp = () => {
       const app = (window as any)[sidebarName];
       if (app) {
-        console.log(`${sidebarName} application is available on window`);
         resolve(app);
       } else {
         setTimeout(checkForApp, 100);
@@ -102,10 +101,6 @@ const ensureSidebarLoaded = async (): Promise<any> => {
         const cssLink = document.createElement('link');
         cssLink.rel = 'stylesheet';
         cssLink.href = cssUrl;
-        cssLink.onload = () =>
-          console.log(`${sidebarName} CSS loaded successfully`);
-        cssLink.onerror = () =>
-          console.error(`Failed to load ${sidebarName} CSS`);
         document.head.appendChild(cssLink);
       }
     }
@@ -118,13 +113,7 @@ const ensureSidebarLoaded = async (): Promise<any> => {
       script.type = 'module';
 
       script.onload = () => {
-        console.log(
-          `Script loaded for ${sidebarName}, waiting for app to be available on window`
-        );
         const timeout = setTimeout(() => {
-          console.error(
-            `Timeout waiting for ${sidebarName} application to load`
-          );
           reject(new Error(`Timeout waiting for ${sidebarName} application`));
         }, 10000);
 
@@ -146,8 +135,7 @@ const ensureSidebarLoaded = async (): Promise<any> => {
         checkForAppWithTimeout();
       };
 
-      script.onerror = (error) => {
-        console.error(`Error loading ${sidebarName} application:`, error);
+      script.onerror = () => {
         reject(new Error(`Error loading ${sidebarName} application`));
       };
 
@@ -161,15 +149,12 @@ const ensureSidebarLoaded = async (): Promise<any> => {
 const applications = constructApplications({
   routes,
   async loadApp({ name }) {
-    console.log(`Starting to load application: ${name}`);
-
     loadingApps.add(name);
     if (loadingApps.size === 1) {
       showLoader();
     }
 
     if (name === 'home') {
-      console.log('Waiting for sidebar to be loaded before loading home');
       await ensureSidebarLoaded();
     }
 
@@ -182,9 +167,6 @@ const applications = constructApplications({
             const cssLink = document.createElement('link');
             cssLink.rel = 'stylesheet';
             cssLink.href = cssUrl;
-            cssLink.onload = () =>
-              console.log(`${name} CSS loaded successfully`);
-            cssLink.onerror = () => console.error(`Failed to load ${name} CSS`);
             document.head.appendChild(cssLink);
           }
         }
@@ -199,18 +181,13 @@ const applications = constructApplications({
           script.type = 'module';
 
           script.onload = () => {
-            console.log(
-              `Script loaded for ${name}, waiting for app to be available on window`
-            );
             const timeout = setTimeout(() => {
-              console.error(`Timeout waiting for ${name} application to load`);
               reject(new Error(`Timeout waiting for ${name} application`));
             }, 10000);
 
             const checkForApp = () => {
               const app = (window as any)[name];
               if (app) {
-                console.log(`${name} application is now available on window`);
                 clearTimeout(timeout);
                 loadingApps.delete(name);
                 if (loadingApps.size === 0) {
@@ -224,8 +201,7 @@ const applications = constructApplications({
             checkForApp();
           };
 
-          script.onerror = (error) => {
-            console.error(`Error loading ${name} application:`, error);
+          script.onerror = () => {
             loadingApps.delete(name);
             if (loadingApps.size === 0) {
               hideLoader();
@@ -236,14 +212,12 @@ const applications = constructApplications({
           document.head.appendChild(script);
         } else {
           const timeout = setTimeout(() => {
-            console.error(`Timeout waiting for ${name} application to load`);
             reject(new Error(`Timeout waiting for ${name} application`));
           }, 10000);
 
           const checkForApp = () => {
             const app = (window as any)[name];
             if (app) {
-              console.log(`${name} application is now available on window`);
               clearTimeout(timeout);
               loadingApps.delete(name);
               if (loadingApps.size === 0) {
@@ -270,48 +244,14 @@ const applications = constructApplications({
 const layout = constructLayoutEngine({ routes, applications });
 
 applications.forEach((application) => {
-  console.log(`Registering application: ${application.name}`);
   registerApplication(application);
 });
 
 setupRouteGuard();
 
-console.log('Activating layout engine');
 layout.activate();
 
-console.log('Starting single-spa');
 start();
-
-window.addEventListener('single-spa:routing-event', () => {
-  console.log('Routing event triggered');
-  console.log('Current route:', window.location.hash);
-  console.log('Current pathname:', window.location.pathname);
-  console.log('Current URL:', window.location.href);
-
-  console.log(
-    'Content area exists:',
-    !!document.getElementById('content-area')
-  );
-  console.log(
-    'Home app mount point exists:',
-    !!document.querySelector('[name="home"]') ||
-      !!document.querySelector('div[data-single-spa-container="home"]')
-  );
-  console.log(
-    'Sidebar app mount point exists:',
-    !!document.querySelector('[name="sidebar"]') ||
-      !!document.querySelector('div[data-single-spa-container="sidebar"]')
-  );
-
-  const contentArea = document.getElementById('content-area');
-  if (contentArea) {
-    console.log('Content area innerHTML:', contentArea.innerHTML);
-    console.log('Content area children count:', contentArea.children.length);
-  }
-});
-
-console.log('Routes constructed:', routes);
-console.log('Applications constructed:', applications);
 
 function updateContentAreaPosition() {
   let sidebarElement = document.querySelector(
@@ -327,7 +267,6 @@ function updateContentAreaPosition() {
 
   if (sidebarElement) {
     const state = sidebarElement.getAttribute('data-state');
-    console.log(`Found sidebar element, data-state: ${state}`);
 
     let width;
     if (state === 'collapsed') {
@@ -335,7 +274,6 @@ function updateContentAreaPosition() {
     } else if (state === 'expanded') {
       width = '256px';
     } else {
-      console.log('State is null, trying to determine from class or default');
       const sidebarRect = sidebarElement.getBoundingClientRect();
       if (sidebarRect.width < 100) {
         width = '64px';
@@ -345,12 +283,8 @@ function updateContentAreaPosition() {
     }
 
     document.documentElement.style.setProperty('--sidebar-width', width);
-    console.log(
-      `Updated --sidebar-width CSS variable to: ${width} (state: ${state})`
-    );
   } else {
     document.documentElement.style.setProperty('--sidebar-width', '256px');
-    console.log(`Sidebar not found, defaulting --sidebar-width to 256px`);
   }
 }
 
