@@ -33,7 +33,7 @@ func NewAuthService(userRepo ports.UserRepository, tokenRepo ports.AuthTokenRepo
 	}
 }
 
-func (s *AuthServiceImpl) GenerateMagicLink(ctx context.Context, email string) error {
+func (s *AuthServiceImpl) GenerateMagicLink(ctx context.Context, email, name string) error {
 	ctx, span := s.tracer.Start(ctx, "AuthService.GenerateMagicLink")
 	defer span.End()
 
@@ -51,6 +51,7 @@ func (s *AuthServiceImpl) GenerateMagicLink(ctx context.Context, email string) e
 
 	authToken := &domain.AuthToken{
 		Email:     email,
+		Name:      name,
 		Token:     hashedToken,
 		LookupKey: lookupKey,
 		Type:      "magic_link",
@@ -84,7 +85,7 @@ func (s *AuthServiceImpl) VerifyMagicLink(ctx context.Context, token string) (*d
 		return nil, fmt.Errorf("failed to mark token as used: %w", err)
 	}
 
-	user, err := s.findOrCreateUser(ctx, authToken.Email, "", "", "magic_link", "")
+	user, err := s.findOrCreateUser(ctx, authToken.Email, authToken.Name, "", "magic_link", "")
 	if err != nil {
 		return nil, fmt.Errorf("failed to find or create user: %w", err)
 	}
@@ -92,7 +93,7 @@ func (s *AuthServiceImpl) VerifyMagicLink(ctx context.Context, token string) (*d
 	return user, nil
 }
 
-func (s *AuthServiceImpl) GenerateOTP(ctx context.Context, email string) error {
+func (s *AuthServiceImpl) GenerateOTP(ctx context.Context, email, name string) error {
 	ctx, span := s.tracer.Start(ctx, "AuthService.GenerateOTP")
 	defer span.End()
 
@@ -110,6 +111,7 @@ func (s *AuthServiceImpl) GenerateOTP(ctx context.Context, email string) error {
 
 	authToken := &domain.AuthToken{
 		Email:     email,
+		Name:      name,
 		Token:     hashedOTP,
 		LookupKey: lookupKey,
 		Type:      "otp",
@@ -146,7 +148,7 @@ func (s *AuthServiceImpl) VerifyOTP(ctx context.Context, email, otp string) (*do
 		return nil, fmt.Errorf("failed to mark token as used: %w", err)
 	}
 
-	user, err := s.findOrCreateUser(ctx, email, "", "", "otp", "")
+	user, err := s.findOrCreateUser(ctx, email, authToken.Name, "", "otp", "")
 	if err != nil {
 		return nil, fmt.Errorf("failed to find or create user: %w", err)
 	}

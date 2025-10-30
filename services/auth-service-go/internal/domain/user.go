@@ -24,6 +24,7 @@ func (User) TableName() string {
 type AuthToken struct {
 	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()"`
 	Email     string    `gorm:"size:255;not null"`
+	Name      string    `gorm:"size:255"`
 	Token     string    `gorm:"size:255;not null"`
 	LookupKey string    `gorm:"size:255;uniqueIndex;not null"`
 	Type      string    `gorm:"size:50;not null"`

@@ -27,6 +27,7 @@ func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService) 
 
 type MagicLinkRequest struct {
 	Email string `json:"email" binding:"required,email"`
+	Name  string `json:"name"`
 }
 
 type CheckEmailRequest struct {
@@ -56,7 +57,7 @@ func (h *AuthHandler) GenerateMagicLink(c *gin.Context) {
 		return
 	}
 
-	if err := h.authService.GenerateMagicLink(c.Request.Context(), req.Email); err != nil {
+	if err := h.authService.GenerateMagicLink(c.Request.Context(), req.Email, req.Name); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -145,6 +146,7 @@ func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 
 type OTPRequest struct {
 	Email string `json:"email" binding:"required,email"`
+	Name  string `json:"name"`
 }
 
 func (h *AuthHandler) GenerateOTP(c *gin.Context) {
@@ -154,7 +156,7 @@ func (h *AuthHandler) GenerateOTP(c *gin.Context) {
 		return
 	}
 
-	if err := h.authService.GenerateOTP(c.Request.Context(), req.Email); err != nil {
+	if err := h.authService.GenerateOTP(c.Request.Context(), req.Email, req.Name); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

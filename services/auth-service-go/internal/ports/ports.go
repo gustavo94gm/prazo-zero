@@ -28,9 +28,9 @@ type RefreshTokenRepository interface {
 }
 
 type AuthService interface {
-	GenerateMagicLink(ctx context.Context, email string) error
+	GenerateMagicLink(ctx context.Context, email, name string) error
 	VerifyMagicLink(ctx context.Context, token string) (*domain.User, error)
-	GenerateOTP(ctx context.Context, email string) error
+	GenerateOTP(ctx context.Context, email, name string) error
 	VerifyOTP(ctx context.Context, email, otp string) (*domain.User, error)
 	CheckUserByEmail(ctx context.Context, email string) (bool, error)
 }
