@@ -97,6 +97,13 @@ export class AuthClient {
     });
   }
 
+  async signUp(data: { email: string; name: string }): Promise<void> {
+    await this.request('/api/v1/auth/magic-link', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
   async verifyMagicLink(token: string): Promise<void> {
     const response = await this.request<{
       access_token: string;

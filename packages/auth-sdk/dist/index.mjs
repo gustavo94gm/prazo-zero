@@ -110,6 +110,12 @@ var AuthClient = class {
       body: JSON.stringify(data)
     });
   }
+  async signUp(data) {
+    await this.request("/api/v1/auth/magic-link", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  }
   async verifyMagicLink(token) {
     const response = await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
       method: "GET"
@@ -153,7 +159,8 @@ var createAuthClient = (options) => new AuthClient(options);
 // src/core/types.ts
 import { z } from "zod";
 var magicLinkSchema = z.object({
-  email: z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido")
+  email: z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido"),
+  name: z.string()
 });
 var otpSchema = z.object({
   email: z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido"),

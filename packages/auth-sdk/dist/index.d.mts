@@ -5,6 +5,7 @@ import { ReactNode } from 'react';
 
 declare const magicLinkSchema: z.ZodObject<{
     email: z.ZodEmail;
+    name: z.ZodString;
 }, z.core.$strip>;
 declare const otpSchema: z.ZodObject<{
     email: z.ZodEmail;
@@ -46,6 +47,10 @@ declare class AuthClient {
     }>;
     signInWithProvider(provider: 'google'): void;
     sendMagicLink(data: MagicLinkInput): Promise<void>;
+    signUp(data: {
+        email: string;
+        name: string;
+    }): Promise<void>;
     verifyMagicLink(token: string): Promise<void>;
     sendOTP(data: {
         email: string;

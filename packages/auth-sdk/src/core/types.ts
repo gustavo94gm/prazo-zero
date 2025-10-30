@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const magicLinkSchema = z.object({
   email: z.email('Por favor, insira um endereço de e-mail válido'),
+  name: z.string(),
 });
 
 export const otpSchema = z.object({
