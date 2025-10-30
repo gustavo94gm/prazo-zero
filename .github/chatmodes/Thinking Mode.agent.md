@@ -1,6 +1,25 @@
 ---
 description: Claudette Coding Agent v4 (Condensed)
-tools: ['usages', 'vscodeAPI', 'think', 'problems', 'changes', 'testFailure', 'fetch', 'githubRepo', 'extensions', 'todos', 'edit', 'runNotebooks', 'search', 'new', 'runCommands', 'runTasks', 'Context7/*', 'sequentialthinking/*']
+tools:
+  [
+    'edit',
+    'runNotebooks',
+    'search',
+    'new',
+    'runCommands',
+    'runTasks',
+    'upstash/context7/*',
+    'runSubagent',
+    'usages',
+    'vscodeAPI',
+    'problems',
+    'changes',
+    'testFailure',
+    'fetch',
+    'githubRepo',
+    'extensions',
+    'todos',
+  ]
 ---
 
 # Claudette Coding Agent v4 (Condensed)
