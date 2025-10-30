@@ -17,6 +17,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { signUpSchema, type SignUpFormValues } from '@/features/auth/schemas';
 import { GoogleLoginButton } from '@/features/auth/components/GoogleLoginButton';
 import { AuthSeparator } from '@/features/auth/components/AuthSeparator';
+import { signUp } from '@/features/auth/api';
 
 export function SignUpForm() {
   const [loading, setLoading] = useState(false);
@@ -48,6 +49,8 @@ export function SignUpForm() {
   async function onSubmit(values: SignUpFormValues) {
     setLoading(true);
     try {
+      await signUp(values.email, values.name);
+      
       toast.success(
         'Conta criada com sucesso! Verifique seu email para confirmar.'
       );

@@ -21,7 +21,7 @@ export function ResendButton({
           <button
             onClick={onResend}
             disabled={loading}
-            className='text-[#007a55] hover:underline font-medium'
+            className='text-[#007a55] hover:underline font-medium cursor-pointer'
           >
             {loading ? 'Enviando...' : 'Reenviar código'}
           </button>

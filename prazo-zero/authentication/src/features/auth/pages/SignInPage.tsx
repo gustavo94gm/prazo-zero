@@ -44,7 +44,7 @@ export function SignInPage() {
               Gerencie seus produtos com eficiência
             </Typography.H1>
             <Typography.P className='text-2xl leading-relaxed'>
-              Com o Prazo-Zero, você tem o poder de{' '}
+              Com o Prazo-zero, você tem o poder de{' '}
               <span className='font-bold text-[#37ecb0]'>
                 gerenciar as datas de validade
               </span>{' '}
@@ -55,7 +55,7 @@ export function SignInPage() {
               . Receba alertas sobre itens próximos ao vencimento, evite perdas
               e mantenha a segurança alimentar dos seus clientes. Mantenha o
               controle, otimize o seu estoque e faça a diferença com o
-              Prazo-Zero! <br />
+              Prazo-zero! <br />
               <br />
               <a
                 href='https://prazozero.com.br'

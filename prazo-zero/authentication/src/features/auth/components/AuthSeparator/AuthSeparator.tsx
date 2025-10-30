@@ -11,7 +11,7 @@ export function AuthSeparator({ text = 'Ou faça login' }: AuthSeparatorProps) {
         <Separator className='w-full' />
       </div>
       <div className='relative flex justify-center text-xs uppercase'>
-        <span className='bg-white/90 px-2 text-muted-foreground'>{text}</span>
+        <span className='px-2 text-muted-foreground'>{text}</span>
       </div>
     </div>
   );
