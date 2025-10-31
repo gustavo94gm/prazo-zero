@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"time"
 
@@ -96,4 +97,26 @@ func LoadConfig(path string) (config Config, err error) {
 	}
 	
 	return config, nil
+}
+
+func (c *Config) Validate() error {
+	if c.JWTSecret == "" {
+		return fmt.Errorf("JWT_SECRET is required")
+	}
+	if len(c.JWTSecret) < 32 {
+		return fmt.Errorf("JWT_SECRET must be at least 32 characters")
+	}
+	if c.DBSource == "" {
+		return fmt.Errorf("DB_SOURCE is required")
+	}
+	if c.AccessTokenTTL == 0 {
+		return fmt.Errorf("JWT_ACCESS_TOKEN_TTL is required")
+	}
+	if c.RefreshTokenTTL == 0 {
+		return fmt.Errorf("JWT_REFRESH_TOKEN_TTL is required")
+	}
+	if c.Port == "" {
+		return fmt.Errorf("PORT is required")
+	}
+	return nil
 }

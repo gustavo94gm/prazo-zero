@@ -23,6 +23,10 @@ func main() {
 		log.Fatalf("could not load config: %v", err)
 	}
 
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("invalid configuration: %v", err)
+	}
+
 	tp, err := telemetry.InitTracer(&cfg)
 	if err != nil {
 		log.Fatalf("could not initialize tracer: %v", err)
@@ -33,7 +37,7 @@ func main() {
 		}
 	}()
 
-	log.Printf("Auth Service - Usando JWT Secret: %s", cfg.JWTSecret)
+	log.Printf("Auth Service - JWT authentication configured (secret length: %d chars)", len(cfg.JWTSecret))
 
 	logger, _ := zap.NewProduction()
 	defer logger.Sync()
