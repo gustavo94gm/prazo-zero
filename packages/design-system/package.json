@@ -23,7 +23,7 @@
   ],
   "scripts": {
     "build": "tsup && pnpm build:css",
-    "build:css": "cp index.css dist/index.css",
+    "build:css": "cp src/styles/globals.css dist/index.css",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "format": "prettier --write 'src/**/*.{ts,tsx}'",
