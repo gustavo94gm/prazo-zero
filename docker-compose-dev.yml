@@ -302,6 +302,27 @@ services:
       - 'traefik.http.routers.team-dev.rule=Host(`team.prazo-zero.localhost`)'
       - 'traefik.http.services.team-dev.loadbalancer.server.port=4005'
 
+  donations:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/donations/Dockerfile.dev
+    container_name: prazo-zero-donations
+    ports:
+      - '4006:4006'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./prazo-zero/donations:/app
+      - /app/dist
+    restart: unless-stopped
+    command: ['pnpm', 'dev']
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.donations-dev.rule=Host(`donations.prazo-zero.localhost`)'
+      - 'traefik.http.services.donations-dev.loadbalancer.server.port=4006'
+
 networks:
   prazo-zero-network:
     driver: bridge

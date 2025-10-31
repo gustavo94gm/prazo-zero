@@ -25,6 +25,12 @@ export const singleSpaLayout = `
             <application name="team"></application>
           </div>
       </route>
+      <route path="/donations" exact>
+        <application name="sidebar"></application>
+          <div id="content-area">
+            <application name="donations"></application>
+          </div>
+      </route>
       <route path="/sign-in" exact>
         <div id="content-area" class="fullscreen-content">
           <application name="authentication"></application>
