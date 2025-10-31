@@ -12,7 +12,13 @@ export function ResendButton({
   loading,
 }: ResendButtonProps) {
   return (
-    <div className='text-center'>
+    <div className='text-center w-[87%]'>
+      <div className='bg-blue-50 border border-blue-200 rounded-lg p-4 text-left'>
+        <Typography.P className='text-sm text-blue-800'>
+          <strong>Dica:</strong> Verifique também sua pasta de spam caso não
+          encontre o email.
+        </Typography.P>
+      </div>
       <Typography.P className='text-sm text-gray-600'>
         Não recebeu o código?{' '}
         {countdown > 0 ? (

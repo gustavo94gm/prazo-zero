@@ -1,5 +1,5 @@
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { LuShield, LuLoader, LuArrowLeft } from 'react-icons/lu';
 import * as Typography from '@/components/Typography';
@@ -26,6 +26,12 @@ export function VerifyOTPPage() {
   const { countdown, resetCountdown } = useCountdown(0);
 
   const email = searchParams.get('email') || '';
+
+  useEffect(() => {
+    if (validateOTP(otp) && !loading && status === 'input') {
+      handleVerifyOTP();
+    }
+  }, [otp]);
 
   const handleVerifyOTP = async () => {
     if (!validateOTP(otp)) {
@@ -99,7 +105,7 @@ export function VerifyOTPPage() {
           </Typography.P>
         </div>
 
-        <div className='space-y-6'>
+        <div className='space-y-6 flex flex-col items-center'>
           <OTPInput otp={otp} setOTP={setOTP} disabled={loading} />
 
           <OTPErrorDisplay show={status === 'error'} />
