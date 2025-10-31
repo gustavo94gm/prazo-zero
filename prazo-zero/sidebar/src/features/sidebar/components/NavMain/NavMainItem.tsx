@@ -5,7 +5,6 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import {
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -32,49 +31,61 @@ export function NavMainItem({ item }: NavMainItemProps) {
   };
 
   return (
-    <Collapsible key={item.title} asChild defaultOpen={item.isActive}>
+    <Collapsible
+      key={item.title}
+      asChild
+      defaultOpen={item.isActive}
+      className='group/collapsible'
+    >
       <SidebarMenuItem>
-        <SidebarMenuButton asChild tooltip={item.title}>
-          <a href={item.url} onClick={(e) => handleClick(e, item.url)}>
-            <item.icon />
-            <span>{item.title}</span>
-            {item.badge && (
-              <Badge variant='em_breve' className='ml-auto'>
-                {item.badge}
-              </Badge>
-            )}
-          </a>
-        </SidebarMenuButton>
         {item.items?.length ? (
-          <>
-            <CollapsibleTrigger asChild>
-              <SidebarMenuAction className='data-[state=open]:rotate-90'>
-                <ChevronRight />
-                <span className='sr-only'>Toggle</span>
-              </SidebarMenuAction>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarMenuSub>
-                {item.items?.map((subItem) => (
-                  <SidebarMenuSubItem key={subItem.title}>
-                    <SidebarMenuSubButton asChild>
-                      <a
-                        href={subItem.url}
-                        onClick={(e) => handleClick(e, subItem.url)}
-                      >
-                        <span>{subItem.title}</span>
-                        {subItem.badge && (
-                          <Badge variant='em_breve' className='ml-auto'>
-                            {subItem.badge}
-                          </Badge>
-                        )}
-                      </a>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                ))}
-              </SidebarMenuSub>
-            </CollapsibleContent>
-          </>
+          <CollapsibleTrigger asChild>
+            <SidebarMenuButton tooltip={item.title}>
+              <item.icon />
+              <span>{item.title}</span>
+              {item.badge && (
+                <Badge variant='em_breve' className='ml-auto'>
+                  {item.badge}
+                </Badge>
+              )}
+              <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
+            </SidebarMenuButton>
+          </CollapsibleTrigger>
+        ) : (
+          <SidebarMenuButton asChild tooltip={item.title}>
+            <a href={item.url} onClick={(e) => handleClick(e, item.url)}>
+              <item.icon />
+              <span>{item.title}</span>
+              {item.badge && (
+                <Badge variant='em_breve' className='ml-auto'>
+                  {item.badge}
+                </Badge>
+              )}
+            </a>
+          </SidebarMenuButton>
+        )}
+        {item.items?.length ? (
+          <CollapsibleContent>
+            <SidebarMenuSub>
+              {item.items?.map((subItem) => (
+                <SidebarMenuSubItem key={subItem.title}>
+                  <SidebarMenuSubButton asChild>
+                    <a
+                      href={subItem.url}
+                      onClick={(e) => handleClick(e, subItem.url)}
+                    >
+                      <span>{subItem.title}</span>
+                      {subItem.badge && (
+                        <Badge variant='em_breve' className='ml-auto'>
+                          {subItem.badge}
+                        </Badge>
+                      )}
+                    </a>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              ))}
+            </SidebarMenuSub>
+          </CollapsibleContent>
         ) : null}
       </SidebarMenuItem>
     </Collapsible>
