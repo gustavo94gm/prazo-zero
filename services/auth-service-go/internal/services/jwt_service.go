@@ -10,6 +10,7 @@ import (
 	"auth-service-go/internal/config"
 	"auth-service-go/internal/domain"
 	"auth-service-go/internal/ports"
+	apperrors "auth-service-go/pkg/errors"
 
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -87,24 +88,24 @@ func (s *JWTService) ValidateToken(tokenString string) (*domain.User, error) {
 	})
 
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %v", apperrors.ErrInvalidToken, err)
 	}
 
 	if claims, ok := token.Claims.(*CustomClaims); ok && token.Valid {
 		user, err := s.userRepo.FindUserByEmail(context.Background(), claims.Email)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%w: %v", apperrors.ErrUserNotFound, err)
 		}
 		return user, nil
 	}
 
-	return nil, err
+	return nil, apperrors.ErrInvalidToken
 }
 
 func (s *JWTService) RefreshToken(refreshToken string) (accessToken, newRefreshToken string, err error) {
 	tokenRecord, err := s.refreshTokenRepo.FindRefreshTokenByToken(context.Background(), refreshToken)
 	if err != nil {
-		return "", "", fmt.Errorf("invalid refresh token: %w", err)
+		return "", "", fmt.Errorf("%w: %v", apperrors.ErrInvalidRefreshToken, err)
 	}
 
 	if err := s.refreshTokenRepo.MarkRefreshTokenAsUsed(context.Background(), tokenRecord); err != nil {
@@ -113,11 +114,11 @@ func (s *JWTService) RefreshToken(refreshToken string) (accessToken, newRefreshT
 
 	user, err := s.userRepo.FindUserByID(context.Background(), tokenRecord.UserID.String())
 	if err != nil {
-		return "", "", fmt.Errorf("failed to find user: %w", err)
+		return "", "", fmt.Errorf("%w: %v", apperrors.ErrUserNotFound, err)
 	}
 
 	if user == nil {
-		return "", "", fmt.Errorf("user not found")
+		return "", "", apperrors.ErrUserNotFound
 	}
 
 	return s.GenerateTokenPair(user)

@@ -8,6 +8,7 @@ import (
 
 	"auth-service-go/internal/domain"
 	"auth-service-go/internal/services"
+	apperrors "auth-service-go/pkg/errors"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -75,7 +76,13 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 
 		user, err := jwtService.ValidateToken(tokenString)
 		if err != nil {
-			c.AbortWithStatusJSON(401, gin.H{"error": "Invalid token"})
+			if errors.Is(err, apperrors.ErrInvalidToken) {
+				c.AbortWithStatusJSON(401, gin.H{"error": "invalid authentication token"})
+			} else if errors.Is(err, apperrors.ErrTokenExpired) {
+				c.AbortWithStatusJSON(401, gin.H{"error": "token has expired"})
+			} else {
+				c.AbortWithStatusJSON(401, gin.H{"error": "authentication failed"})
+			}
 			return
 		}
 

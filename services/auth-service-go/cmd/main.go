@@ -69,7 +69,7 @@ func main() {
 	authService := services.NewAuthService(userRepo, tokenRepo, emailService)
 	oauthService := services.NewGoogleOAuthService(cfg, userRepo)
 
-	authHandler := handlers.NewAuthHandler(authService, jwtService, &cfg)
+	authHandler := handlers.NewAuthHandler(authService, jwtService, &cfg, logger)
 	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService)
 	sessionHandler := handlers.NewSessionHandler(userRepo, jwtService)
 

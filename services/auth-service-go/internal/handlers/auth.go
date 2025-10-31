@@ -12,19 +12,22 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"go.uber.org/zap"
 )
 
 type AuthHandler struct {
-	authService ports.AuthService
-	jwtService  ports.JWTService
-	cfg         *config.Config
+	authService  ports.AuthService
+	jwtService   ports.JWTService
+	cfg          *config.Config
+	errorHandler *ErrorHandler
 }
 
-func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config) *AuthHandler {
+func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config, logger *zap.Logger) *AuthHandler {
 	return &AuthHandler{
-		authService: authService,
-		jwtService:  jwtService,
-		cfg:         cfg,
+		authService:  authService,
+		jwtService:   jwtService,
+		cfg:          cfg,
+		errorHandler: NewErrorHandler(logger),
 	}
 }
 
@@ -40,13 +43,13 @@ type CheckEmailRequest struct {
 func (h *AuthHandler) CheckEmail(c *gin.Context) {
 	var req CheckEmailRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	exists, err := h.authService.CheckUserByEmail(c.Request.Context(), req.Email)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to check email"})
+		h.errorHandler.HandleError(c, err, "check_email")
 		return
 	}
 
@@ -56,12 +59,12 @@ func (h *AuthHandler) CheckEmail(c *gin.Context) {
 func (h *AuthHandler) GenerateMagicLink(c *gin.Context) {
 	var req MagicLinkRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	if err := h.authService.GenerateMagicLink(c.Request.Context(), req.Email, req.Name); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		h.errorHandler.HandleError(c, err, "generate_magic_link")
 		return
 	}
 
@@ -136,7 +139,7 @@ func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 
 	user, err := h.authService.VerifyMagicLink(c.Request.Context(), token)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		h.errorHandler.HandleError(c, err, "verify_magic_link")
 		return
 	}
 
@@ -201,12 +204,12 @@ type OTPRequest struct {
 func (h *AuthHandler) GenerateOTP(c *gin.Context) {
 	var req OTPRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	if err := h.authService.GenerateOTP(c.Request.Context(), req.Email, req.Name); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		h.errorHandler.HandleError(c, err, "generate_otp")
 		return
 	}
 
@@ -221,13 +224,13 @@ type VerifyOTPRequest struct {
 func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 	var req VerifyOTPRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	user, err := h.authService.VerifyOTP(c.Request.Context(), req.Email, req.OTP)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		h.errorHandler.HandleError(c, err, "verify_otp")
 		return
 	}
 
@@ -247,19 +250,19 @@ type RefreshTokenRequest struct {
 func (h *AuthHandler) RefreshToken(c *gin.Context) {
 	var req RefreshTokenRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	accessToken, newRefreshToken, err := h.jwtService.RefreshToken(req.RefreshToken)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		h.errorHandler.HandleError(c, err, "refresh_token")
 		return
 	}
 
 	user, err := h.jwtService.ValidateToken(accessToken)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to validate access token"})
+		h.errorHandler.HandleError(c, err, "validate_access_token")
 		return
 	}
 

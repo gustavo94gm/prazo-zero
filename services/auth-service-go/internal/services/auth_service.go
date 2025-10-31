@@ -11,6 +11,7 @@ import (
 
 	"auth-service-go/internal/domain"
 	"auth-service-go/internal/ports"
+	apperrors "auth-service-go/pkg/errors"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/trace"
@@ -74,11 +75,11 @@ func (s *AuthServiceImpl) VerifyMagicLink(ctx context.Context, token string) (*d
 
 	authToken, err := s.tokenRepo.FindAuthTokenByLookupKey(ctx, lookupKey)
 	if err != nil {
-		return nil, fmt.Errorf("invalid or expired magic link: %w", err)
+		return nil, fmt.Errorf("%w: %v", apperrors.ErrInvalidMagicLink, err)
 	}
 
 	if !checkTokenHash(token, authToken.Token) {
-		return nil, fmt.Errorf("invalid magic link token")
+		return nil, apperrors.ErrInvalidMagicLink
 	}
 
 	if err := s.tokenRepo.MarkAuthTokenAsUsed(ctx, authToken); err != nil {
@@ -133,15 +134,15 @@ func (s *AuthServiceImpl) VerifyOTP(ctx context.Context, email, otp string) (*do
 
 	authToken, err := s.tokenRepo.FindAuthTokenByLookupKey(ctx, lookupKey)
 	if err != nil {
-		return nil, fmt.Errorf("invalid or expired OTP: %w", err)
+		return nil, fmt.Errorf("%w: %v", apperrors.ErrInvalidOTP, err)
 	}
 
 	if authToken.Email != email {
-		return nil, fmt.Errorf("OTP does not match email")
+		return nil, apperrors.ErrInvalidOTP
 	}
 
 	if !checkTokenHash(otp, authToken.Token) {
-		return nil, fmt.Errorf("invalid OTP")
+		return nil, apperrors.ErrInvalidOTP
 	}
 
 	if err := s.tokenRepo.MarkAuthTokenAsUsed(ctx, authToken); err != nil {
