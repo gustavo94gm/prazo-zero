@@ -1,7 +1,13 @@
 package main
 
 import (
+	"context"
 	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"auth-service-go/internal/config"
 	"auth-service-go/internal/database"
@@ -10,7 +16,6 @@ import (
 	"auth-service-go/internal/repositories"
 	"auth-service-go/internal/services"
 	"auth-service-go/internal/telemetry"
-	"context"
 
 	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
@@ -105,8 +110,47 @@ func main() {
 		session.PUT("/preferences", sessionHandler.UpdatePreferences)
 	}
 
-	logger.Info("Starting server on port " + cfg.Port)
-	if err := r.Run(":" + cfg.Port); err != nil {
-		logger.Fatal("failed to start server", zap.Error(err))
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+		syscall.SIGINT,
+	)
+	defer stop()
+
+	srv := &http.Server{
+		Addr:         ":" + cfg.Port,
+		Handler:      r,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
 	}
+
+	go func() {
+		logger.Info("Starting server", zap.String("port", cfg.Port))
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logger.Fatal("server failed to start", zap.Error(err))
+		}
+	}()
+
+	<-ctx.Done()
+	logger.Info("Shutdown signal received, starting graceful shutdown...")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		logger.Error("Server forced to shutdown", zap.Error(err))
+	}
+
+	sqlDB, err := db.DB()
+	if err == nil {
+		if err := sqlDB.Close(); err != nil {
+			logger.Error("Error closing database", zap.Error(err))
+		} else {
+			logger.Info("Database connection closed successfully")
+		}
+	}
+
+	logger.Info("Server stopped gracefully")
 }
