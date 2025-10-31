@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"auth-service-go/internal/config"
+	"auth-service-go/internal/domain"
 	"auth-service-go/internal/ports"
 
 	"github.com/gin-gonic/gin"
@@ -16,12 +17,14 @@ import (
 type AuthHandler struct {
 	authService ports.AuthService
 	jwtService  ports.JWTService
+	cfg         *config.Config
 }
 
-func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService) *AuthHandler {
+func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config) *AuthHandler {
 	return &AuthHandler{
 		authService: authService,
 		jwtService:  jwtService,
+		cfg:         cfg,
 	}
 }
 
@@ -76,6 +79,52 @@ type SessionData struct {
 	ExpiresAt   int64  `json:"expiresAt"` // Unix timestamp
 	IssuedAt    int64  `json:"issuedAt"`  // Unix timestamp
 	SessionID   string `json:"sessionId"`
+}
+
+func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User, accessToken, refreshToken string) {
+	sessionData := SessionData{
+		UserID:      user.ID.String(),
+		Email:       user.Email,
+		Role:        "user",
+		FirstName:   user.Name,
+		LastName:    "",
+		AccessToken: accessToken,
+		ExpiresAt:   time.Now().Add(24 * time.Hour).Unix(),
+		IssuedAt:    time.Now().Unix(),
+		SessionID:   uuid.New().String(),
+	}
+
+	sessionJSON, err := json.Marshal(sessionData)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to serialize session data"})
+		return
+	}
+
+	serializedSession := base64.StdEncoding.EncodeToString(sessionJSON)
+
+	isSecure := h.isSecureConnection()
+
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "auth-session",
+		Value:    serializedSession,
+		MaxAge:   3600 * 24,
+		Path:     "/",
+		Domain:   "",
+		Secure:   isSecure,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+
+	c.JSON(http.StatusOK, gin.H{
+		"access_token":  accessToken,
+		"refresh_token": refreshToken,
+		"expires_in":    3600 * 24,
+		"session_data":  sessionData,
+	})
+}
+
+func (h *AuthHandler) isSecureConnection() bool {
+	return h.cfg.AppURL != "" && len(h.cfg.AppURL) >= 5 && h.cfg.AppURL[:5] == "https"
 }
 
 func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
@@ -188,51 +237,7 @@ func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 		return
 	}
 
-	sessionData := SessionData{
-		UserID:      user.ID.String(),
-		Email:       user.Email,
-		Role:        "user",
-		FirstName:   user.Name,
-		LastName:    "",
-		AccessToken: accessToken,
-		ExpiresAt:   time.Now().Add(24 * time.Hour).Unix(),
-		IssuedAt:    time.Now().Unix(),
-		SessionID:   uuid.New().String(),
-	}
-
-	sessionJSON, err := json.Marshal(sessionData)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to serialize session data"})
-		return
-	}
-	
-	serializedSession := base64.StdEncoding.EncodeToString(sessionJSON)
-
-	isSecure := false
-	if cfg, err := config.LoadConfig("."); err == nil {
-		appURL := cfg.AppURL
-		if appURL != "" && len(appURL) >= 5 && appURL[:5] == "https" {
-			isSecure = true
-		}
-	}
-	
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "auth-session",
-		Value:    serializedSession,
-		MaxAge:   3600 * 24, // 24 hours
-		Path:     "/",
-		Domain:   "",
-		Secure:   isSecure,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
-
-	c.JSON(http.StatusOK, gin.H{
-		"access_token":  accessToken,
-		"refresh_token": refreshToken,
-		"expires_in":    3600 * 24,
-		"session_data":  sessionData,
-	})
+	h.setAuthCookieAndResponse(c, user, accessToken, refreshToken)
 }
 
 type RefreshTokenRequest struct {
@@ -258,49 +263,5 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 		return
 	}
 
-	sessionData := SessionData{
-		UserID:      user.ID.String(),
-		Email:       user.Email,
-		Role:        "user",
-		FirstName:   user.Name,
-		LastName:    "",
-		AccessToken: accessToken,
-		ExpiresAt:   time.Now().Add(24 * time.Hour).Unix(),
-		IssuedAt:    time.Now().Unix(),
-		SessionID:   uuid.New().String(),
-	}
-
-	sessionJSON, err := json.Marshal(sessionData)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to serialize session data"})
-		return
-	}
-	
-	serializedSession := base64.StdEncoding.EncodeToString(sessionJSON)
-
-	isSecure := false
-	if cfg, err := config.LoadConfig("."); err == nil {
-		appURL := cfg.AppURL
-		if appURL != "" && len(appURL) >= 5 && appURL[:5] == "https" {
-			isSecure = true
-		}
-	}
-	
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "auth-session",
-		Value:    serializedSession,
-		MaxAge:   3600 * 24, // 24 hours
-		Path:     "/",
-		Domain:   "",
-		Secure:   isSecure,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
-
-	c.JSON(http.StatusOK, gin.H{
-		"access_token":  accessToken,
-		"refresh_token": newRefreshToken,
-		"expires_in":    3600 * 24,
-		"session_data":  sessionData,
-	})
+	h.setAuthCookieAndResponse(c, user, accessToken, newRefreshToken)
 }
