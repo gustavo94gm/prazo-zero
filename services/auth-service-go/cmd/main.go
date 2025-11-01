@@ -34,22 +34,24 @@ func main() {
 		log.Fatalf("invalid configuration: %v", err)
 	}
 
-	tp, err := telemetry.InitTracer(&cfg)
-	if err != nil {
-		log.Fatalf("could not initialize tracer: %v", err)
-	}
-	defer func() {
-		if err := tp.Shutdown(context.Background()); err != nil {
-			log.Printf("Error shutting down tracer provider: %v", err)
-		}
-	}()
-
-	log.Printf("Auth Service - JWT authentication configured (secret length: %d chars)", len(cfg.JWTSecret))
-
 	logger, _ := zap.NewProduction()
 	defer logger.Sync()
 
-	db, err := database.NewClient(cfg)
+	tp, err := telemetry.InitTracer(&cfg, logger)
+	if err != nil {
+		logger.Fatal("could not initialize tracer", zap.Error(err))
+	}
+	defer func() {
+		if err := tp.Shutdown(context.Background()); err != nil {
+			logger.Error("error shutting down tracer provider", zap.Error(err))
+		}
+	}()
+
+	logger.Info("JWT authentication configured",
+		zap.Int("secret_length", len(cfg.JWTSecret)),
+	)
+
+	db, err := database.NewClient(cfg, logger)
 	if err != nil {
 		logger.Fatal("could not connect to database", zap.Error(err))
 	}
@@ -60,11 +62,11 @@ func main() {
 
 	var emailService services.EmailService
 	if cfg.ResendAPIKey != "" {
-		emailService = services.NewResendEmailService(cfg)
-		logger.Info("Using Resend email service for production email sending")
+		emailService = services.NewResendEmailService(cfg, logger)
+		logger.Info("using Resend email service for production email sending")
 	} else {
-		emailService = services.NewLogEmailService()
-		logger.Info("Using log email service for development (emails will only appear in logs)")
+		emailService = services.NewLogEmailService(logger)
+		logger.Info("using log email service for development (emails will only appear in logs)")
 	}
 	
 	jwtService := services.NewJWTService(cfg, userRepo, refreshTokenRepo)

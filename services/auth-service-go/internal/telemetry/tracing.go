@@ -3,7 +3,6 @@ package telemetry
 import (
 	"context"
 	"fmt"
-	"log"
 
 	"auth-service-go/internal/config"
 
@@ -12,31 +11,40 @@ import (
 	"go.opentelemetry.io/otel/sdk/resource"
 	tracesdk "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.17.0"
+	"go.uber.org/zap"
 )
 
-func InitTracer(cfg *config.Config) (*tracesdk.TracerProvider, error) {
+func InitTracer(cfg *config.Config, logger *zap.Logger) (*tracesdk.TracerProvider, error) {
 	if cfg.JaegerAgentHost == "" {
-		log.Printf("[JAEGER WARNING] JAEGER_AGENT_HOST is empty, defaulting to 'jaeger'")
+		logger.Warn("JAEGER_AGENT_HOST is empty, using default",
+			zap.String("default", "jaeger"),
+		)
 		cfg.JaegerAgentHost = "jaeger"
 	}
 	if cfg.JaegerAgentPort == "" {
-		log.Printf("[JAEGER WARNING] JAEGER_AGENT_PORT is empty, defaulting to '4318'")
+		logger.Warn("JAEGER_AGENT_PORT is empty, using default",
+			zap.String("default", "4318"),
+		)
 		cfg.JaegerAgentPort = "4318"
 	}
 
 	endpoint := fmt.Sprintf("%s:%s", cfg.JaegerAgentHost, cfg.JaegerAgentPort)
-	log.Printf("[JAEGER CONFIG] Initializing tracer with endpoint: %s", endpoint)
+	logger.Info("initializing tracer",
+		zap.String("endpoint", endpoint),
+	)
 
 	exporter, err := otlptracehttp.New(context.Background(),
 		otlptracehttp.WithEndpoint(endpoint),
 		otlptracehttp.WithInsecure(),
 	)
 	if err != nil {
-		log.Printf("[JAEGER ERROR] Failed to create exporter: %v", err)
+		logger.Error("failed to create tracer exporter",
+			zap.Error(err),
+		)
 		return nil, err
 	}
 	
-	log.Printf("[JAEGER SUCCESS] Tracer exporter created successfully")
+	logger.Info("tracer exporter created successfully")
 
 	var sampler tracesdk.Sampler
 	switch cfg.JaegerSamplerType {
@@ -45,7 +53,10 @@ func InitTracer(cfg *config.Config) (*tracesdk.TracerProvider, error) {
 	case "probabilistic":
 		sampler = tracesdk.TraceIDRatioBased(cfg.JaegerSamplerParam)
 	default:
-		log.Printf("unknown sampler type %s, using default (always sample)", cfg.JaegerSamplerType)
+		logger.Warn("unknown sampler type, using default",
+			zap.String("sampler_type", cfg.JaegerSamplerType),
+			zap.String("default", "always_sample"),
+		)
 		sampler = tracesdk.AlwaysSample()
 	}
 

@@ -2,11 +2,11 @@ package services
 
 import (
 	"fmt"
-	"log"
 
 	"auth-service-go/internal/config"
 
 	"github.com/resend/resend-go/v2"
+	"go.uber.org/zap"
 )
 
 type EmailService interface {
@@ -14,25 +14,29 @@ type EmailService interface {
 	SendOTP(email, otp string) error
 }
 
-type LogEmailService struct{}
+type LogEmailService struct {
+	logger *zap.Logger
+}
 
-func NewLogEmailService() *LogEmailService {
-	return &LogEmailService{}
+func NewLogEmailService(logger *zap.Logger) *LogEmailService {
+	return &LogEmailService{
+		logger: logger,
+	}
 }
 
 func (s *LogEmailService) SendMagicLink(email, link string) error {
-	log.Printf("---- SENDING MAGIC LINK ----\n")
-	log.Printf("TO: %s\n", email)
-	log.Printf("LINK: %s\n", link)
-	log.Printf("---------------------------\n")
+	s.logger.Info("sending magic link email",
+		zap.String("to", email),
+		zap.String("link", link),
+	)
 	return nil
 }
 
 func (s *LogEmailService) SendOTP(email, otp string) error {
-	log.Printf("---- SENDING OTP ----\n")
-	log.Printf("TO: %s\n", email)
-	log.Printf("OTP: %s\n", otp)
-	log.Printf("----------------------\n")
+	s.logger.Info("sending OTP email",
+		zap.String("to", email),
+		zap.String("otp", otp),
+	)
 	return nil
 }
 
@@ -41,9 +45,10 @@ type ResendEmailService struct {
 	fromEmail string
 	appName   string
 	appURL    string
+	logger    *zap.Logger
 }
 
-func NewResendEmailService(cfg config.Config) *ResendEmailService {
+func NewResendEmailService(cfg config.Config, logger *zap.Logger) *ResendEmailService {
 	client := resend.NewClient(cfg.ResendAPIKey)
 
 	return &ResendEmailService{
@@ -51,6 +56,7 @@ func NewResendEmailService(cfg config.Config) *ResendEmailService {
 		fromEmail: cfg.ResendFromEmail,
 		appName:   cfg.AppName,
 		appURL:    cfg.AppURL,
+		logger:    logger,
 	}
 }
 
@@ -135,7 +141,10 @@ Este email foi enviado para: %s
 		return fmt.Errorf("failed to send magic link email: %w", err)
 	}
 
-	log.Printf("Magic link email sent successfully to %s", email)
+	s.logger.Info("magic link email sent successfully",
+		zap.String("to", email),
+		zap.String("from", s.fromEmail),
+	)
 	return nil
 }
 
@@ -217,6 +226,9 @@ Este email foi enviado para: %s
 		return fmt.Errorf("failed to send OTP email: %w", err)
 	}
 
-	log.Printf("OTP email sent successfully to %s", email)
+	s.logger.Info("OTP email sent successfully",
+		zap.String("to", email),
+		zap.String("from", s.fromEmail),
+	)
 	return nil
 }
