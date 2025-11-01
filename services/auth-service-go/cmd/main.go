@@ -20,6 +20,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 	"go.uber.org/zap"
+	"golang.org/x/time/rate"
 )
 
 func main() {
@@ -73,6 +74,9 @@ func main() {
 	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService, logger)
 	sessionHandler := handlers.NewSessionHandler(userRepo, jwtService, logger)
 
+	authRateLimiter := middleware.NewRateLimiter(rate.Every(time.Minute), 5)     // 5 por minuto
+	generalRateLimiter := middleware.NewRateLimiter(rate.Every(time.Second), 10) // 10 por segundo
+
 	r := gin.New()
 	r.Use(otelgin.Middleware("auth-service-tracer"))
 	r.Use(middleware.LoggingMiddleware(logger))
@@ -89,15 +93,15 @@ func main() {
 		auth.GET("/google/login", oauthHandler.GoogleLogin)
 		auth.GET("/google/callback", oauthHandler.GoogleCallback)
 
-		auth.POST("/check-email", authHandler.CheckEmail)
+		auth.POST("/check-email", generalRateLimiter.Middleware(), authHandler.CheckEmail)
 
-		auth.POST("/magic-link", authHandler.GenerateMagicLink)
+		auth.POST("/magic-link", authRateLimiter.Middleware(), authHandler.GenerateMagicLink)
 		auth.GET("/magic-link/callback", authHandler.VerifyMagicLink)
 
-		auth.POST("/otp/generate", authHandler.GenerateOTP)
-		auth.POST("/otp/verify", authHandler.VerifyOTP)
+		auth.POST("/otp/generate", authRateLimiter.Middleware(), authHandler.GenerateOTP)
+		auth.POST("/otp/verify", authRateLimiter.Middleware(), authHandler.VerifyOTP)
 
-		auth.POST("/refresh", authHandler.RefreshToken)
+		auth.POST("/refresh", generalRateLimiter.Middleware(), authHandler.RefreshToken)
 	}
 
 	session := v1.Group("/session")
