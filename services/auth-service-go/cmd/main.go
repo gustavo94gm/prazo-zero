@@ -69,9 +69,9 @@ func main() {
 		logger.Info("using log email service for development (emails will only appear in logs)")
 	}
 	
-	jwtService := services.NewJWTService(cfg, userRepo, refreshTokenRepo)
-	authService := services.NewAuthService(userRepo, tokenRepo, emailService)
-	oauthService := services.NewGoogleOAuthService(cfg, userRepo)
+	jwtService := services.NewJWTService(cfg, userRepo, refreshTokenRepo, logger)
+	authService := services.NewAuthService(userRepo, tokenRepo, emailService, logger)
+	oauthService := services.NewGoogleOAuthService(cfg, userRepo, logger)
 
 	authHandler := handlers.NewAuthHandler(authService, jwtService, &cfg, logger)
 	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService, logger)
