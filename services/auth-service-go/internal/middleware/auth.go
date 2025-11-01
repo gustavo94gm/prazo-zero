@@ -74,7 +74,7 @@ func AuthMiddleware(jwtService *services.JWTService) gin.HandlerFunc {
 			return
 		}
 
-		user, err := jwtService.ValidateToken(tokenString)
+		user, err := jwtService.ValidateToken(c.Request.Context(), tokenString)
 		if err != nil {
 			if errors.Is(err, apperrors.ErrInvalidToken) {
 				c.AbortWithStatusJSON(401, gin.H{"error": "invalid authentication token"})

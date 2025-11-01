@@ -143,7 +143,7 @@ func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 		return
 	}
 
-	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(user)
+	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate tokens"})
 		return
@@ -234,7 +234,7 @@ func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 		return
 	}
 
-	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(user)
+	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate tokens"})
 		return
@@ -254,13 +254,13 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 		return
 	}
 
-	accessToken, newRefreshToken, err := h.jwtService.RefreshToken(req.RefreshToken)
+	accessToken, newRefreshToken, err := h.jwtService.RefreshToken(c.Request.Context(), req.RefreshToken)
 	if err != nil {
 		h.errorHandler.HandleError(c, err, "refresh_token")
 		return
 	}
 
-	user, err := h.jwtService.ValidateToken(accessToken)
+	user, err := h.jwtService.ValidateToken(c.Request.Context(), accessToken)
 	if err != nil {
 		h.errorHandler.HandleError(c, err, "validate_access_token")
 		return

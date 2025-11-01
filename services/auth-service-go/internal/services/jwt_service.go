@@ -38,7 +38,7 @@ func NewJWTService(cfg config.Config, userRepo ports.UserRepository, refreshToke
 	}
 }
 
-func (s *JWTService) GenerateTokenPair(user *domain.User) (accessToken, refreshToken string, err error) {
+func (s *JWTService) GenerateTokenPair(ctx context.Context, user *domain.User) (accessToken, refreshToken string, err error) {
 	accessToken, err = s.GenerateToken(user)
 	if err != nil {
 		return "", "", fmt.Errorf("failed to generate access token: %w", err)
@@ -56,7 +56,7 @@ func (s *JWTService) GenerateTokenPair(user *domain.User) (accessToken, refreshT
 		ExpiresAt: time.Now().Add(s.cfg.RefreshTokenTTL),
 	}
 
-	if err := s.refreshTokenRepo.CreateRefreshToken(context.Background(), refreshTokenRecord); err != nil {
+	if err := s.refreshTokenRepo.CreateRefreshToken(ctx, refreshTokenRecord); err != nil {
 		return "", "", fmt.Errorf("failed to store refresh token: %w", err)
 	}
 
@@ -82,7 +82,7 @@ func (s *JWTService) GenerateToken(user *domain.User) (string, error) {
 	return token.SignedString([]byte(s.cfg.JWTSecret))
 }
 
-func (s *JWTService) ValidateToken(tokenString string) (*domain.User, error) {
+func (s *JWTService) ValidateToken(ctx context.Context, tokenString string) (*domain.User, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, func(token *jwt.Token) (interface{}, error) {
 		return []byte(s.cfg.JWTSecret), nil
 	})
@@ -92,7 +92,7 @@ func (s *JWTService) ValidateToken(tokenString string) (*domain.User, error) {
 	}
 
 	if claims, ok := token.Claims.(*CustomClaims); ok && token.Valid {
-		user, err := s.userRepo.FindUserByEmail(context.Background(), claims.Email)
+		user, err := s.userRepo.FindUserByEmail(ctx, claims.Email)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", apperrors.ErrUserNotFound, err)
 		}
@@ -102,17 +102,17 @@ func (s *JWTService) ValidateToken(tokenString string) (*domain.User, error) {
 	return nil, apperrors.ErrInvalidToken
 }
 
-func (s *JWTService) RefreshToken(refreshToken string) (accessToken, newRefreshToken string, err error) {
-	tokenRecord, err := s.refreshTokenRepo.FindRefreshTokenByToken(context.Background(), refreshToken)
+func (s *JWTService) RefreshToken(ctx context.Context, refreshToken string) (accessToken, newRefreshToken string, err error) {
+	tokenRecord, err := s.refreshTokenRepo.FindRefreshTokenByToken(ctx, refreshToken)
 	if err != nil {
 		return "", "", fmt.Errorf("%w: %v", apperrors.ErrInvalidRefreshToken, err)
 	}
 
-	if err := s.refreshTokenRepo.MarkRefreshTokenAsUsed(context.Background(), tokenRecord); err != nil {
+	if err := s.refreshTokenRepo.MarkRefreshTokenAsUsed(ctx, tokenRecord); err != nil {
 		return "", "", fmt.Errorf("failed to invalidate refresh token: %w", err)
 	}
 
-	user, err := s.userRepo.FindUserByID(context.Background(), tokenRecord.UserID.String())
+	user, err := s.userRepo.FindUserByID(ctx, tokenRecord.UserID.String())
 	if err != nil {
 		return "", "", fmt.Errorf("%w: %v", apperrors.ErrUserNotFound, err)
 	}
@@ -121,5 +121,5 @@ func (s *JWTService) RefreshToken(refreshToken string) (accessToken, newRefreshT
 		return "", "", apperrors.ErrUserNotFound
 	}
 
-	return s.GenerateTokenPair(user)
+	return s.GenerateTokenPair(ctx, user)
 }

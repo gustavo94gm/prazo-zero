@@ -52,7 +52,7 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 		return
 	}
 
-	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(user)
+	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate tokens"})
 		return

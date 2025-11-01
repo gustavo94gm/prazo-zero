@@ -36,10 +36,10 @@ type AuthService interface {
 }
 
 type JWTService interface {
-	GenerateTokenPair(user *domain.User) (accessToken, refreshToken string, err error)
+	GenerateTokenPair(ctx context.Context, user *domain.User) (accessToken, refreshToken string, err error)
 	GenerateToken(user *domain.User) (string, error)
-	ValidateToken(tokenString string) (*domain.User, error)
-	RefreshToken(refreshToken string) (accessToken, newRefreshToken string, err error)
+	ValidateToken(ctx context.Context, tokenString string) (*domain.User, error)
+	RefreshToken(ctx context.Context, refreshToken string) (accessToken, newRefreshToken string, err error)
 }
 
 type EmailService interface {
