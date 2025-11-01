@@ -1,0 +1,14 @@
+Acesso Rápido - {{.AppName}}
+
+Olá!
+
+Recebemos uma solicitação para acessar sua conta. Use o link abaixo para fazer login:
+
+{{.MagicLink}}
+
+IMPORTANTE:
+- Este link é válido por apenas 15 minutos
+- Só pode ser usado uma vez  
+- Se você não solicitou este acesso, ignore este email
+
+Este email foi enviado para: {{.Email}}

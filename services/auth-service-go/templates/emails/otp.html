@@ -1,0 +1,41 @@
+{{define "content"}}
+<style>
+  .otp-code {
+    font-size: 42px;
+    font-weight: bold;
+    color: #2d5f3f;
+    background: #ffffff;
+    padding: 25px;
+    border: 3px dashed #2d5f3f;
+    border-radius: 10px;
+    text-align: center;
+    letter-spacing: 10px;
+    margin: 30px 0;
+    box-shadow: 0 2px 8px rgba(45, 95, 63, 0.1);
+  }
+</style>
+
+<div class="header">
+  <h1>Código de Verificação</h1>
+  <h2>{{.AppName}}</h2>
+</div>
+
+<p>Olá!</p>
+
+<p>Seu código de verificação é:</p>
+
+<div class="otp-code">{{.OTP}}</div>
+
+<p><strong>Importante:</strong></p>
+<ul style="color: #555">
+  <li>Este código é válido por apenas 5 minutos</li>
+  <li>Só pode ser usado uma vez</li>
+  <li>Digite este código na tela de login para acessar sua conta</li>
+  <li>Se você não solicitou este código, ignore este email</li>
+  <li>
+    Se você responder este email, não seremos notificados. Para suporte, entre
+    em contato através deste
+    <a href="https://prazozero.com.br/#contact">link</a>
+  </li>
+</ul>
+{{end}}

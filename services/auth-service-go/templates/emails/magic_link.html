@@ -1,0 +1,29 @@
+{{define "content"}}
+<div class="header">
+  <h1>Acesso Rápido</h1>
+  <h2>{{.AppName}}</h2>
+</div>
+
+<p>Olá!</p>
+
+<p>
+  Recebemos uma solicitação para acessar sua conta. Clique no botão abaixo para
+  fazer login instantaneamente:
+</p>
+
+<p style="text-align: center; margin: 30px 0">
+  <a href="{{.MagicLink}}" class="button">Acessar Minha Conta</a>
+</p>
+
+<p><strong>Importante:</strong></p>
+<ul style="color: #555">
+  <li>Este link é válido por apenas 15 minutos</li>
+  <li>Só pode ser usado uma vez</li>
+  <li>Se você não solicitou este acesso, ignore este email</li>
+  <li>
+    Se você responder este email, não seremos notificados. Para suporte, entre
+    em contato através deste
+    <a href="https://prazozero.com.br/#contact">link</a>
+  </li>
+</ul>
+{{end}}
