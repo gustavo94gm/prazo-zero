@@ -70,8 +70,8 @@ func main() {
 	oauthService := services.NewGoogleOAuthService(cfg, userRepo)
 
 	authHandler := handlers.NewAuthHandler(authService, jwtService, &cfg, logger)
-	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService)
-	sessionHandler := handlers.NewSessionHandler(userRepo, jwtService)
+	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService, logger)
+	sessionHandler := handlers.NewSessionHandler(userRepo, jwtService, logger)
 
 	r := gin.New()
 	r.Use(otelgin.Middleware("auth-service-tracer"))

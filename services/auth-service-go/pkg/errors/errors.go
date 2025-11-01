@@ -36,4 +36,5 @@ var (
 	ErrInvalidEmail    = errors.New("invalid email format")
 	ErrInvalidInput    = errors.New("invalid input")
 	ErrMissingRequired = errors.New("missing required field")
+	ErrMissingToken    = errors.New("token is required")
 )

@@ -8,17 +8,20 @@ import (
 	"auth-service-go/internal/ports"
 
 	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 )
 
 type SessionHandler struct {
-	userRepo   ports.UserRepository
-	jwtService ports.JWTService
+	userRepo     ports.UserRepository
+	jwtService   ports.JWTService
+	errorHandler *ErrorHandler
 }
 
-func NewSessionHandler(userRepo ports.UserRepository, jwtService ports.JWTService) *SessionHandler {
+func NewSessionHandler(userRepo ports.UserRepository, jwtService ports.JWTService, logger *zap.Logger) *SessionHandler {
 	return &SessionHandler{
-		userRepo:   userRepo,
-		jwtService: jwtService,
+		userRepo:     userRepo,
+		jwtService:   jwtService,
+		errorHandler: NewErrorHandler(logger),
 	}
 }
 
@@ -60,13 +63,13 @@ type UserPreferences struct {
 func (h *SessionHandler) GetMe(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found in context"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "authentication required"})
 		return
 	}
 
 	user, ok := userInterface.(*domain.User)
 	if !ok {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user type in context"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		return
 	}
 
@@ -140,7 +143,7 @@ func (h *SessionHandler) GetPreferences(c *gin.Context) {
 func (h *SessionHandler) UpdatePreferences(c *gin.Context) {
 	var req UserPreferences
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 

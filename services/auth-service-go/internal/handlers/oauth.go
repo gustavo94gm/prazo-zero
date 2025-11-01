@@ -8,24 +8,27 @@ import (
 	"auth-service-go/internal/ports"
 
 	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 )
 
 type OAuthHandler struct {
 	oauthService ports.OAuthService
 	jwtService   ports.JWTService
+	errorHandler *ErrorHandler
 }
 
-func NewOAuthHandler(oauthService ports.OAuthService, jwtService ports.JWTService) *OAuthHandler {
+func NewOAuthHandler(oauthService ports.OAuthService, jwtService ports.JWTService, logger *zap.Logger) *OAuthHandler {
 	return &OAuthHandler{
 		oauthService: oauthService,
 		jwtService:   jwtService,
+		errorHandler: NewErrorHandler(logger),
 	}
 }
 
 func (h *OAuthHandler) GoogleLogin(c *gin.Context) {
 	state, err := generateRandomState()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate state"})
+		h.errorHandler.HandleError(c, err, "generate_oauth_state")
 		return
 	}
 	c.SetCookie("oauth_state", state, 3600, "/", "", false, true)
@@ -36,25 +39,25 @@ func (h *OAuthHandler) GoogleLogin(c *gin.Context) {
 func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 	state, err := c.Cookie("oauth_state")
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "State cookie not found"})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	if c.Query("state") != state {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid state"})
+		h.errorHandler.HandleValidationError(c, err)
 		return
 	}
 
 	code := c.Query("code")
 	user, err := h.oauthService.HandleGoogleCallback(c.Request.Context(), code)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		h.errorHandler.HandleError(c, err, "google_callback")
 		return
 	}
 
 	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate tokens"})
+		h.errorHandler.HandleError(c, err, "generate_tokens_oauth")
 		return
 	}
 

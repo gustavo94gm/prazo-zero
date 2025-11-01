@@ -9,6 +9,7 @@ import (
 	"auth-service-go/internal/config"
 	"auth-service-go/internal/domain"
 	"auth-service-go/internal/ports"
+	apperrors "auth-service-go/pkg/errors"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -99,7 +100,7 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 
 	sessionJSON, err := json.Marshal(sessionData)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to serialize session data"})
+		h.errorHandler.HandleError(c, err, "serialize_session_data")
 		return
 	}
 
@@ -133,7 +134,7 @@ func (h *AuthHandler) isSecureConnection() bool {
 func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 	token := c.Query("token")
 	if token == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "token is required"})
+		h.errorHandler.HandleValidationError(c, apperrors.ErrMissingToken)
 		return
 	}
 
@@ -145,55 +146,11 @@ func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 
 	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate tokens"})
+		h.errorHandler.HandleError(c, err, "generate_tokens_verify_magic_link")
 		return
 	}
 
-	sessionData := SessionData{
-		UserID:      user.ID.String(),
-		Email:       user.Email,
-		Role:        "user",
-		FirstName:   user.Name,
-		LastName:    "",
-		AccessToken: accessToken,
-		ExpiresAt:   time.Now().Add(24 * time.Hour).Unix(),
-		IssuedAt:    time.Now().Unix(),
-		SessionID:   uuid.New().String(),
-	}
-
-	sessionJSON, err := json.Marshal(sessionData)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to serialize session data"})
-		return
-	}
-	
-	serializedSession := base64.StdEncoding.EncodeToString(sessionJSON)
-
-	isSecure := false
-	if cfg, err := config.LoadConfig("."); err == nil {
-		appURL := cfg.AppURL
-		if appURL != "" && len(appURL) >= 5 && appURL[:5] == "https" {
-			isSecure = true
-		}
-	}
-	
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "auth-session",
-		Value:    serializedSession,
-		MaxAge:   3600 * 24, // 24 hours
-		Path:     "/",
-		Domain:   "",
-		Secure:   isSecure,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
-
-	c.JSON(http.StatusOK, gin.H{
-		"access_token":  accessToken,
-		"refresh_token": refreshToken,
-		"expires_in":    3600 * 24,
-		"session_data":  sessionData,
-	})
+	h.setAuthCookieAndResponse(c, user, accessToken, refreshToken)
 }
 
 type OTPRequest struct {
@@ -236,7 +193,7 @@ func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 
 	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate tokens"})
+		h.errorHandler.HandleError(c, err, "generate_tokens_verify_otp")
 		return
 	}
 
