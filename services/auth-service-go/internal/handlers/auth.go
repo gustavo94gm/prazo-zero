@@ -8,6 +8,7 @@ import (
 
 	"auth-service-go/internal/config"
 	"auth-service-go/internal/domain"
+	"auth-service-go/internal/middleware"
 	"auth-service-go/internal/ports"
 	apperrors "auth-service-go/pkg/errors"
 
@@ -65,10 +66,12 @@ func (h *AuthHandler) GenerateMagicLink(c *gin.Context) {
 	}
 
 	if err := h.authService.GenerateMagicLink(c.Request.Context(), req.Email, req.Name); err != nil {
+		middleware.RecordAuthEvent("magic_link_request", false)
 		h.errorHandler.HandleError(c, err, "generate_magic_link")
 		return
 	}
 
+	middleware.RecordAuthEvent("magic_link_request", true)
 	c.JSON(http.StatusOK, gin.H{"message": "Magic link sent successfully"})
 }
 
@@ -140,16 +143,19 @@ func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
 
 	user, err := h.authService.VerifyMagicLink(c.Request.Context(), token)
 	if err != nil {
+		middleware.RecordAuthEvent("magic_link_login", false)
 		h.errorHandler.HandleError(c, err, "verify_magic_link")
 		return
 	}
 
 	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
+		middleware.RecordAuthEvent("magic_link_login", false)
 		h.errorHandler.HandleError(c, err, "generate_tokens_verify_magic_link")
 		return
 	}
 
+	middleware.RecordAuthEvent("magic_link_login", true)
 	h.setAuthCookieAndResponse(c, user, accessToken, refreshToken)
 }
 
@@ -166,10 +172,12 @@ func (h *AuthHandler) GenerateOTP(c *gin.Context) {
 	}
 
 	if err := h.authService.GenerateOTP(c.Request.Context(), req.Email, req.Name); err != nil {
+		middleware.RecordAuthEvent("otp_request", false)
 		h.errorHandler.HandleError(c, err, "generate_otp")
 		return
 	}
 
+	middleware.RecordAuthEvent("otp_request", true)
 	c.JSON(http.StatusOK, gin.H{"message": "OTP sent successfully"})
 }
 
@@ -187,16 +195,19 @@ func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 
 	user, err := h.authService.VerifyOTP(c.Request.Context(), req.Email, req.OTP)
 	if err != nil {
+		middleware.RecordAuthEvent("otp_login", false)
 		h.errorHandler.HandleError(c, err, "verify_otp")
 		return
 	}
 
 	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
+		middleware.RecordAuthEvent("otp_login", false)
 		h.errorHandler.HandleError(c, err, "generate_tokens_verify_otp")
 		return
 	}
 
+	middleware.RecordAuthEvent("otp_login", true)
 	h.setAuthCookieAndResponse(c, user, accessToken, refreshToken)
 }
 
@@ -213,15 +224,18 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 
 	accessToken, newRefreshToken, err := h.jwtService.RefreshToken(c.Request.Context(), req.RefreshToken)
 	if err != nil {
+		middleware.RecordAuthEvent("token_refresh", false)
 		h.errorHandler.HandleError(c, err, "refresh_token")
 		return
 	}
 
 	user, err := h.jwtService.ValidateToken(c.Request.Context(), accessToken)
 	if err != nil {
+		middleware.RecordAuthEvent("token_refresh", false)
 		h.errorHandler.HandleError(c, err, "validate_access_token")
 		return
 	}
 
+	middleware.RecordAuthEvent("token_refresh", true)
 	h.setAuthCookieAndResponse(c, user, accessToken, newRefreshToken)
 }

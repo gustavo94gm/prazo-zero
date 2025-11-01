@@ -18,6 +18,7 @@ import (
 	"auth-service-go/internal/telemetry"
 
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 	"go.uber.org/zap"
 	"golang.org/x/time/rate"
@@ -78,12 +79,14 @@ func main() {
 	generalRateLimiter := middleware.NewRateLimiter(rate.Every(time.Second), 10) // 10 por segundo
 
 	r := gin.New()
+	r.Use(middleware.PrometheusMiddleware())
 	r.Use(otelgin.Middleware("auth-service-tracer"))
 	r.Use(middleware.LoggingMiddleware(logger))
 	r.Use(gin.Recovery())
 	r.Use(middleware.CORSMiddleware())
 
 	r.GET("/health", handlers.HealthCheck)
+	r.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
 	api := r.Group("/api")
 	v1 := api.Group("/v1")

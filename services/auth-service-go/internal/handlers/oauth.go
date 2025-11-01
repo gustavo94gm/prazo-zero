@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"net/http"
 
+	"auth-service-go/internal/middleware"
 	"auth-service-go/internal/ports"
 
 	"github.com/gin-gonic/gin"
@@ -51,15 +52,19 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 	code := c.Query("code")
 	user, err := h.oauthService.HandleGoogleCallback(c.Request.Context(), code)
 	if err != nil {
+		middleware.RecordAuthEvent("google_login", false)
 		h.errorHandler.HandleError(c, err, "google_callback")
 		return
 	}
 
 	accessToken, refreshToken, err := h.jwtService.GenerateTokenPair(c.Request.Context(), user)
 	if err != nil {
+		middleware.RecordAuthEvent("google_login", false)
 		h.errorHandler.HandleError(c, err, "generate_tokens_oauth")
 		return
 	}
+
+	middleware.RecordAuthEvent("google_login", true)
 
 	c.SetCookie(
 		"access_token",

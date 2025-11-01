@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"auth-service-go/internal/domain"
+	"auth-service-go/internal/middleware"
 	"auth-service-go/internal/ports"
 
 	"github.com/gin-gonic/gin"
@@ -126,6 +127,7 @@ func (h *SessionHandler) UpdateActivity(c *gin.Context) {
 func (h *SessionHandler) Logout(c *gin.Context) {
 	// Invalidar o token/refresh token
 	// Por enquanto, só retorna sucesso
+	middleware.RecordAuthEvent("logout", true)
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Logout successful",
 	})
