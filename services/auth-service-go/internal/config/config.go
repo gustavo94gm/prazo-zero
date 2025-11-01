@@ -36,6 +36,8 @@ func LoadConfig(path string) (config Config, err error) {
 	viper.AddConfigPath(".")
 
 	viper.SetDefault("PORT", "3001")
+	viper.SetDefault("JWT_ACCESS_TOKEN_TTL", "15m")
+	viper.SetDefault("JWT_REFRESH_TOKEN_TTL", "168h")
 	viper.SetDefault("JAEGER_AGENT_HOST", "jaeger")
 	viper.SetDefault("JAEGER_AGENT_PORT", "4318")
 	viper.SetDefault("JAEGER_SAMPLER_TYPE", "const")
@@ -47,6 +49,20 @@ func LoadConfig(path string) (config Config, err error) {
 	err = viper.Unmarshal(&config)
 	if err != nil {
 		return config, err
+	}
+	
+	if accessTTLStr := viper.GetString("JWT_ACCESS_TOKEN_TTL"); accessTTLStr != "" {
+		config.AccessTokenTTL, err = time.ParseDuration(accessTTLStr)
+		if err != nil {
+			return config, fmt.Errorf("invalid JWT_ACCESS_TOKEN_TTL format '%s': %w", accessTTLStr, err)
+		}
+	}
+	
+	if refreshTTLStr := viper.GetString("JWT_REFRESH_TOKEN_TTL"); refreshTTLStr != "" {
+		config.RefreshTokenTTL, err = time.ParseDuration(refreshTTLStr)
+		if err != nil {
+			return config, fmt.Errorf("invalid JWT_REFRESH_TOKEN_TTL format '%s': %w", refreshTTLStr, err)
+		}
 	}
 	
 	if config.Port == "" {
