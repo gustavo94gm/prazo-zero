@@ -6,8 +6,8 @@ import {
   CardTitle,
   CardContent,
   CardFooter,
-} from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+} from '@prazo-zero/design-system';
+import { Button } from '@prazo-zero/design-system';
 
 interface InviteAcceptProps {
   inviteToken: string;
@@ -32,62 +32,94 @@ export default function InviteAccept({ inviteToken }: InviteAcceptProps) {
   };
 
   if (loading) {
-    return <div>Carregando convite...</div>;
+    return (
+      <div className='flex items-center justify-center min-h-screen'>
+        <p className='text-lg text-muted-foreground'>Carregando convite...</p>
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <Card className='max-w-md mx-auto'>
-        <CardContent className='pt-6'>
-          <div className='text-destructive'>Erro: {error}</div>
-        </CardContent>
-      </Card>
+      <div className='flex items-center justify-center min-h-screen p-4'>
+        <Card className='max-w-md w-full'>
+          <CardContent className='pt-6'>
+            <div className='text-destructive'>Erro: {error}</div>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   if (!invite) {
     return (
-      <Card className='max-w-md mx-auto'>
-        <CardContent className='pt-6'>
-          <div>Convite não encontrado</div>
-        </CardContent>
-      </Card>
+      <div className='flex items-center justify-center min-h-screen p-4'>
+        <Card className='max-w-md w-full'>
+          <CardContent className='pt-6'>
+            <div>Convite não encontrado ou expirado</div>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   if (accepted) {
     return (
-      <Card className='max-w-md mx-auto'>
-        <CardHeader>
-          <CardTitle>Convite Aceito!</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>Você aceitou o convite para se juntar a {invite.company_id}.</p>
-        </CardContent>
-        <CardFooter>
-          <a href='/' className='text-primary hover:underline'>
-            Voltar para o painel
-          </a>
-        </CardFooter>
-      </Card>
+      <div className='flex items-center justify-center min-h-screen p-4'>
+        <Card className='max-w-md w-full'>
+          <CardHeader>
+            <CardTitle>Convite Aceito!</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>Você aceitou o convite com sucesso.</p>
+            <p className='mt-2 text-sm text-muted-foreground'>
+              Você agora faz parte da empresa.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button onClick={() => (window.location.href = '/')}>
+              Ir para o Painel
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <Card className='max-w-md mx-auto'>
-      <CardHeader>
-        <CardTitle>Convite para Empresa</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p>
-          Você foi convidado para se juntar à empresa com o email {invite.email}
-          .
-        </p>
-      </CardContent>
-      <CardFooter className='flex space-x-4'>
-        <Button onClick={handleAccept}>Aceitar Convite</Button>
-        <Button variant='outline'>Recusar Convite</Button>
-      </CardFooter>
-    </Card>
+    <div className='flex items-center justify-center min-h-screen p-4'>
+      <Card className='max-w-md w-full'>
+        <CardHeader>
+          <CardTitle>Convite para Empresa</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>
+            Você foi convidado para se juntar à empresa através do email{' '}
+            {invite.email}.
+          </p>
+          <div className='mt-4 space-y-2 text-sm text-muted-foreground'>
+            <p>
+              Status: <span className='font-medium'>{invite.status}</span>
+            </p>
+            <p>
+              Expira em:{' '}
+              {new Date(invite.expires_at).toLocaleDateString('pt-BR')}
+            </p>
+          </div>
+        </CardContent>
+        <CardFooter className='flex gap-4'>
+          <Button onClick={handleAccept} className='flex-1'>
+            Aceitar Convite
+          </Button>
+          <Button
+            variant='outline'
+            className='flex-1'
+            onClick={() => (window.location.href = '/')}
+          >
+            Recusar
+          </Button>
+        </CardFooter>
+      </Card>
+    </div>
   );
 }

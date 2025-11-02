@@ -6,8 +6,6 @@ export interface Member {
   display_name: string;
   status: string;
   joined_at: string;
-  invited_by: string;
-  invited_at: string;
   created_at: string;
-  updated_at: string;
+  updated_at?: string;
 }

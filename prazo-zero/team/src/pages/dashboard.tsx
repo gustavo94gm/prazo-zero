@@ -1,19 +1,157 @@
+import { useState } from 'react';
 import { useCompanies } from '@/hooks/useCompanies';
 import { useMembers } from '@/hooks/useMembers';
 import { useInvites } from '@/hooks/useInvites';
 import { CompanyList } from '@/components/company/company-list';
 import { MemberList } from '@/components/members/member-list';
 import { InviteList } from '@/components/invites/invite-list';
+import { CompanyEditModal } from '@/components/company/company-edit-modal';
+import { CompanyDeleteModal } from '@/components/company/company-delete-modal';
+import { InviteCreateModal } from '@/components/invites/invite-create-modal';
+import { InviteRevokeModal } from '@/components/invites/invite-revoke-modal';
+import { MemberRemoveModal } from '@/components/members/member-remove-modal';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@prazo-zero/design-system';
+import type { Company } from '@/types/company';
+import type { Member } from '@/types/member';
+import type { Invite } from '@/types/invite';
 
 export default function Dashboard() {
-  const { companies, loading: companiesLoading } = useCompanies();
-  const companyId = companies && companies.length > 0 ? companies[0].id : '';
+  const {
+    companies,
+    loading: companiesLoading,
+    deleteCompany,
+    updateCompany,
+  } = useCompanies();
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>('');
+  const [editingCompany, setEditingCompany] = useState<Company | null>(null);
+  const [deletingCompany, setDeletingCompany] = useState<Company | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [removingMember, setRemovingMember] = useState<Member | null>(null);
+  const [isRemoveMemberModalOpen, setIsRemoveMemberModalOpen] = useState(false);
+  const [revokingInvite, setRevokingInvite] = useState<Invite | null>(null);
+  const [isRevokeInviteModalOpen, setIsRevokeInviteModalOpen] = useState(false);
 
-  const { members, loading: membersLoading } = useMembers(companyId);
-  const { invites, loading: invitesLoading } = useInvites(companyId);
+  const companyId =
+    selectedCompanyId ||
+    (companies && companies.length > 0 ? companies[0].id : '');
 
-  if (companiesLoading || membersLoading || invitesLoading) {
-    return <div>Carregando...</div>;
+  const {
+    members,
+    loading: membersLoading,
+    updateMember,
+    removeMember,
+  } = useMembers(companyId);
+  const {
+    invites,
+    loading: invitesLoading,
+    createInvite,
+    revokeInvite,
+  } = useInvites(companyId);
+
+  const handleEdit = (company: Company) => {
+    setEditingCompany(company);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (name: string, settings?: unknown) => {
+    if (!editingCompany) return;
+    try {
+      await updateCompany(editingCompany.id, { name, settings });
+    } catch (error) {
+      console.error('Error updating company:', error);
+      throw error;
+    }
+  };
+
+  const handleDelete = (company: Company) => {
+    setDeletingCompany(company);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingCompany) return;
+    try {
+      await deleteCompany(deletingCompany.id);
+      if (selectedCompanyId === deletingCompany.id) {
+        setSelectedCompanyId('');
+      }
+    } catch (error) {
+      console.error('Error deleting company:', error);
+      throw error;
+    }
+  };
+
+  const handleSelectCompany = (id: string) => {
+    setSelectedCompanyId(id);
+  };
+
+  const handleOpenInviteModal = () => {
+    setIsInviteModalOpen(true);
+  };
+
+  const handleCreateInvite = async (email: string) => {
+    try {
+      await createInvite(email);
+    } catch (error) {
+      console.error('Failed to create invite:', error);
+      throw error;
+    }
+  };
+
+  const handleUpdateMember = async (
+    memberId: string,
+    updates: { display_name?: string; status?: string }
+  ) => {
+    try {
+      await updateMember(memberId, updates);
+    } catch (error) {
+      console.error('Failed to update member:', error);
+    }
+  };
+
+  const handleRemoveMember = (member: Member) => {
+    setRemovingMember(member);
+    setIsRemoveMemberModalOpen(true);
+  };
+
+  const handleConfirmRemoveMember = async () => {
+    if (!removingMember) return;
+    try {
+      await removeMember(removingMember.id);
+    } catch (error) {
+      console.error('Failed to remove member:', error);
+      throw error;
+    }
+  };
+
+  const handleRevokeInvite = (invite: Invite) => {
+    setRevokingInvite(invite);
+    setIsRevokeInviteModalOpen(true);
+  };
+
+  const handleConfirmRevokeInvite = async () => {
+    if (!revokingInvite) return;
+    try {
+      await revokeInvite(revokingInvite.id);
+    } catch (error) {
+      console.error('Failed to revoke invite:', error);
+      throw error;
+    }
+  };
+
+  if (companiesLoading) {
+    return (
+      <div className='flex items-center justify-center min-h-[400px]'>
+        <p className='text-lg text-muted-foreground'>Carregando painel...</p>
+      </div>
+    );
   }
 
   return (
@@ -21,26 +159,107 @@ export default function Dashboard() {
       <div>
         <h1 className='text-3xl font-bold'>Painel de Controle</h1>
         <p className='text-muted-foreground'>
-          Gerencie suas empresas, membros e convites
+          Gerencie sua empresa, membros e convites
         </p>
       </div>
 
       <div className='grid gap-6 md:grid-cols-2'>
-        <div className='space-y-4'>
-          <h2 className='text-2xl font-semibold'>Empresas</h2>
-          <CompanyList companies={companies || []} />
+        <div className='md:col-span-2 space-y-4'>
+          <h2 className='text-2xl font-semibold'>Sua Empresa</h2>
+          <CompanyList
+            companies={companies || []}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onSelect={handleSelectCompany}
+          />
         </div>
 
-        <div className='space-y-4'>
-          <h2 className='text-2xl font-semibold'>Membros</h2>
-          <MemberList members={members || []} />
-        </div>
+        {companyId && (
+          <>
+            <div className='space-y-4'>
+              <h2 className='text-2xl font-semibold'>Membros</h2>
+              {membersLoading ? (
+                <Card>
+                  <CardContent className='py-8 text-center text-muted-foreground'>
+                    Carregando membros...
+                  </CardContent>
+                </Card>
+              ) : (
+                <MemberList
+                  members={members || []}
+                  onUpdate={handleUpdateMember}
+                  onRemove={handleRemoveMember}
+                />
+              )}
+            </div>
 
-        <div className='space-y-4'>
-          <h2 className='text-2xl font-semibold'>Convites Pendentes</h2>
-          <InviteList invites={invites || []} />
-        </div>
+            <div className='space-y-4'>
+              <h2 className='text-2xl font-semibold'>Convites Pendentes</h2>
+              {invitesLoading ? (
+                <Card>
+                  <CardContent className='py-8 text-center text-muted-foreground'>
+                    Carregando convites...
+                  </CardContent>
+                </Card>
+              ) : (
+                <InviteList
+                  invites={invites || []}
+                  onRevoke={handleRevokeInvite}
+                  onCreateInvite={handleOpenInviteModal}
+                />
+              )}
+            </div>
+          </>
+        )}
       </div>
+
+      {!companyId && companies && companies.length === 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Bem-vindo!</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className='text-muted-foreground'>
+              Você ainda não possui empresas cadastradas. Crie sua primeira
+              empresa para começar.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      <CompanyEditModal
+        company={editingCompany}
+        open={isEditModalOpen}
+        onOpenChange={setIsEditModalOpen}
+        onSave={handleSaveEdit}
+      />
+
+      <CompanyDeleteModal
+        company={deletingCompany}
+        open={isDeleteModalOpen}
+        onOpenChange={setIsDeleteModalOpen}
+        onConfirm={handleConfirmDelete}
+      />
+
+      <InviteCreateModal
+        open={isInviteModalOpen}
+        onOpenChange={setIsInviteModalOpen}
+        onSend={handleCreateInvite}
+      />
+
+      <MemberRemoveModal
+        member={removingMember}
+        open={isRemoveMemberModalOpen}
+        onOpenChange={setIsRemoveMemberModalOpen}
+        onConfirm={handleConfirmRemoveMember}
+      />
+
+      <InviteRevokeModal
+        invite={revokingInvite}
+        open={isRevokeInviteModalOpen}
+        onOpenChange={setIsRevokeInviteModalOpen}
+        onConfirm={handleConfirmRevokeInvite}
+      />
     </div>
   );
 }

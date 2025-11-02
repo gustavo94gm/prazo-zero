@@ -1,12 +1,27 @@
 import type { Member } from '@/types/member';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@prazo-zero/design-system';
+import { Button } from '@prazo-zero/design-system';
 
 interface MemberListProps {
   members: Member[];
+  onUpdate: (
+    memberId: string,
+    updates: { display_name?: string; status?: string }
+  ) => void;
+  onRemove: (member: Member) => void;
 }
 
-export function MemberList({ members }: MemberListProps) {
+export function MemberList({ members, onUpdate, onRemove }: MemberListProps) {
+  const handleStatusToggle = (member: Member) => {
+    const newStatus = member.status === 'active' ? 'inactive' : 'active';
+    onUpdate(member.id, { status: newStatus });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -34,12 +49,32 @@ export function MemberList({ members }: MemberListProps) {
                   <p className='text-sm text-muted-foreground'>
                     {member.email}
                   </p>
+                  <p className='text-xs text-muted-foreground mt-1'>
+                    Status:{' '}
+                    <span
+                      className={
+                        member.status === 'active'
+                          ? 'text-green-600'
+                          : 'text-gray-500'
+                      }
+                    >
+                      {member.status}
+                    </span>
+                  </p>
                 </div>
                 <div className='flex space-x-2'>
-                  <Button variant='default' size='sm'>
-                    Editar
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    onClick={() => handleStatusToggle(member)}
+                  >
+                    {member.status === 'active' ? 'Desativar' : 'Ativar'}
                   </Button>
-                  <Button variant='destructive' size='sm'>
+                  <Button
+                    variant='destructive'
+                    size='sm'
+                    onClick={() => onRemove(member)}
+                  >
                     Remover
                   </Button>
                 </div>

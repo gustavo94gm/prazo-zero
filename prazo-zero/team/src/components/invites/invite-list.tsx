@@ -1,19 +1,41 @@
 import type { Invite } from '@/types/invite';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@prazo-zero/design-system';
+import { Button } from '@prazo-zero/design-system';
+import { Plus } from 'lucide-react';
 
 interface InviteListProps {
   invites: Invite[];
+  onRevoke: (invite: Invite) => void;
+  onCreateInvite?: () => void;
 }
 
-export function InviteList({ invites }: InviteListProps) {
+export function InviteList({
+  invites,
+  onRevoke,
+  onCreateInvite,
+}: InviteListProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Convites Pendentes</CardTitle>
-        <p className='text-sm text-muted-foreground'>
-          Gerencie os convites para sua empresa
-        </p>
+        <div className='flex items-center justify-between'>
+          <div>
+            <CardTitle>Convites Pendentes</CardTitle>
+            <p className='text-sm text-muted-foreground'>
+              Gerencie os convites para sua empresa
+            </p>
+          </div>
+          {onCreateInvite && (
+            <Button onClick={onCreateInvite} size='sm'>
+              <Plus className='w-4 h-4 mr-2' />
+              Convidar
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent>
         {invites.length === 0 ? (
@@ -29,11 +51,22 @@ export function InviteList({ invites }: InviteListProps) {
               >
                 <div>
                   <h4 className='font-medium'>{invite.email}</h4>
-                  <p className='text-sm text-muted-foreground'>
-                    Convidado por: {invite.invited_by}
-                  </p>
+                  <div className='space-y-1 text-sm text-muted-foreground'>
+                    <p>
+                      Status:{' '}
+                      <span className='font-medium'>{invite.status}</span>
+                    </p>
+                    <p>
+                      Expira em:{' '}
+                      {new Date(invite.expires_at).toLocaleDateString('pt-BR')}
+                    </p>
+                  </div>
                 </div>
-                <Button variant='destructive' size='sm'>
+                <Button
+                  variant='destructive'
+                  size='sm'
+                  onClick={() => onRevoke(invite)}
+                >
                   Revogar
                 </Button>
               </li>

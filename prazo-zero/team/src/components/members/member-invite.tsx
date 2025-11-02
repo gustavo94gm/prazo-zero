@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@prazo-zero/design-system';
+import { Label } from '@prazo-zero/design-system';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 interface MemberInviteProps {
   onInvite: (email: string) => void;
@@ -30,6 +30,7 @@ export function MemberInvite({ onInvite }: MemberInviteProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder='Digite o email do membro'
+            required
           />
         </div>
         <Button type='submit' className='w-full'>

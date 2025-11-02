@@ -12,11 +12,14 @@ export function useCompanies(companyId?: string) {
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await api.get('/companies');
-        setCompanies(response.data.data);
+        const response = await api.get('/companies/me');
+        const companiesData = Array.isArray(response.data)
+          ? response.data
+          : response.data.data || [];
+        setCompanies(companiesData);
       } catch (err) {
         console.error(err);
-        const errorMessage = 'Failed to fetch companies';
+        const errorMessage = 'Falha ao buscar empresa';
         setError(errorMessage);
         toast.error(errorMessage);
       } finally {
@@ -31,7 +34,7 @@ export function useCompanies(companyId?: string) {
         setCompany(response.data);
       } catch (err) {
         console.error(err);
-        const errorMessage = 'Failed to fetch company';
+        const errorMessage = 'Falha ao buscar empresa';
         setError(errorMessage);
         toast.error(errorMessage);
       } finally {
@@ -53,7 +56,7 @@ export function useCompanies(companyId?: string) {
       toast.success('Company created successfully');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to create company';
+      const errorMessage = 'Falha ao criar empresa';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
@@ -72,10 +75,10 @@ export function useCompanies(companyId?: string) {
       if (company?.id === id) {
         setCompany(response.data);
       }
-      toast.success('Company updated successfully');
+      toast.success('Empresa atualizada com sucesso');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to update company';
+      const errorMessage = 'Falha ao atualizar empresa';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
@@ -89,7 +92,7 @@ export function useCompanies(companyId?: string) {
       toast.success('Company deleted successfully');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to delete company';
+      const errorMessage = 'Falha ao deletar empresa';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;

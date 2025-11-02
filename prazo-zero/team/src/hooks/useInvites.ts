@@ -40,16 +40,12 @@ export function useInvites(companyId?: string, inviteToken?: string) {
     fetchInvites();
   }, [companyId, inviteToken]);
 
-  const createInvite = async (newInvite: {
-    email: string;
-    invited_by: string;
-  }) => {
+  const createInvite = async (email: string) => {
     if (!companyId) return;
     try {
-      const response = await api.post(
-        `/companies/${companyId}/invites`,
-        newInvite
-      );
+      const response = await api.post(`/companies/${companyId}/invites`, {
+        email,
+      });
       setInvites((prevInvites) => [...prevInvites, response.data]);
       toast.success('Invite created successfully');
     } catch (err) {

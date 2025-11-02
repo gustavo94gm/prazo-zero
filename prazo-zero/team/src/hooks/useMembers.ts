@@ -28,14 +28,13 @@ export function useMembers(companyId: string) {
     fetchMembers();
   }, [companyId]);
 
-  const addMember = async (
-    newMember: Omit<Member, 'id' | 'created_at' | 'updated_at' | 'joined_at'>
-  ) => {
+  const addMember = async (data: {
+    user_id: string;
+    email: string;
+    display_name: string;
+  }) => {
     try {
-      const response = await api.post(
-        `/companies/${companyId}/members`,
-        newMember
-      );
+      const response = await api.post(`/companies/${companyId}/members`, data);
       setMembers((prevMembers) => [...prevMembers, response.data]);
       toast.success('Member added successfully');
     } catch (err) {
