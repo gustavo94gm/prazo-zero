@@ -267,7 +267,7 @@ services:
 
   companies-service:
     build:
-      context: ./services/api-external/companies-config
+      context: ./services/companies-config
       dockerfile: Dockerfile
       args:
         - DB_SOURCE=${DB_SOURCE}
