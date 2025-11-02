@@ -1,26 +1,4 @@
 services:
-  # caddy:
-  #   build:
-  #     context: ./gateway/caddy
-  #     dockerfile: Dockerfile
-  #   image: prazo-zero-caddy:latest
-  #   container_name: prazo-zero-caddy
-  #   restart: unless-stopped
-  #   expose:
-  #     - '80'
-  #     - '443'
-  #   volumes:
-  #     - caddy_data:/data
-  #     - caddy_config:/config
-  #     - caddy_logs:/var/log/caddy
-  #   networks:
-  #     - default
-  #   depends_on:
-  #     - auth-service
-  #     - awise-service
-  #   environment:
-  #     - CADDY_DOMAIN=api.prazozero.com.br
-
   # kong:
   #   image: kong:latest
   #   container_name: prazo-zero-kong
@@ -287,6 +265,58 @@ services:
       - 'traefik.http.routers.awise-service.tls=true'
       - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
 
+  companies-service:
+    build:
+      context: ./services/api-external/companies-config
+      dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - INVITE_EXPIRY_HOURS=${INVITE_EXPIRY_HOURS}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=3000
+        - HOST=${HOST:-0.0.0.0}
+    container_name: prazo-zero-companies-service
+    expose:
+      - '3000'
+    environment:
+      - GO_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+    volumes:
+      - companies-service-go-cache:/go/pkg/mod
+      - /tmp:/tmp
+    restart: unless-stopped
+    networks:
+      - default
+      - database_network
+      - coolify
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --timeout=5 -O /dev/null http://localhost:3000/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.companies-service.entryPoints=https'
+      - 'traefik.http.routers.companies-service.rule=Host(`companies.prazozero.com.br`)'
+      - 'traefik.http.routers.companies-service.service=companies-service'
+      - 'traefik.http.routers.companies-service.tls=true'
+      - 'traefik.http.services.companies-service.loadbalancer.server.port=3000'
+
   authentication:
     build:
       context: .
@@ -397,49 +427,28 @@ services:
       - 'traefik.http.routers.root-config.tls=true'
       - 'traefik.http.services.root-config.loadbalancer.server.port=4000'
 
-  # team:
-  #   build:
-  #     context: .
-  #     dockerfile: ./prazo-zero/team/Dockerfile
-  #   container_name: prazo-zero-team
-  #   ports:
-  #     - '4004:4004'
-  #   environment:
-  #     - NODE_ENV=production
-  #     - PORT=4004
-  #     - HOST=0.0.0.0
-  #     - VITE_TEAM_URL=http://team:4004/assets
-  #   volumes:
-  #     - /app/node_modules
-  #   restart: unless-stopped
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.team-dev.rule=Host(`team.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.team-dev.loadbalancer.server.port=4004'
-
-  # inventory-register:
-  #   build:
-  #     context: .
-  #     dockerfile: ./prazo-zero/inventory-register/Dockerfile
-  #   container_name: prazo-zero-inventory-register
-  #   ports:
-  #     - '4005:4005'
-  #   environment:
-  #     - NODE_ENV=production
-  #     - PORT=4005
-  #     - HOST=0.0.0.0
-  #     - VITE_INVENTORY_REGISTER_URL=http://inventory-register:4005/assets
-  #   volumes:
-  #     - /app/node_modules
-  #   restart: unless-stopped
-  #   networks:
-  #     - prazo-zero-network
-  #   labels:
-  #     - 'traefik.enable=true'
-  #     - 'traefik.http.routers.inventory-register-dev.rule=Host(`inventory-register.prazo-zero.localhost`)'
-  #     - 'traefik.http.services.inventory-register-dev.loadbalancer.server.port=4005'
+  team:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/team/Dockerfile
+    container_name: prazo-zero-team
+    ports:
+      - '4005:4005'
+    environment:
+      - NODE_ENV=production
+      - PORT=4005
+      - HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.team.entryPoints=https'
+      - 'traefik.http.routers.team.rule=Host(`team.prazozero.com.br`)'
+      - 'traefik.http.routers.team.service=team'
+      - 'traefik.http.routers.team.tls=true'
+      - 'traefik.http.services.team.loadbalancer.server.port=4005'
 
 networks:
   default:
@@ -460,9 +469,5 @@ volumes:
     driver: local
   awise-service-go-cache:
     driver: local
-  caddy_data:
-    driver: local
-  caddy_config:
-    driver: local
-  caddy_logs:
+  companies-service-go-cache:
     driver: local
