@@ -40,7 +40,6 @@ export const navigationData: NavItem[] = [
     title: 'Equipe',
     url: '/team',
     icon: Users,
-    badge: 'Em breve',
   },
 ];
 
