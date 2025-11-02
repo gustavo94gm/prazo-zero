@@ -53,6 +53,42 @@ services:
       - 'traefik.http.routers.auth-service-dev.rule=Host(`auth.prazo-zero.localhost`)'
       - 'traefik.http.services.auth-service-dev.loadbalancer.server.port=3001'
 
+  persons-service:
+    build:
+      context: ./services/persons
+      dockerfile: Dockerfile.dev
+    container_name: prazo-zero-persons-service
+    ports:
+      - '3002:3002'
+    environment:
+      - GO_ENV=development
+    env_file:
+      - ./services/persons/.env
+    volumes:
+      - ./services/persons:/app
+      - persons-service-go-cache:/go/pkg/mod
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3002/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - prazo-zero-network
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.persons-service-dev.rule=Host(`persons.prazo-zero.localhost`)'
+      - 'traefik.http.services.persons-service-dev.loadbalancer.server.port=3002'
+
   # product-service:
   #   build:
   #     context: ./services/product-service
@@ -329,6 +365,8 @@ networks:
 
 volumes:
   auth-service-go-cache:
+    driver: local
+  persons-service-go-cache:
     driver: local
   # product-service-go-cache:
   #   driver: local

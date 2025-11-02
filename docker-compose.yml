@@ -173,6 +173,62 @@ services:
       - 'traefik.http.routers.auth-service.tls=true'
       - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
 
+  persons-service:
+    build:
+      context: ./services/persons
+      dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+        - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=3002
+    container_name: prazo-zero-persons-service
+    expose:
+      - '3002'
+    environment:
+      - GO_ENV=production
+      - HOST=0.0.0.0
+      - DB_SOURCE=${DB_SOURCE}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+      - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+      - PORT=3002
+    volumes:
+      - persons-service-go-cache:/go/pkg/mod
+      - tmp:/tmp
+    restart: unless-stopped
+    networks:
+      - default
+      - database_network
+      - coolify
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --timeout=5 -O /dev/null http://localhost:3002/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.persons-service.entryPoints=https'
+      - 'traefik.http.routers.persons-service.rule=Host(`persons.prazozero.com.br`)'
+      - 'traefik.http.routers.persons-service.service=persons-service'
+      - 'traefik.http.routers.persons-service.tls=true'
+      - 'traefik.http.services.persons-service.loadbalancer.server.port=3002'
+
   awise-service:
     build:
       context: ./services/api-external/awise
@@ -398,10 +454,10 @@ networks:
 volumes:
   auth-service-go-cache:
     driver: local
+  persons-service-go-cache:
+    driver: local
   tmp:
     driver: local
-  # persons-config-go-cache:
-  #   driver: local
   awise-service-go-cache:
     driver: local
   caddy_data:
