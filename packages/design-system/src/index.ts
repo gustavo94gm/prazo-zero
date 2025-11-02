@@ -36,3 +36,4 @@ export {
   SelectSeparator,
 } from './components/ui/select'
 export { Switch } from './components/ui/switch'
+export { Input } from './components/ui/input'
