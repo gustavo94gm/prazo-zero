@@ -19,7 +19,8 @@ CREATE TABLE tenants.companies (
     settings JSONB DEFAULT '{}',
     api_key_hash TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ WITH TIME ZONE
 );
 
 CREATE TRIGGER update_companies_updated_at BEFORE UPDATE ON tenants.companies
