@@ -1,10 +1,10 @@
 FROM golang:1.25-alpine
 
-WORKDIR /app
-
-RUN apk add --no-cache git ca-certificates curl
-
 RUN go install github.com/air-verse/air@latest
+
+RUN apk add --no-cache git
+
+WORKDIR /app
 
 COPY go.mod go.sum ./
 
@@ -12,10 +12,6 @@ RUN go mod download
 
 COPY . .
 
-EXPOSE 8080
+EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8080/health || exit 1
-
-CMD ["air"]
+CMD ["air", "-c", ".air.toml"]
