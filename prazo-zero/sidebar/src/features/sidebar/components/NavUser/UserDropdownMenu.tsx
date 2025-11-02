@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Bell, LogOut, UserCog } from 'lucide-react';
 import {
   DropdownMenuContent,
@@ -8,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar, UserInfo } from '@/features/sidebar/components/NavUser';
+import { UserPreferencesDialog } from './UserPreferencesDialog';
 import { clearSession } from '@prazo-zero/session';
 
 interface UserDropdownMenuProps {
@@ -25,50 +27,56 @@ export function UserDropdownMenu({
   displayEmail,
   initials,
 }: UserDropdownMenuProps) {
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+
   const handleLogout = async () => {
     await clearSession();
     window.location.href = '/sign-in';
   };
 
   return (
-    <DropdownMenuContent
-      className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
-      side={isMobile ? 'bottom' : 'right'}
-      align='end'
-      sideOffset={4}
-    >
-      <DropdownMenuLabel className='p-0 font-normal'>
-        <div className='flex items-center gap-2 px-1 py-1.5 text-left text-sm'>
-          <UserAvatar
-            avatarSrc={avatarSrc}
-            displayName={displayName}
-            initials={initials}
-          />
-          <UserInfo displayName={displayName} displayEmail={displayEmail} />
-        </div>
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        <DropdownMenuItem>
-          <UserCog />
-          Conta
-          <Badge variant='em_breve' className='ml-auto'>
-            Em breve
-          </Badge>
+    <>
+      <DropdownMenuContent
+        className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+        side={isMobile ? 'bottom' : 'right'}
+        align='end'
+        sideOffset={4}
+      >
+        <DropdownMenuLabel className='p-0 font-normal'>
+          <div className='flex items-center gap-2 px-1 py-1.5 text-left text-sm'>
+            <UserAvatar
+              avatarSrc={avatarSrc}
+              displayName={displayName}
+              initials={initials}
+            />
+            <UserInfo displayName={displayName} displayEmail={displayEmail} />
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => setPreferencesOpen(true)}>
+            <UserCog />
+            Preferências
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Bell />
+            Notificações
+            <Badge variant='em_breve' className='ml-auto'>
+              Em breve
+            </Badge>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut />
+          Sair
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Bell />
-          Notificações
-          <Badge variant='em_breve' className='ml-auto'>
-            Em breve
-          </Badge>
-        </DropdownMenuItem>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={handleLogout}>
-        <LogOut />
-        Sair
-      </DropdownMenuItem>
-    </DropdownMenuContent>
+      </DropdownMenuContent>
+
+      <UserPreferencesDialog
+        open={preferencesOpen}
+        onOpenChange={setPreferencesOpen}
+      />
+    </>
   );
 }
