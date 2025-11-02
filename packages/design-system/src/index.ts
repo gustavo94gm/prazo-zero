@@ -10,3 +10,29 @@ export {
   CardContent,
   CardFooter,
 } from './components/ui/card'
+export {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+} from './components/ui/dialog'
+export { Label } from './components/ui/label'
+export {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+  SelectGroup,
+  SelectLabel,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+} from './components/ui/select'
+export { Switch } from './components/ui/switch'
