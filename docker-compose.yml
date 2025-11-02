@@ -279,6 +279,8 @@ services:
         - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
         - PORT=3000
         - HOST=${HOST:-0.0.0.0}
+        - RESEND_API_KEY=${RESEND_API_KEY}
+        - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
     container_name: prazo-zero-companies-service
     expose:
       - '3000'
@@ -290,6 +292,11 @@ services:
       - JAEGER_AGENT_PORT=4318
       - JAEGER_SAMPLER_TYPE=const
       - JAEGER_SAMPLER_PARAM=1
+      - DB_SOURCE=${DB_SOURCE}
+      - JWT_SECRET=${JWT_SECRET}
+      - INVITE_EXPIRY_HOURS=${INVITE_EXPIRY_HOURS}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
     volumes:
       - companies-service-go-cache:/go/pkg/mod
       - /tmp:/tmp
