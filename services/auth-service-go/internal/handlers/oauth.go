@@ -16,13 +16,15 @@ type OAuthHandler struct {
 	oauthService ports.OAuthService
 	jwtService   ports.JWTService
 	errorHandler *ErrorHandler
+	frontendURL  string
 }
 
-func NewOAuthHandler(oauthService ports.OAuthService, jwtService ports.JWTService, logger *zap.Logger) *OAuthHandler {
+func NewOAuthHandler(oauthService ports.OAuthService, jwtService ports.JWTService, frontendURL string, logger *zap.Logger) *OAuthHandler {
 	return &OAuthHandler{
 		oauthService: oauthService,
 		jwtService:   jwtService,
 		errorHandler: NewErrorHandler(logger),
+		frontendURL:  frontendURL,
 	}
 }
 
@@ -78,8 +80,8 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 
 	c.SetCookie("oauth_state", "", -1, "/", "", false, true)
 
-	frontendURL := "https://api.prazozero.com.br/auth/callback?access_token=" + accessToken + "&refresh_token=" + refreshToken
-	c.Redirect(http.StatusTemporaryRedirect, frontendURL)
+	redirectURL := h.frontendURL + "/auth/callback?access_token=" + accessToken + "&refresh_token=" + refreshToken
+	c.Redirect(http.StatusTemporaryRedirect, redirectURL)
 }
 
 func generateRandomState() (string, error) {

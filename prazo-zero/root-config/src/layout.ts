@@ -51,6 +51,11 @@ export const singleSpaLayout = `
           <application name="authentication"></application>
         </div>
       </route>
+      <route path="/auth/callback">
+        <div id="content-area" class="fullscreen-content">
+          <application name="authentication"></application>
+        </div>
+      </route>
       <route default>
         <div id="content-area" class="fullscreen-content">
           <div class="error-page-container">

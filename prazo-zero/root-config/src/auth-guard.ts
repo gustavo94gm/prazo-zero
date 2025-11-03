@@ -6,6 +6,7 @@ const PUBLIC_ROUTES = [
   '/sign-up',
   '/verify-magic-link',
   '/verify-otp',
+  '/auth/callback',
 ];
 
 export function isPublicRoute(path: string): boolean {

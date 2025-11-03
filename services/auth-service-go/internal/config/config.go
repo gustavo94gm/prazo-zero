@@ -17,6 +17,7 @@ type Config struct {
 	GoogleOAuthClientID      string        `mapstructure:"GOOGLE_OAUTH_CLIENT_ID"`
 	GoogleOAuthClientSecret  string        `mapstructure:"GOOGLE_OAUTH_CLIENT_SECRET"`
 	GoogleOAuthRedirectURL   string        `mapstructure:"GOOGLE_OAUTH_REDIRECT_URL"`
+	FrontendURL              string        `mapstructure:"FRONTEND_URL"`
 	ResendAPIKey             string        `mapstructure:"RESEND_API_KEY"`
 	ResendFromEmail          string        `mapstructure:"RESEND_FROM_EMAIL"`
 	AppName                  string        `mapstructure:"APP_NAME"`
@@ -38,6 +39,7 @@ func LoadConfig(path string) (config Config, err error) {
 	viper.SetDefault("PORT", "3001")
 	viper.SetDefault("JWT_ACCESS_TOKEN_TTL", "15m")
 	viper.SetDefault("JWT_REFRESH_TOKEN_TTL", "168h")
+	viper.SetDefault("FRONTEND_URL", "http://localhost:4000")
 	viper.SetDefault("JAEGER_AGENT_HOST", "jaeger")
 	viper.SetDefault("JAEGER_AGENT_PORT", "4318")
 	viper.SetDefault("JAEGER_SAMPLER_TYPE", "const")
@@ -85,6 +87,13 @@ func LoadConfig(path string) (config Config, err error) {
 	}
 	if config.AppURL == "" {
 		config.AppURL = os.Getenv("APP_URL")
+	}
+	if config.FrontendURL == "" {
+		if envURL := os.Getenv("FRONTEND_URL"); envURL != "" {
+			config.FrontendURL = envURL
+		} else {
+			config.FrontendURL = "http://localhost:4000"
+		}
 	}
 	
 	if config.JaegerAgentHost == "" {

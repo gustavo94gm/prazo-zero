@@ -22,7 +22,11 @@ export function OAuthCallbackPage() {
         }
 
         const response = await fetch(
-          'http://localhost:3001/api/v1/session/me',
+          `${
+            process.env.NODE_ENV === 'production'
+              ? 'https://auth.prazozero.com/api/v1/session/me'
+              : 'http://localhost:3001/api/v1/session/me'
+          }`,
           {
             headers: {
               Authorization: `Bearer ${accessToken}`,
