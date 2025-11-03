@@ -37,3 +37,12 @@ export {
 } from './components/ui/select'
 export { Switch } from './components/ui/switch'
 export { Input } from './components/ui/input'
+export {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from './components/ui/breadcrumb'
