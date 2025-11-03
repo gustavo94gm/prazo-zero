@@ -51,6 +51,14 @@ func main() {
 		zap.Int("secret_length", len(cfg.JWTSecret)),
 	)
 
+	logger.Info("oauth_configuration_loaded",
+		zap.Bool("client_id_present", cfg.GoogleOAuthClientID != ""),
+		zap.Bool("client_secret_present", cfg.GoogleOAuthClientSecret != ""),
+		zap.Bool("redirect_url_present", cfg.GoogleOAuthRedirectURL != ""),
+		zap.Int("client_id_length", len(cfg.GoogleOAuthClientID)),
+		zap.String("redirect_url", cfg.GoogleOAuthRedirectURL),
+	)
+
 	db, err := database.NewClient(cfg, logger)
 	if err != nil {
 		logger.Fatal("could not connect to database", zap.Error(err))

@@ -76,6 +76,15 @@ func LoadConfig(path string) (config Config, err error) {
 	if config.JWTSecret == "" {
 		config.JWTSecret = os.Getenv("JWT_SECRET")
 	}
+	if config.GoogleOAuthClientID == "" {
+		config.GoogleOAuthClientID = os.Getenv("GOOGLE_OAUTH_CLIENT_ID")
+	}
+	if config.GoogleOAuthClientSecret == "" {
+		config.GoogleOAuthClientSecret = os.Getenv("GOOGLE_OAUTH_CLIENT_SECRET")
+	}
+	if config.GoogleOAuthRedirectURL == "" {
+		config.GoogleOAuthRedirectURL = os.Getenv("GOOGLE_OAUTH_REDIRECT_URL")
+	}
 	if config.ResendAPIKey == "" {
 		config.ResendAPIKey = os.Getenv("RESEND_API_KEY")
 	}
