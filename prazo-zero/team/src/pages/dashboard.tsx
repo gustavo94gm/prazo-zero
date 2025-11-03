@@ -195,6 +195,8 @@ export default function Dashboard() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onSelect={handleSelectCompany}
+            selectedId={selectedCompanyId}
+            defaultId={companyId}
           />
         </div>
 

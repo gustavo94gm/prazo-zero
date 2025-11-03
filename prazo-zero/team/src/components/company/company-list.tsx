@@ -13,6 +13,8 @@ interface CompanyListProps {
   onEdit: (company: Company) => void;
   onDelete: (company: Company) => void;
   onSelect?: (id: string) => void;
+  selectedId?: string;
+  defaultId?: string;
 }
 
 export function CompanyList({
@@ -20,6 +22,8 @@ export function CompanyList({
   onEdit,
   onDelete,
   onSelect,
+  selectedId,
+  defaultId,
 }: CompanyListProps) {
   const userId = getUserId();
 
@@ -35,11 +39,15 @@ export function CompanyList({
         companies.map((company) => (
           <Card
             key={company.id}
-            className={
+            className={`${
               onSelect
                 ? 'cursor-pointer hover:bg-accent/50 transition-colors'
                 : ''
-            }
+            } ${
+              company.id === selectedId || company.id === defaultId
+                ? 'border-green-700'
+                : ''
+            }`}
             onClick={() => onSelect?.(company.id)}
           >
             <CardHeader>
