@@ -4,6 +4,7 @@ import {
   SignUpPage,
   VerifyMagicLinkPage,
   VerifyOTPPage,
+  OAuthCallbackPage,
 } from '@/features/auth';
 
 export function App() {
@@ -13,6 +14,7 @@ export function App() {
       <Route path='/sign-up' element={<SignUpPage />} />
       <Route path='/verify-magic-link' element={<VerifyMagicLinkPage />} />
       <Route path='/verify-otp' element={<VerifyOTPPage />} />
+      <Route path='/auth/callback' element={<OAuthCallbackPage />} />
       <Route path='/' element={<Navigate to='/sign-in' replace />} />
     </Routes>
   );

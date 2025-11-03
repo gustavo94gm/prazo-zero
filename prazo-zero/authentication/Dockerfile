@@ -4,8 +4,11 @@ RUN npm install -g pnpm
 
 WORKDIR /packages
 
-COPY packages/auth-sdk ./auth-sdk
-COPY packages/session ./session
+COPY packages/auth-sdk /packages/auth-sdk
+
+COPY packages/session /packages/session
+
+COPY packages/design-system /packages/design-system
 
 WORKDIR /packages/auth-sdk
 RUN pnpm install --frozen-lockfile
