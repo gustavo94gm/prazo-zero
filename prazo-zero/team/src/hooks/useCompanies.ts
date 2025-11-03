@@ -53,7 +53,7 @@ export function useCompanies(companyId?: string) {
     try {
       const response = await api.post('/companies', { name });
       setCompanies((prev) => [...prev, response.data]);
-      toast.success('Company created successfully');
+      toast.success('Empresa criada com sucesso');
     } catch (err) {
       console.error(err);
       const errorMessage = 'Falha ao criar empresa';

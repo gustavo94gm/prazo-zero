@@ -5,6 +5,7 @@ import { useInvites } from '@/hooks/useInvites';
 import { CompanyList } from '@/components/company/company-list';
 import { MemberList } from '@/components/members/member-list';
 import { InviteList } from '@/components/invites/invite-list';
+import { CompanyCreateModal } from '@/components/company/company-create-modal';
 import { CompanyEditModal } from '@/components/company/company-edit-modal';
 import { CompanyDeleteModal } from '@/components/company/company-delete-modal';
 import { InviteCreateModal } from '@/components/invites/invite-create-modal';
@@ -16,6 +17,8 @@ import {
   CardTitle,
   CardContent,
 } from '@prazo-zero/design-system';
+import { Button } from '@prazo-zero/design-system';
+import { Plus } from 'lucide-react';
 import type { Company } from '@/types/company';
 import type { Member } from '@/types/member';
 import type { Invite } from '@/types/invite';
@@ -24,10 +27,12 @@ export default function Dashboard() {
   const {
     companies,
     loading: companiesLoading,
+    createCompany,
     deleteCompany,
     updateCompany,
   } = useCompanies();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>('');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
   const [deletingCompany, setDeletingCompany] = useState<Company | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -90,6 +95,19 @@ export default function Dashboard() {
 
   const handleSelectCompany = (id: string) => {
     setSelectedCompanyId(id);
+  };
+
+  const handleOpenCreateModal = () => {
+    setIsCreateModalOpen(true);
+  };
+
+  const handleCreateCompany = async (name: string) => {
+    try {
+      await createCompany(name);
+    } catch (error) {
+      console.error('Failed to create company:', error);
+      throw error;
+    }
   };
 
   const handleOpenInviteModal = () => {
@@ -165,7 +183,13 @@ export default function Dashboard() {
 
       <div className='grid gap-6 md:grid-cols-2'>
         <div className='md:col-span-2 space-y-4'>
-          <h2 className='text-2xl font-semibold'>Sua Empresa</h2>
+          <div className='flex items-center justify-between'>
+            <h2 className='text-2xl font-semibold'>Suas Empresas</h2>
+            <Button onClick={handleOpenCreateModal} size='sm'>
+              <Plus className='w-4 h-4 mr-2' />
+              Nova Empresa
+            </Button>
+          </div>
           <CompanyList
             companies={companies || []}
             onEdit={handleEdit}
@@ -218,14 +242,20 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle>Bem-vindo!</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className='space-y-4'>
             <p className='text-muted-foreground'>
               Você ainda não possui empresas cadastradas. Crie sua primeira
-              empresa para começar.
+              empresa para começar a gerenciar membros e convites.
             </p>
           </CardContent>
         </Card>
       )}
+
+      <CompanyCreateModal
+        open={isCreateModalOpen}
+        onOpenChange={setIsCreateModalOpen}
+        onCreate={handleCreateCompany}
+      />
 
       <CompanyEditModal
         company={editingCompany}
