@@ -16,7 +16,7 @@ import {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar className='h-screen' {...props}>
+    <Sidebar {...props}>
       <SidebarHeader>
         <SidebarBrand />
       </SidebarHeader>
