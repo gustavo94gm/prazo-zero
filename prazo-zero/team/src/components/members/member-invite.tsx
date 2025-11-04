@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@prazo-zero/design-system';
 import { Label } from '@prazo-zero/design-system';
-import { Input } from '@/components/ui/input';
+import { Input } from '@prazo-zero/design-system';
 
 interface MemberInviteProps {
   onInvite: (email: string) => void;
