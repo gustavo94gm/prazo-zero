@@ -4,7 +4,7 @@ import {
   TableHead,
   TableHeader as ShadcnTableHeader,
   TableRow,
-} from '@/shared/components/ui/table';
+} from '@prazo-zero/design-system';
 
 interface DataTableHeaderProps<TData> {
   table: TanstackTable<TData>;

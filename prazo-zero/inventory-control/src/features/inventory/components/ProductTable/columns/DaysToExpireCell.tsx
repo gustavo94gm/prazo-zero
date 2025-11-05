@@ -1,6 +1,6 @@
 import type { Product } from '@/features/inventory/types';
-import { Badge } from '@/shared/components/ui/badge';
-import type { BadgeProps } from '@/shared/components/ui/badge';
+import { Badge } from '@prazo-zero/design-system';
+import type { BadgeProps } from '@prazo-zero/design-system';
 import { calculateDaysUntilExpiration } from '@/shared/utils/';
 import { useExpiryDateStore } from '@/features/inventory/store/expiry-date';
 
@@ -41,5 +41,9 @@ export function DaysToExpireCell({ product }: DaysToExpireCellProps) {
     text = days === 1 ? `Vence em 1 dia` : `Vence em ${days} dias`;
   }
 
-  return <Badge variant={variant}>{text}</Badge>;
+  return (
+    <Badge variant={variant} className='font-[600]'>
+      {text}
+    </Badge>
+  );
 }

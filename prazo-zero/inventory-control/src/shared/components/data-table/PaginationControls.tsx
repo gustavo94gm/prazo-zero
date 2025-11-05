@@ -1,5 +1,5 @@
 import type { Table as TanstackTable } from '@tanstack/react-table';
-import { Button } from '@/shared/components/ui/button';
+import { Button } from '@prazo-zero/design-system';
 import {
   LuArrowBigLeft,
   LuArrowBigRight,

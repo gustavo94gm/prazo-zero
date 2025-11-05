@@ -1,7 +1,7 @@
 import type { Table, Column } from '@tanstack/react-table';
 import React from 'react';
 import { LuSettings2 } from 'react-icons/lu';
-import { Button } from '@/shared/components/ui/button';
+import { Button } from '@prazo-zero/design-system';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -9,7 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
+} from '@prazo-zero/design-system';
 
 interface ColumnVisibilityProps<TData> {
   table: Table<TData>;

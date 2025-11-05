@@ -9,7 +9,7 @@ import {
   type ColumnFiltersState,
   type ColumnResizeMode,
 } from '@tanstack/react-table';
-import { Table } from '@/shared/components/ui/table';
+import { Table } from '@prazo-zero/design-system';
 import { useState, useEffect } from 'react';
 import { PaginationControls } from '@/shared/components/data-table/';
 import { FilterControls } from '@/shared/components/data-table/';

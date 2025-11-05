@@ -1,5 +1,5 @@
 import type { Table as TanstackTable } from '@tanstack/react-table';
-import { Input } from '@/shared/components/ui/input';
+import { Input } from '@prazo-zero/design-system';
 import { ColumnVisibility } from '@/shared/components/data-table/ColumnVisibility';
 
 interface FilterControlsProps<TData> {

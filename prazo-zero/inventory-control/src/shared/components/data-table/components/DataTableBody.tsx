@@ -4,7 +4,7 @@ import {
   TableBody as ShadcnTableBody,
   TableCell,
   TableRow,
-} from '@/shared/components/ui/table';
+} from '@prazo-zero/design-system';
 
 interface DataTableBodyProps<TData, TValue = unknown> {
   table: TanstackTable<TData>;

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Input } from '@/shared/components/ui/input';
+import { Input } from '@prazo-zero/design-system';
 import { formatDate, toInputDate } from '@/shared/utils/date';
 
 interface EditableDateCellProps {

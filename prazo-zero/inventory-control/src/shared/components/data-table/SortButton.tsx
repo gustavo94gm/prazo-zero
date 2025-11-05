@@ -4,7 +4,7 @@ import {
   LuArrowDownNarrowWide,
   LuArrowUpNarrowWide,
 } from 'react-icons/lu';
-import { Button } from '@/shared/components/ui/button';
+import { Button } from '@prazo-zero/design-system';
 
 interface SortButtonProps<TData> {
   column: Column<TData, unknown>;

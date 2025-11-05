@@ -5,7 +5,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shared/components/ui/select';
+} from '@prazo-zero/design-system';
 import { TABLE_CONFIG } from '@/core/config/constants';
 
 interface TableToolbarProps<TData> {
