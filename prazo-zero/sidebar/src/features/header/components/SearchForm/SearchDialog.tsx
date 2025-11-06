@@ -7,7 +7,7 @@ import {
   CommandList,
   CommandSeparator,
   CommandShortcut,
-} from '@/components/ui/command';
+} from '@prazo-zero/design-system';
 import { Calendar, Settings, User } from 'lucide-react';
 
 interface SearchDialogProps {

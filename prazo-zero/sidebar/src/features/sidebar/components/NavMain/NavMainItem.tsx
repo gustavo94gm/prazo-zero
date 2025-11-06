@@ -3,7 +3,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+} from '@prazo-zero/design-system';
 import {
   SidebarMenuButton,
   SidebarMenuItem,
@@ -11,7 +11,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@prazo-zero/design-system';
 import type { NavItem } from '@/features/sidebar/types';
 
 interface NavMainItemProps {

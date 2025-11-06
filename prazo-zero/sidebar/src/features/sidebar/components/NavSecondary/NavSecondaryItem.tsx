@@ -1,5 +1,5 @@
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@prazo-zero/design-system';
 import type { NavSecondaryItem as NavSecondaryItemType } from '@/features/sidebar/types';
 
 interface NavSecondaryItemProps {

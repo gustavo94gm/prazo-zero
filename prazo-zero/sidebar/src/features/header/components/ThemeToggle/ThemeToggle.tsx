@@ -1,7 +1,7 @@
 'use client';
 
 import { MoonIcon, SunIcon } from 'lucide-react';
-import { Toggle } from '@/components/ui/toggle';
+import { Toggle } from '@prazo-zero/design-system';
 import { useTheme } from '@/features';
 
 export function ThemeToggle() {

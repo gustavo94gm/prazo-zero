@@ -1,4 +1,4 @@
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@prazo-zero/design-system';
 import { HeaderToggle, HeaderBreadcrumb, HeaderActions } from '@/features';
 
 export function SiteHeader() {

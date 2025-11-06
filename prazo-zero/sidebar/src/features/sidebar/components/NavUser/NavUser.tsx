@@ -1,8 +1,5 @@
 import { ChevronsUpDown } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger } from '@prazo-zero/design-system';
 import {
   SidebarMenu,
   SidebarMenuButton,

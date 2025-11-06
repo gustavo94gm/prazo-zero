@@ -1,5 +1,5 @@
 import { SidebarIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@prazo-zero/design-system';
 import { useSidebar } from '@/components/ui/use-sidebar-context';
 
 export function HeaderToggle() {

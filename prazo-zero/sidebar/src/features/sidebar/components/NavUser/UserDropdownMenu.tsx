@@ -6,8 +6,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
+} from '@prazo-zero/design-system';
+import { Badge } from '@prazo-zero/design-system';
 import { UserAvatar, UserInfo } from '@/features/sidebar/components/NavUser';
 import { UserPreferencesDialog } from './UserPreferencesDialog';
 import { clearSession } from '@prazo-zero/session';
