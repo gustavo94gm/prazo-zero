@@ -1,7 +1,7 @@
 import singleSpaReact from 'single-spa-react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css';
+import '@prazo-zero/design-system/dist/index.css';
 
 import Root from './Root';
 
