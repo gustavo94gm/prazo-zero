@@ -25,7 +25,7 @@ export function HeaderBreadcrumb() {
   };
 
   return (
-    <Breadcrumb className='hidden sm:block'>
+    <Breadcrumb className='max-sm:hidden'>
       <BreadcrumbList className='rounded-md border bg-background px-3 py-2 shadow-xs'>
         {breadcrumbs.map((item, index) => (
           <div key={item.href} className='flex items-center gap-2'>
