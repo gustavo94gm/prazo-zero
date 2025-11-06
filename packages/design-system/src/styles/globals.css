@@ -184,10 +184,22 @@
   --color-expiry-warning-hover: oklch(0.665 0.138 97.321);
   --color-expiry-danger: oklch(0.577 0.245 27.325);
   --color-expiry-danger-hover: oklch(0.477 0.195 27.325);
+  --color-em-breve: oklch(0.8535 0.1744 88.77);
+  --color-em-breve-foreground: oklch(0.2 0.1 90);
+  --color-em-breve-hover: oklch(0.75 0.1 90);
 }
 
 @layer base {
   * {
     border-color: var(--border);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }

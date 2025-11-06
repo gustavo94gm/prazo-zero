@@ -75,3 +75,30 @@ export {
   TableFooter,
   TableHead,
 } from './components/ui/table'
+export { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar'
+export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './components/ui/collapsible'
+export {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandItem,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandSeparator,
+  CommandShortcut,
+} from './components/ui/command'
+export { Separator } from './components/ui/separator'
+export {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetClose,
+  SheetDescription,
+  SheetTitle,
+} from './components/ui/sheet'
+export { Skeleton } from './components/ui/skeleton'
+export { Toggle, toggleVariants } from './components/ui/toggle'
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './components/ui/tooltip'

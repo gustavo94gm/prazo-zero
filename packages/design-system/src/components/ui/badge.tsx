@@ -21,6 +21,8 @@ const badgeVariants = cva(
           'border-transparent bg-[var(--color-expiry-warning)] text-white hover:bg-[var(--color-expiry-warning-hover)]',
         product_expired_date_danger:
           'border-transparent bg-[var(--color-expiry-danger)] text-white hover:bg-[var(--color-expiry-danger-hover)]',
+        em_breve:
+          'border-transparent bg-[var(--color-em-breve)] text-[var(--color-em-breve-foreground)] hover:bg-[var(--color-em-breve-hover)]',
       },
     },
     defaultVariants: {
