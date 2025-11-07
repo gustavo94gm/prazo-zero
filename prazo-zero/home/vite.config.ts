@@ -18,7 +18,7 @@ export default defineConfig({
   build: {
     target: 'esnext',
     modulePreload: false,
-    minify: false,
+    minify: true,
     rollupOptions: {
       input: {
         home: './src/single-spa-application.tsx',

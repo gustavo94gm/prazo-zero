@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: 'esnext',
-    minify: false,
+    minify: true,
     cssCodeSplit: false,
   },
   server: {
