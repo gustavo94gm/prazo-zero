@@ -37,6 +37,12 @@ const cards: CardInfo[] = [
       'Cadastre novos produtos no sistema, incluindo informações detalhadas',
     emBreve: true,
   },
+  {
+    href: '/team',
+    titulo: 'Equipe',
+    descricao:
+      'Gerencie a sua equipe/empresa de modo geral: membros, ativar/desativar/remover usuários, convidar novos membros.',
+  },
 ];
 
 export default function Home() {
