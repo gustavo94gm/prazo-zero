@@ -93,7 +93,7 @@ func (s *ResendEmailService) SendMagicLink(email, link string) error {
 	}
 
 	var htmlBuffer bytes.Buffer
-	if err := s.htmlTemplates.ExecuteTemplate(&htmlBuffer, "base.html", data); err != nil {
+	if err := s.htmlTemplates.ExecuteTemplate(&htmlBuffer, "magic_link.html", data); err != nil {
 		return fmt.Errorf("failed to execute HTML template: %w", err)
 	}
 
@@ -140,7 +140,7 @@ func (s *ResendEmailService) SendOTP(email, otp string) error {
 	}
 
 	var htmlBuffer bytes.Buffer
-	if err := s.htmlTemplates.ExecuteTemplate(&htmlBuffer, "base.html", data); err != nil {
+	if err := s.htmlTemplates.ExecuteTemplate(&htmlBuffer, "otp.html", data); err != nil {
 		return fmt.Errorf("failed to execute HTML template: %w", err)
 	}
 
