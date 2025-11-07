@@ -4,6 +4,8 @@ RUN npm install -g pnpm
 
 COPY packages/design-system /packages/design-system
 
+COPY packages/api /packages/api
+
 WORKDIR /app
 
 COPY prazo-zero/donations/package.json prazo-zero/donations/pnpm-lock.yaml ./
