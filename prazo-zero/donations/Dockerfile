@@ -2,6 +2,8 @@ FROM node:22-alpine
 
 RUN npm install -g pnpm
 
+COPY packages/design-system /packages/design-system
+
 WORKDIR /app
 
 COPY prazo-zero/donations/package.json prazo-zero/donations/pnpm-lock.yaml ./

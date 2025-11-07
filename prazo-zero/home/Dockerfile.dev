@@ -6,6 +6,8 @@ COPY packages/auth-sdk /packages/auth-sdk
 
 COPY packages/session /packages/session
 
+COPY packages/design-system /packages/design-system
+
 WORKDIR /app
 
 COPY prazo-zero/home/package.json prazo-zero/home/pnpm-lock.yaml ./
