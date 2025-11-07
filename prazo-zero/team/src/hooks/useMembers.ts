@@ -17,7 +17,7 @@ export function useMembers(companyId: string) {
         setMembers(response.data.data);
       } catch (err) {
         console.error(err);
-        const errorMessage = 'Failed to fetch members';
+        const errorMessage = 'Falha ao buscar membros';
         setError(errorMessage);
         toast.error(errorMessage);
       } finally {
@@ -36,10 +36,10 @@ export function useMembers(companyId: string) {
     try {
       const response = await api.post(`/companies/${companyId}/members`, data);
       setMembers((prevMembers) => [...prevMembers, response.data]);
-      toast.success('Member added successfully');
+      toast.success('Membro adicionado com sucesso');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to add member';
+      const errorMessage = 'Falha ao adicionar membro';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
@@ -58,10 +58,10 @@ export function useMembers(companyId: string) {
       setMembers((prev) =>
         prev.map((m) => (m.id === memberId ? response.data : m))
       );
-      toast.success('Member updated successfully');
+      toast.success('Informações do membro atualizadas com sucesso');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to update member';
+      const errorMessage = 'Falha ao atualizar as informações do membro';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
@@ -72,10 +72,10 @@ export function useMembers(companyId: string) {
     try {
       await api.delete(`/companies/${companyId}/members/${memberId}`);
       setMembers((prev) => prev.filter((m) => m.id !== memberId));
-      toast.success('Member removed successfully');
+      toast.success('Membro removido com sucesso');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to remove member';
+      const errorMessage = 'Falha ao remover membro';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;

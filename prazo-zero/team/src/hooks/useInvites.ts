@@ -16,7 +16,7 @@ export function useInvites(companyId?: string, inviteToken?: string) {
           setInvites(response.data.data);
         } catch (err) {
           console.error(err);
-          const errorMessage = 'Failed to fetch invites';
+          const errorMessage = 'Falha ao buscar convites';
           setError(errorMessage);
           toast.error(errorMessage);
         } finally {
@@ -28,7 +28,7 @@ export function useInvites(companyId?: string, inviteToken?: string) {
           setInvites([response.data]);
         } catch (err) {
           console.error(err);
-          const errorMessage = 'Failed to fetch invite';
+          const errorMessage = 'Falha ao buscar convite';
           setError(errorMessage);
           toast.error(errorMessage);
         } finally {
@@ -47,10 +47,10 @@ export function useInvites(companyId?: string, inviteToken?: string) {
         email,
       });
       setInvites((prevInvites) => [...prevInvites, response.data]);
-      toast.success('Invite created successfully');
+      toast.success('Convite criado com sucesso');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to create invite';
+      const errorMessage = 'Falha ao criar convite';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
@@ -63,7 +63,7 @@ export function useInvites(companyId?: string, inviteToken?: string) {
       toast.success('Invite accepted successfully');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to accept invite';
+      const errorMessage = 'Falha ao aceitar convite';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
@@ -75,10 +75,10 @@ export function useInvites(companyId?: string, inviteToken?: string) {
     try {
       await api.delete(`/companies/${companyId}/invites/${inviteId}`);
       setInvites((prev) => prev.filter((i) => i.id !== inviteId));
-      toast.success('Invite revoked successfully');
+      toast.success('Convite revogado com sucesso');
     } catch (err) {
       console.error(err);
-      const errorMessage = 'Failed to revoke invite';
+      const errorMessage = 'Falha ao revogar convite';
       setError(errorMessage);
       toast.error(errorMessage);
       throw err;
