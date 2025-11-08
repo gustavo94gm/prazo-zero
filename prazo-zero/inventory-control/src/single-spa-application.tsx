@@ -4,6 +4,10 @@ import ReactDOM from 'react-dom/client';
 import '@prazo-zero/design-system/dist/index.css';
 
 import Root from './Root';
+import { setApiBaseUrls } from '@prazo-zero/api';
+import { API_BASE_URLS } from '@/core/config/constants';
+
+setApiBaseUrls(API_BASE_URLS);
 
 const reactLifecycles = singleSpaReact({
   React,
