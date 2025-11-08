@@ -31,15 +31,19 @@ export default function QuantityDefinition({
   useEffect(() => {
     const initial: Record<string, number> = {};
     selectedProducts.forEach((p) => {
-      initial[p.id] = 1;
+      initial[p.id] = Math.min(1, Math.max(1, p.total_stock));
     });
     setQuantities(initial);
   }, [selectedProducts]);
 
   const updateQuantity = (productId: string, value: number) => {
+    const prod = selectedProducts.find((p) => p.id === productId);
+    const max = Math.max(0, prod?.total_stock ?? 0);
+    const min = max === 0 ? 0 : 1;
+    const clamped = Math.max(min, Math.min(value, max));
     setQuantities((prev) => ({
       ...prev,
-      [productId]: Math.max(1, Math.min(value, 9999)),
+      [productId]: clamped,
     }));
   };
 
@@ -83,22 +87,27 @@ export default function QuantityDefinition({
                   onClick={() =>
                     updateQuantity(
                       product.id,
-                      (quantities[product.id] || 1) - 1
+                      (quantities[product.id] ?? 0) - 1
                     )
                   }
-                  disabled={(quantities[product.id] || 1) <= 1}
+                  disabled={
+                    (quantities[product.id] ?? 0) <= 1 ||
+                    product.total_stock === 0
+                  }
                 >
                   <Minus className='w-4 h-4' />
                 </Button>
                 <Input
                   type='number'
-                  value={quantities[product.id] || 1}
-                  onChange={(e) =>
-                    updateQuantity(product.id, parseInt(e.target.value) || 1)
-                  }
+                  value={quantities[product.id] ?? 0}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    const nextVal = Number.isNaN(parsed) ? 0 : parsed;
+                    updateQuantity(product.id, nextVal);
+                  }}
                   className='w-20 text-center'
-                  min={1}
-                  max={9999}
+                  min={product.total_stock === 0 ? 0 : 1}
+                  max={product.total_stock}
                 />
                 <Button
                   variant='outline'
@@ -106,10 +115,12 @@ export default function QuantityDefinition({
                   onClick={() =>
                     updateQuantity(
                       product.id,
-                      (quantities[product.id] || 1) + 1
+                      (quantities[product.id] ?? 0) + 1
                     )
                   }
-                  disabled={(quantities[product.id] || 1) >= 9999}
+                  disabled={
+                    (quantities[product.id] ?? 0) >= product.total_stock
+                  }
                 >
                   <Plus className='w-4 h-4' />
                 </Button>
@@ -125,7 +136,16 @@ export default function QuantityDefinition({
         <Button variant='outline' onClick={onBack}>
           Voltar
         </Button>
-        <Button onClick={handleNext}>Próximo</Button>
+        <Button
+          onClick={handleNext}
+          disabled={selectedProducts.some(
+            (p) =>
+              (quantities[p.id] ?? 0) < 1 ||
+              (quantities[p.id] ?? 0) > p.total_stock
+          )}
+        >
+          Próximo
+        </Button>
       </CardFooter>
     </Card>
   );

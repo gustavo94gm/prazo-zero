@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatPhoneBR, isValidPhoneBR, extractDigits } from '../../lib/utils';
 import type { DonorInfo } from '../../types/donation';
 import {
   Button,
@@ -47,8 +48,8 @@ export default function DonorInformation({
 
     if (!formData.contact.trim()) {
       newErrors.contact = 'Contato é obrigatório';
-    } else if (!/^[\d\s()\-+]+$/.test(formData.contact)) {
-      newErrors.contact = 'Contato inválido';
+    } else if (!isValidPhoneBR(formData.contact)) {
+      newErrors.contact = 'Contato inválido. Informe um telefone com DDD.';
     }
 
     if (!formData.address.trim()) {
@@ -71,6 +72,13 @@ export default function DonorInformation({
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+  };
+
+  const handlePhoneChange = (raw: string) => {
+    const digits = extractDigits(raw).slice(0, 11);
+    const formatted = formatPhoneBR(digits);
+    setFormData((prev) => ({ ...prev, contact: formatted }));
+    if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
   };
 
   return (
@@ -116,8 +124,11 @@ export default function DonorInformation({
             <Input
               id='contact'
               placeholder='(00) 00000-0000'
+              type='tel'
+              inputMode='numeric'
+              maxLength={15}
               value={formData.contact}
-              onChange={(e) => handleChange('contact', e.target.value)}
+              onChange={(e) => handlePhoneChange(e.target.value)}
               className={errors.contact ? 'border-red-500' : ''}
             />
             {errors.contact && (

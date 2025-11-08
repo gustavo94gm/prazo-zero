@@ -1,4 +1,5 @@
 import type { DonationItem, DonorInfo } from '../../types/donation';
+import { formatPhoneBR } from '../../lib/utils';
 import {
   Button,
   Card,
@@ -96,7 +97,7 @@ export default function CheckoutReview({
             <div className='flex items-start gap-2'>
               <Phone className='w-4 h-4 text-gray-500 mt-0.5' />
               <div>
-                <div className='text-sm'>{donorInfo.contact}</div>
+                <div className='text-sm'>{formatPhoneBR(donorInfo.contact)}</div>
               </div>
             </div>
             <div className='flex items-start gap-2'>
