@@ -10,7 +10,6 @@
     "preview": "vite preview --port 4002 --host 0.0.0.0"
   },
   "dependencies": {
-    "@prazo-zero/auth-sdk": "file:../../packages/auth-sdk",
     "@prazo-zero/session": "file:../../packages/session",
     "@prazo-zero/design-system": "file:../../packages/design-system",
     "@radix-ui/react-avatar": "^1.1.10",
