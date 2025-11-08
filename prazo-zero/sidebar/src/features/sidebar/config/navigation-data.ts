@@ -34,7 +34,6 @@ export const navigationData: NavItem[] = [
     title: 'Doações',
     url: '/donations',
     icon: HeartHandshake,
-    badge: 'Em breve',
   },
   {
     title: 'Equipe',
