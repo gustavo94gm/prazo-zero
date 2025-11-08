@@ -2,11 +2,11 @@ FROM node:22-alpine
 
 RUN npm install -g pnpm
 
-COPY packages/auth-sdk /packages/auth-sdk
-
 COPY packages/session /packages/session
 
 COPY packages/design-system /packages/design-system
+
+COPY packages/api /packages/api
 
 WORKDIR /app
 
