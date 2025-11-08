@@ -10,9 +10,10 @@
     "preview": "vite preview --port 4006 --host 0.0.0.0"
   },
   "dependencies": {
-    "@prazo-zero/design-system": "file:../../packages/design-system",
     "@prazo-zero/api": "file:../../packages/api",
+    "@prazo-zero/design-system": "file:../../packages/design-system",
     "@tailwindcss/vite": "^4.1.16",
+    "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.548.0",

@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 
 import Root from './Root';
+import { setApiBaseUrls } from '@prazo-zero/api';
 
 const reactLifecycles = singleSpaReact({
   React,
@@ -15,6 +16,16 @@ const reactLifecycles = singleSpaReact({
 });
 
 export const bootstrap = async (props: unknown) => {
+  const isProduction = import.meta.env.MODE === 'production';
+  setApiBaseUrls({
+    PRODUCT_SERVICE: isProduction
+      ? 'https://awise.prazozero.com.br/api/v1'
+      : 'http://localhost:3003/api/v1',
+    AWISE_SERVICE: isProduction
+      ? 'https://awise.prazozero.com.br/api/awise'
+      : 'http://localhost:3003/api/awise',
+  });
+
   console.log('Donations bootstrap called', props);
   return reactLifecycles.bootstrap(props);
 };
