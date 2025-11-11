@@ -2,9 +2,11 @@ import { useMemo } from 'react';
 import { useInventoryProducts } from '@/features/inventory/hooks';
 import { productColumns } from '@/features/inventory/components/ProductTable/columns';
 import { DataTable } from '@/shared/components/data-table/DataTable';
+import { useActiveCompany } from '@/hooks/useActiveCompany';
 
 export function ProductTable() {
-  const { data, isLoading } = useInventoryProducts();
+  const { activeCompanyId } = useActiveCompany();
+  const { data, isLoading } = useInventoryProducts(activeCompanyId || '');
 
   const columns = useMemo(() => productColumns, []);
 
