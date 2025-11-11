@@ -14,13 +14,16 @@ import (
 	"time"
 
 	"api-external/internal/config"
+	"api-external/internal/database"
 	"api-external/internal/middleware"
+	"api-external/internal/repository"
 	"api-external/internal/telemetry"
 
 	"github.com/gorilla/mux"
 	"github.com/rs/cors"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux"
 	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 // RawProduct represents the raw structure from awise API
@@ -108,35 +111,32 @@ type Response struct {
 	Message string      `json:"message,omitempty"`
 }
 
-func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
-	cfg, err := config.LoadConfig(".")
+func getAwiseProducts(w http.ResponseWriter, r *http.Request, cfg *config.Config, db *gorm.DB, logger *zap.Logger) {
+	companyID := r.URL.Query().Get("company_id")
+	if companyID == "" {
+		http.Error(w, "company_id query param is required", http.StatusBadRequest)
+		return
+	}
+
+	cred, err := repository.FindAwiseCredentialsByCompanyID(r.Context(), db, companyID)
 	if err != nil {
-		log.Printf("Error loading config: %v", err)
-		http.Error(w, "Error loading configuration", http.StatusInternalServerError)
+		logger.Error("failed to fetch awise credentials", zap.Error(err), zap.String("company_id", companyID))
+		http.Error(w, "failed to resolve awise credentials", http.StatusInternalServerError)
 		return
 	}
-	
-	userEmail := r.URL.Query().Get("email")
-	if userEmail == "" {
-		log.Printf("Error: User email not provided")
-		http.Error(w, "User email is required", http.StatusBadRequest)
+	if cred == nil || !cred.Token.Valid {
+		http.Error(w, "no awise integration configured for company", http.StatusNotFound)
 		return
 	}
-
-	credentials, ok := cfg.UserCredentialsMap[userEmail]
-	if !ok {
-		log.Printf("Warning: No credentials found for user email: %s, using OLIVEIRA default", userEmail)
-		credentials, ok = cfg.UserCredentialsMap["gustavooliveira@prazozero.com.br"]
-		if !ok {
-			log.Printf("Error: Fallback credentials not found for: %s", "gustavooliveira@prazozero.com.br")
-			http.Error(w, "No credentials configured", http.StatusInternalServerError)
-			return
-		}
+	authToken := cred.Token.String
+	branch := ""
+	company := ""
+	if cred.Branch.Valid { branch = cred.Branch.String }
+	if cred.Company.Valid { company = cred.Company.String }
+	if branch == "" || company == "" {
+		http.Error(w, "awise branch/company missing for integration", http.StatusConflict)
+		return
 	}
-
-	authToken := credentials.AuthToken
-	branch := credentials.Branch
-	company := credentials.Company
 
 	maskedToken := ""
 	if len(authToken) > 8 {
@@ -147,11 +147,12 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request) {
 		maskedToken = "<EMPTY>"
 	}
 	
-	log.Printf("[Awise Config] User: %s, Token: %s, Branch: %s, Company: %s", 
-		userEmail,
-		maskedToken, 
-		func() string { if branch == "" { return "<EMPTY>" }; return branch }(),
-		func() string { if company == "" { return "<EMPTY>" }; return company }())
+	logger.Info("awise credentials resolved",
+		zap.String("company_id", companyID),
+		zap.String("token_masked", maskedToken),
+		zap.String("branch", branch),
+		zap.String("company", company),
+	)
 
 	url := "https://api.useawise.com/products/list"
 	
@@ -318,32 +319,6 @@ func healthCheck(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	log.Printf("[ENV DEBUG] Raw environment variables:")
-	log.Printf("  AWISE_AUTH_TOKEN: %s", func() string {
-		val := os.Getenv("AWISE_AUTH_TOKEN")
-		if val == "" {
-			return "<NOT SET>"
-		}
-		if len(val) > 8 {
-			return val[:4] + "..." + val[len(val)-4:]
-		}
-		return "****"
-	}())
-	log.Printf("  AWISE_BRANCH: %s", func() string {
-		val := os.Getenv("AWISE_BRANCH")
-		if val == "" {
-			return "<NOT SET>"
-		}
-		return val
-	}())
-	log.Printf("  AWISE_COMPANY: %s", func() string {
-		val := os.Getenv("AWISE_COMPANY")
-		if val == "" {
-			return "<NOT SET>"
-		}
-		return val
-	}())
-
 	cfg, err := config.LoadConfig(".")
 	if err != nil {
 		log.Fatalf("Could not load config: %v", err)
@@ -351,20 +326,6 @@ func main() {
 
 	logger, _ := zap.NewProduction()
 	defer logger.Sync()
-
-	maskedToken := ""
-	if len(cfg.AwiseAuthToken) > 8 {
-		maskedToken = cfg.AwiseAuthToken[:4] + "..." + cfg.AwiseAuthToken[len(cfg.AwiseAuthToken)-4:]
-	} else if cfg.AwiseAuthToken != "" {
-		maskedToken = "****"
-	} else {
-		maskedToken = "<EMPTY>"
-	}
-	
-	logger.Info("Awise configuration loaded",
-		zap.String("token", maskedToken),
-		zap.String("branch", func() string { if cfg.AwiseBranch == "" { return "<EMPTY>" }; return cfg.AwiseBranch }()),
-		zap.String("company", func() string { if cfg.AwiseCompany == "" { return "<EMPTY>" }; return cfg.AwiseCompany }()))
 
 	tp, err := telemetry.InitTracer(&cfg)
 	if err != nil {
@@ -383,7 +344,14 @@ func main() {
 	r.Use(middleware.LoggingMiddleware(logger))
 
 	r.HandleFunc("/health", healthCheck).Methods("GET", "OPTIONS")
-	r.HandleFunc("/api/awise/products", getAwiseProducts).Methods("GET", "OPTIONS")
+	dbClient, dbErr := database.NewClient(&cfg, logger)
+	if dbErr != nil {
+		logger.Fatal("failed to init database", zap.Error(dbErr))
+	}
+
+	r.HandleFunc("/api/awise/products", func(w http.ResponseWriter, r *http.Request) {
+		getAwiseProducts(w, r, &cfg, dbClient, logger)
+	}).Methods("GET", "OPTIONS")
 
 	c := cors.New(cors.Options{
 		AllowedOrigins: []string{

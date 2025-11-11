@@ -15,6 +15,7 @@ type AwiseCredentials struct {
 type Config struct {
 	Port                     string        `mapstructure:"PORT"`
 	Host                     string        `mapstructure:"HOST"`
+	DBSource                 string        `mapstructure:"DB_SOURCE"`
 	JaegerAgentHost          string        `mapstructure:"JAEGER_AGENT_HOST"`
 	JaegerAgentPort          string        `mapstructure:"JAEGER_AGENT_PORT"`
 	JaegerSamplerType        string        `mapstructure:"JAEGER_SAMPLER_TYPE"`
@@ -48,6 +49,7 @@ func LoadConfig(path string) (config Config, err error) {
 
 	config.Port = viper.GetString("PORT")
 	config.Host = viper.GetString("HOST")
+	config.DBSource = viper.GetString("DB_SOURCE")
 	config.JaegerAgentHost = viper.GetString("JAEGER_AGENT_HOST")
 	config.JaegerAgentPort = viper.GetString("JAEGER_AGENT_PORT")
 	config.JaegerSamplerType = viper.GetString("JAEGER_SAMPLER_TYPE")
