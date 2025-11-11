@@ -1,18 +1,17 @@
-import { getUserEmail } from '@prazo-zero/session';
 import type { Product, DirectAwiseApiResponse } from '../types';
 import { http } from '../../http/client';
 import { transformAwiseProducts } from '../core/transform';
 
-export async function fetchAwiseProducts(email?: string): Promise<Product[]> {
-  const userEmail = email ?? getUserEmail();
-
-  if (!userEmail) {
-    throw new Error('User email not found. Please login again.');
+export async function fetchAwiseProducts(
+  companyId: string
+): Promise<Product[]> {
+  if (!companyId) {
+    throw new Error('Company ID is required to fetch products.');
   }
 
   const result = await http.get<DirectAwiseApiResponse>('/products', {
     baseUrlKey: 'AWISE_SERVICE',
-    query: { email: userEmail },
+    query: { company_id: companyId },
   });
 
   if (!result.success || !result.data) {

@@ -114,15 +114,13 @@ async function fetchProducts() {
 }
 
 // src/products/clients/awise-service.ts
-import { getUserEmail } from "@prazo-zero/session";
-async function fetchAwiseProducts(email) {
-  const userEmail = email ?? getUserEmail();
-  if (!userEmail) {
-    throw new Error("User email not found. Please login again.");
+async function fetchAwiseProducts(companyId) {
+  if (!companyId) {
+    throw new Error("Company ID is required to fetch products.");
   }
   const result = await http.get("/products", {
     baseUrlKey: "AWISE_SERVICE",
-    query: { email: userEmail }
+    query: { company_id: companyId }
   });
   if (!result.success || !result.data) {
     throw new Error(result.message || "Failed to fetch awise products");

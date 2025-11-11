@@ -142,6 +142,6 @@ declare function transformAwiseProducts(awiseProducts: DirectAwiseProduct[]): Pr
 
 declare function fetchProducts(): Promise<Product[]>;
 
-declare function fetchAwiseProducts(email?: string): Promise<Product[]>;
+declare function fetchAwiseProducts(companyId: string): Promise<Product[]>;
 
 export { type ApiBaseUrls, ApiError, type ApiResponse, type DirectAwiseApiResponse, type DirectAwiseProduct, type Inventory, type PaginatedResponse, type Product, type ProductListResponse, fetchAwiseProducts, fetchProducts, getApiBaseUrl, http, request, setApiBaseUrls, transformAwiseProducts };
