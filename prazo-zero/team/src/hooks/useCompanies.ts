@@ -65,7 +65,14 @@ export function useCompanies(companyId?: string) {
 
   const updateCompany = async (
     id: string,
-    updates: { name?: string; settings?: unknown }
+    updates: {
+      name?: string;
+      settings?: unknown;
+      awise_api_token?: string | null;
+      awise_branch?: string | null;
+      awise_company?: string | null;
+      awise_disconnect?: boolean;
+    }
   ) => {
     try {
       const response = await api.put(`/companies/${id}`, updates);

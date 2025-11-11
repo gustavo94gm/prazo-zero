@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCompanies } from '@/hooks/useCompanies';
 import { useMembers } from '@/hooks/useMembers';
 import { useInvites } from '@/hooks/useInvites';
+import { useActiveCompany } from '@/hooks/useActiveCompany';
 import { CompanyList } from '@/components/company/company-list';
 import { MemberList } from '@/components/members/member-list';
 import { InviteList } from '@/components/invites/invite-list';
@@ -16,12 +17,13 @@ import {
   CardHeader,
   CardTitle,
   CardContent,
+  Button,
 } from '@prazo-zero/design-system';
-import { Button } from '@prazo-zero/design-system';
 import { Plus } from 'lucide-react';
 import type { Company } from '@/types/company';
 import type { Member } from '@/types/member';
 import type { Invite } from '@/types/invite';
+import AwiseIntegrationContent from '@/components/company/awise-integration-content';
 
 export default function Dashboard() {
   const {
@@ -31,7 +33,17 @@ export default function Dashboard() {
     deleteCompany,
     updateCompany,
   } = useCompanies();
+  const { activeCompanyId, setActiveCompanyId } = useActiveCompany();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>('');
+
+  useEffect(() => {
+    if (activeCompanyId && companies) {
+      const companyExists = companies.some((c) => c.id === activeCompanyId);
+      if (companyExists) {
+        setSelectedCompanyId(activeCompanyId);
+      }
+    }
+  }, [activeCompanyId, companies]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
   const [deletingCompany, setDeletingCompany] = useState<Company | null>(null);
@@ -86,6 +98,7 @@ export default function Dashboard() {
       await deleteCompany(deletingCompany.id);
       if (selectedCompanyId === deletingCompany.id) {
         setSelectedCompanyId('');
+        setActiveCompanyId(null);
       }
     } catch (error) {
       console.error('Error deleting company:', error);
@@ -95,6 +108,7 @@ export default function Dashboard() {
 
   const handleSelectCompany = (id: string) => {
     setSelectedCompanyId(id);
+    setActiveCompanyId(id);
   };
 
   const handleOpenCreateModal = () => {
@@ -163,6 +177,9 @@ export default function Dashboard() {
       throw error;
     }
   };
+
+  const selectedCompany =
+    (companies || []).find((c) => c.id === companyId) || null;
 
   if (companiesLoading) {
     return (
@@ -234,6 +251,32 @@ export default function Dashboard() {
                   onCreateInvite={handleOpenInviteModal}
                 />
               )}
+            </div>
+
+            <div className='md:col-span-2 space-y-4'>
+              <h2 className='text-2xl font-semibold'>Integração com ERP's</h2>
+              <h3 className='text-lg font-medium'>
+                Gerencie a integração do seu negócio com sistemas ERP. Confira a
+                lista completa de ERPs suportados na nossa{' '}
+                <a
+                  href='https://prazozero.com.br/integracoes'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='underline hover:text-primary'
+                >
+                  documentação.
+                </a>
+              </h3>
+              <Card>
+                <CardContent className='py-6 space-y-3'>
+                  <AwiseIntegrationContent
+                    company={selectedCompany}
+                    onUpdate={async (id, updates) => {
+                      await updateCompany(id, updates as any);
+                    }}
+                  />
+                </CardContent>
+              </Card>
             </div>
           </>
         )}
