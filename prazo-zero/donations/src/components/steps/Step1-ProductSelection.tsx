@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchAwiseProducts, type Product, ApiError } from '@prazo-zero/api';
+import { useActiveCompany } from '@/hooks/useActiveCompany';
 import {
   useReactTable,
   getCoreRowModel,
@@ -39,6 +40,7 @@ export default function ProductSelection({
   onSelectProducts,
   onNext,
 }: ProductSelectionProps) {
+  const { activeCompanyId } = useActiveCompany();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +49,13 @@ export default function ProductSelection({
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    if (!activeCompanyId) {
+      setError('Selecione uma empresa primeiro');
+      return;
+    }
     let cancelled = false;
     setLoading(true);
-    fetchAwiseProducts()
+    fetchAwiseProducts(activeCompanyId)
       .then((items) => {
         if (!cancelled) {
           setProducts(items);
