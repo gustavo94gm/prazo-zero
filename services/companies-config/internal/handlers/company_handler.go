@@ -31,6 +31,9 @@ type CreateCompanyRequest struct {
 type UpdateCompanyRequest struct {
 	Name     string          `json:"name"`
 	Settings domain.Settings `json:"settings"`
+	AwiseAPIToken string `json:"awise_api_token"`
+	AwiseBranch    string `json:"awise_branch"`
+	AwiseDisconnect bool   `json:"awise_disconnect"`
 }
 
 func (h *CompanyHandler) CreateCompany(c *gin.Context) {
@@ -46,7 +49,8 @@ func (h *CompanyHandler) CreateCompany(c *gin.Context) {
 		return
 	}
 
-	company, err := h.companyService.CreateCompany(c.Request.Context(), req.Name, userID)
+	ownerEmail := c.GetString("email")
+	company, err := h.companyService.CreateCompany(c.Request.Context(), req.Name, userID, ownerEmail)
 	if err != nil {
 		h.logger.Error("failed to create company", zap.Error(err))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create company"})
@@ -108,7 +112,7 @@ func (h *CompanyHandler) UpdateCompany(c *gin.Context) {
 		return
 	}
 
-	company, err := h.companyService.UpdateCompany(c.Request.Context(), companyID, req.Name, req.Settings, userID)
+	company, err := h.companyService.UpdateCompany(c.Request.Context(), companyID, req.Name, req.Settings, req.AwiseAPIToken, req.AwiseBranch, req.AwiseDisconnect, userID)
 	if err != nil {
 		if err == apperrors.ErrCompanyNotFound {
 			c.JSON(http.StatusNotFound, gin.H{"error": "company not found"})

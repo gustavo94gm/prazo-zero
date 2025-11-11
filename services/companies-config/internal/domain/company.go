@@ -15,7 +15,10 @@ type Company struct {
 	OwnerID      string         `gorm:"type:text;not null" json:"owner_id"`
 	Status       string         `gorm:"type:text;default:'active'" json:"status"`
 	Settings     Settings       `gorm:"type:jsonb;default:'{}'" json:"settings"`
-	APIKeyHash   sql.NullString `gorm:"type:text" json:"-"`
+	APIKey   sql.NullString `gorm:"type:text" json:"-"`
+	AwiseAPIToken sql.NullString `gorm:"column:awise_api_token;type:text" json:"-"`
+	AwiseBranch   *string        `gorm:"column:awise_branch;type:text" json:"awise_branch,omitempty"`
+	AwiseCompany  *string        `gorm:"column:awise_company;type:text" json:"awise_company,omitempty"`
 	CreatedAt    time.Time      `gorm:"default:now()" json:"created_at"`
 	UpdatedAt    time.Time      `gorm:"default:now()" json:"updated_at"`
 	DeletedAt    sql.NullTime   `json:"deleted_at,omitempty"`

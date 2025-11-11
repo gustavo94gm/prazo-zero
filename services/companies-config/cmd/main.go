@@ -58,7 +58,7 @@ func main() {
 
 	// Services
 	jwtService := services.NewJWTService(&cfg)
-	companyService := services.NewCompanyService(companyRepo, &cfg, logger)
+	companyService := services.NewCompanyService(companyRepo, memberRepo, &cfg, logger)
 	memberService := services.NewMemberService(memberRepo, companyRepo, logger)
 	inviteService := services.NewInviteService(inviteRepo, memberRepo, companyRepo, &cfg, logger)
 
