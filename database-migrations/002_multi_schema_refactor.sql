@@ -17,7 +17,10 @@ CREATE TABLE tenants.companies (
     owner_id TEXT NOT NULL,
     status TEXT DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'cancelled')),
     settings JSONB DEFAULT '{}',
-    api_key_hash TEXT,
+    api_key TEXT,
+    awise_api_token TEXT,
+    awise_branch TEXT,
+    awise_company TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ WITH TIME ZONE

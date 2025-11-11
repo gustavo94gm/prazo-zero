@@ -8,8 +8,10 @@ tools:
     'new',
     'runCommands',
     'runTasks',
+    'oraios/serena/*',
     'upstash/context7/*',
-    'runSubagent',
+    'Copilot Container Tools/*',
+    'GitKraken/*',
     'usages',
     'vscodeAPI',
     'problems',
@@ -17,8 +19,10 @@ tools:
     'testFailure',
     'fetch',
     'githubRepo',
+    'memory',
     'extensions',
     'todos',
+    'runSubagent',
   ]
 ---
 
