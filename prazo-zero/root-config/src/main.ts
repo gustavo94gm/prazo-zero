@@ -70,21 +70,27 @@ const appUrls: Record<string, { dev: string; preview: string }> = {
 const cssUrls: Record<string, { dev?: string; preview?: string }> = {
   sidebar: {
     dev: 'http://localhost:4002/src/index.css',
+    preview: 'https://sidebar.prazozero.com.br/index.css',
   },
   home: {
     dev: 'http://localhost:4003/src/index.css',
+    preview: 'https://home.prazozero.com.br/index.css',
   },
   'inventory-control': {
     dev: 'http://localhost:4004/src/index.css',
+    preview: 'https://inventory.prazozero.com.br/index.css',
   },
   authentication: {
     dev: 'http://localhost:4001/src/index.css',
+    preview: 'https://authentication.prazozero.com.br/index.css',
   },
   team: {
     dev: 'http://localhost:4005/src/index.css',
+    preview: 'https://team.prazozero.com.br/index.css',
   },
   donations: {
     dev: 'http://localhost:4006/src/index.css',
+    preview: 'https://donations.prazozero.com.br/index.css',
   },
 };
 
@@ -124,7 +130,9 @@ const ensureSidebarLoaded = async (): Promise<any> => {
     if (!existingScript) {
       const script = document.createElement('script');
       script.src = scriptUrl;
-      script.type = 'module';
+      if (isDevMode) {
+        script.type = 'module';
+      }
 
       script.onload = () => {
         const timeout = setTimeout(() => {
@@ -192,7 +200,9 @@ const applications = constructApplications({
         if (!existingScript) {
           const script = document.createElement('script');
           script.src = scriptUrl;
-          script.type = 'module';
+          if (isDevMode) {
+            script.type = 'module';
+          }
 
           script.onload = () => {
             const timeout = setTimeout(() => {
