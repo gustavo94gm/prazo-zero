@@ -77,7 +77,7 @@ export function UserPreferencesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className='sm:max-w-3xl'>
         <DialogHeader>
           <DialogTitle>Preferências</DialogTitle>
           <DialogDescription>
