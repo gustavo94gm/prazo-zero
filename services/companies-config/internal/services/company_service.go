@@ -252,6 +252,31 @@ func (s *companyService) DeleteCompany(ctx context.Context, id uuid.UUID, reques
 	return nil
 }
 
-func (s *companyService) GetUserCompanies(ctx context.Context, ownerID string) ([]*domain.Company, error) {
-	return s.companyRepo.GetByOwnerID(ctx, ownerID)
+func (s *companyService) GetUserCompanies(ctx context.Context, userID string) ([]*domain.Company, error) {
+	ownedCompanies, err := s.companyRepo.GetByOwnerID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	memberCompanies, err := s.companyRepo.GetByMemberUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	companiesMap := make(map[string]*domain.Company)
+	
+	for _, company := range ownedCompanies {
+		companiesMap[company.ID.String()] = company
+	}
+	
+	for _, company := range memberCompanies {
+		companiesMap[company.ID.String()] = company
+	}
+
+	result := make([]*domain.Company, 0, len(companiesMap))
+	for _, company := range companiesMap {
+		result = append(result, company)
+	}
+
+	return result, nil
 }

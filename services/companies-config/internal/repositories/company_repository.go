@@ -15,6 +15,7 @@ type CompanyRepository interface {
 	Create(ctx context.Context, company *domain.Company) error
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Company, error)
 	GetByOwnerID(ctx context.Context, ownerID string) ([]*domain.Company, error)
+	GetByMemberUserID(ctx context.Context, userID string) ([]*domain.Company, error)
 	Update(ctx context.Context, company *domain.Company) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	CheckOwnership(ctx context.Context, companyID uuid.UUID, ownerID string) (bool, error)
@@ -44,6 +45,16 @@ func (r *gormCompanyRepository) GetByID(ctx context.Context, id uuid.UUID) (*dom
 func (r *gormCompanyRepository) GetByOwnerID(ctx context.Context, ownerID string) ([]*domain.Company, error) {
 	var companies []*domain.Company
 	err := r.db.WithContext(ctx).Where("owner_id = ? AND deleted_at IS NULL", ownerID).Find(&companies).Error
+	return companies, err
+}
+
+func (r *gormCompanyRepository) GetByMemberUserID(ctx context.Context, userID string) ([]*domain.Company, error) {
+	var companies []*domain.Company
+	err := r.db.WithContext(ctx).
+		Table("tenants.companies AS companies").
+		Joins("JOIN tenants.company_members ON companies.id = company_members.company_id").
+		Where("company_members.user_id = ? AND company_members.status = 'active' AND companies.deleted_at IS NULL", userID).
+		Find(&companies).Error
 	return companies, err
 }
 

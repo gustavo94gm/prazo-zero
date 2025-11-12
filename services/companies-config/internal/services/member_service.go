@@ -35,9 +35,17 @@ func NewMemberService(memberRepo repositories.MemberRepository, companyRepo repo
 }
 
 func (s *memberService) AddMember(ctx context.Context, companyID uuid.UUID, userID, email, displayName, invitedBy string) (*domain.CompanyMember, error) {
-	_, err := s.companyRepo.GetByID(ctx, companyID)
+	company, err := s.companyRepo.GetByID(ctx, companyID)
 	if err != nil {
 		return nil, err
+	}
+
+	isOwner, err := s.companyRepo.CheckOwnership(ctx, companyID, invitedBy)
+	if err != nil {
+		return nil, err
+	}
+	if !isOwner {
+		return nil, apperrors.ErrNotCompanyOwner
 	}
 
 	exists, err := s.memberRepo.ExistsByCompanyAndUser(ctx, companyID, userID)
@@ -63,7 +71,7 @@ func (s *memberService) AddMember(ctx context.Context, companyID uuid.UUID, user
 		return nil, err
 	}
 
-	s.logger.Info("member added", zap.String("company_id", companyID.String()), zap.String("member_id", member.ID.String()))
+	s.logger.Info("member added", zap.String("company_id", companyID.String()), zap.String("member_id", member.ID.String()), zap.String("owner_id", company.OwnerID))
 	return member, nil
 }
 
