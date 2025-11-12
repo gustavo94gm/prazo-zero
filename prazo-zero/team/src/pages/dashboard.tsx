@@ -24,6 +24,7 @@ import type { Company } from '@/types/company';
 import type { Member } from '@/types/member';
 import type { Invite } from '@/types/invite';
 import AwiseIntegrationContent from '@/components/company/awise-integration-content';
+import { useCurrentUserId } from '@/hooks/useCurrentUserId';
 
 export default function Dashboard() {
   const {
@@ -35,15 +36,23 @@ export default function Dashboard() {
   } = useCompanies();
   const { activeCompanyId, setActiveCompanyId } = useActiveCompany();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>('');
+  const currentUserId = useCurrentUserId();
 
   useEffect(() => {
-    if (activeCompanyId && companies) {
-      const companyExists = companies.some((c) => c.id === activeCompanyId);
-      if (companyExists) {
-        setSelectedCompanyId(activeCompanyId);
+    if (companies && companies.length > 0) {
+      if (activeCompanyId) {
+        const companyExists = companies.some((c) => c.id === activeCompanyId);
+        if (companyExists) {
+          setSelectedCompanyId(activeCompanyId);
+          return;
+        }
       }
+
+      const firstCompany = companies[0];
+      setSelectedCompanyId(firstCompany.id);
+      setActiveCompanyId(firstCompany.id);
     }
-  }, [activeCompanyId, companies]);
+  }, [activeCompanyId, companies, setActiveCompanyId]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
   const [deletingCompany, setDeletingCompany] = useState<Company | null>(null);
@@ -181,6 +190,11 @@ export default function Dashboard() {
   const selectedCompany =
     (companies || []).find((c) => c.id === companyId) || null;
 
+  const isOwner =
+    selectedCompany && currentUserId
+      ? selectedCompany.owner_id === currentUserId
+      : false;
+
   if (companiesLoading) {
     return (
       <div className='flex items-center justify-center min-h-[400px]'>
@@ -232,6 +246,7 @@ export default function Dashboard() {
                   members={members || []}
                   onUpdate={handleUpdateMember}
                   onRemove={handleRemoveMember}
+                  canManageMembers={!!isOwner}
                 />
               )}
             </div>
@@ -249,6 +264,7 @@ export default function Dashboard() {
                   invites={invites || []}
                   onRevoke={handleRevokeInvite}
                   onCreateInvite={handleOpenInviteModal}
+                  canManageInvites={!!isOwner}
                 />
               )}
             </div>
@@ -274,6 +290,7 @@ export default function Dashboard() {
                     onUpdate={async (id, updates) => {
                       await updateCompany(id, updates as any);
                     }}
+                    canManageIntegration={!!isOwner}
                   />
                 </CardContent>
               </Card>

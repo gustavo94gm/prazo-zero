@@ -9,15 +9,22 @@ import { Button } from '@prazo-zero/design-system';
 
 interface MemberListProps {
   members: Member[];
-  onUpdate: (
+  onUpdate?: (
     memberId: string,
     updates: { display_name?: string; status?: string }
   ) => void;
-  onRemove: (member: Member) => void;
+  onRemove?: (member: Member) => void;
+  canManageMembers?: boolean;
 }
 
-export function MemberList({ members, onUpdate, onRemove }: MemberListProps) {
+export function MemberList({
+  members,
+  onUpdate,
+  onRemove,
+  canManageMembers = true,
+}: MemberListProps) {
   const handleStatusToggle = (member: Member) => {
+    if (!canManageMembers || !onUpdate) return;
     const newStatus = member.status === 'active' ? 'inactive' : 'active';
     onUpdate(member.id, { status: newStatus });
   };
@@ -67,13 +74,15 @@ export function MemberList({ members, onUpdate, onRemove }: MemberListProps) {
                     variant='outline'
                     size='sm'
                     onClick={() => handleStatusToggle(member)}
+                    disabled={!canManageMembers || !onUpdate}
                   >
                     {member.status === 'active' ? 'Desativar' : 'Ativar'}
                   </Button>
                   <Button
                     variant='destructive'
                     size='sm'
-                    onClick={() => onRemove(member)}
+                    onClick={() => onRemove && onRemove(member)}
+                    disabled={!canManageMembers || !onRemove}
                   >
                     Remover
                   </Button>

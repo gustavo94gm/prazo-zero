@@ -10,14 +10,16 @@ import { Plus } from 'lucide-react';
 
 interface InviteListProps {
   invites: Invite[];
-  onRevoke: (invite: Invite) => void;
+  onRevoke?: (invite: Invite) => void;
   onCreateInvite?: () => void;
+  canManageInvites?: boolean;
 }
 
 export function InviteList({
   invites,
   onRevoke,
   onCreateInvite,
+  canManageInvites = true,
 }: InviteListProps) {
   return (
     <Card>
@@ -29,8 +31,12 @@ export function InviteList({
               Gerencie os convites para sua empresa
             </p>
           </div>
-          {onCreateInvite && (
-            <Button onClick={onCreateInvite} size='sm'>
+          {onCreateInvite && canManageInvites && (
+            <Button
+              onClick={onCreateInvite}
+              size='sm'
+              disabled={!canManageInvites}
+            >
               <Plus className='w-4 h-4 mr-2' />
               Convidar
             </Button>
@@ -62,13 +68,16 @@ export function InviteList({
                     </p>
                   </div>
                 </div>
-                <Button
-                  variant='destructive'
-                  size='sm'
-                  onClick={() => onRevoke(invite)}
-                >
-                  Revogar
-                </Button>
+                {onRevoke && (
+                  <Button
+                    variant='destructive'
+                    size='sm'
+                    onClick={() => onRevoke(invite)}
+                    disabled={!canManageInvites}
+                  >
+                    Revogar
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

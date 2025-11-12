@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useMembers } from '@/hooks/useMembers';
 import { useInvites } from '@/hooks/useInvites';
+import { useCompanies } from '@/hooks/useCompanies';
+import { useCurrentUserId } from '@/hooks/useCurrentUserId';
 import { MemberList } from '@/components/members/member-list';
 import { InviteList } from '@/components/invites/invite-list';
 import { InviteCreateModal } from '@/components/invites/invite-create-modal';
@@ -31,6 +33,11 @@ export default function CompanyDetails({
     createInvite,
     revokeInvite,
   } = useInvites(companyId);
+
+  const { company } = useCompanies(companyId);
+  const currentUserId = useCurrentUserId();
+  const isOwner =
+    company && currentUserId ? company.owner_id === currentUserId : false;
 
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [removingMember, setRemovingMember] = useState<Member | null>(null);
@@ -118,6 +125,7 @@ export default function CompanyDetails({
             invites={invites}
             onRevoke={handleRevokeInvite}
             onCreateInvite={handleOpenInviteModal}
+            canManageInvites={!!isOwner}
           />
         </div>
 
@@ -127,6 +135,7 @@ export default function CompanyDetails({
             members={members}
             onUpdate={handleUpdateMember}
             onRemove={handleRemoveMember}
+            canManageMembers={!!isOwner}
           />
         </div>
       </div>

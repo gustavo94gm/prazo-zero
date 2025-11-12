@@ -29,9 +29,14 @@ type Updates = {
 interface Props {
   company: Company | null;
   onUpdate: (id: string, updates: Updates) => Promise<void>;
+  canManageIntegration?: boolean;
 }
 
-export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
+export default function AwiseIntegrationContent({
+  company,
+  onUpdate,
+  canManageIntegration = true,
+}: Props) {
   const awiseConfigured = useMemo(
     () => Boolean(company?.awise_company && company?.awise_branch),
     [company]
@@ -54,6 +59,7 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
   const [isDisconnectModalOpen, setIsDisconnectModalOpen] = useState(false);
 
   const openTokenModal = () => {
+    if (!canManageIntegration) return;
     setTokenInput('');
     setIsModalOpen(true);
   };
@@ -81,6 +87,7 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
 
   const handleConfirmBranch = async () => {
     if (!company) return;
+    if (!canManageIntegration) return;
     if (!selectedBranch) {
       toast.error('Selecione uma filial');
       return;
@@ -98,6 +105,7 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
 
   const handleDisconnect = async () => {
     if (!company) return;
+    if (!canManageIntegration) return;
     setDisconnecting(true);
     try {
       await onUpdate(company.id, { awise_disconnect: true });
@@ -111,6 +119,7 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
   };
 
   const openDisconnectModal = () => {
+    if (!canManageIntegration) return;
     setIsDisconnectModalOpen(true);
   };
 
@@ -149,7 +158,7 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
                 <Select
                   value={selectedBranch}
                   onValueChange={setSelectedBranch}
-                  disabled={confirmingBranch}
+                  disabled={confirmingBranch || !canManageIntegration}
                 >
                   <SelectTrigger className='w-full'>
                     <SelectValue placeholder='-- escolha --' />
@@ -165,7 +174,9 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
                 <Button
                   type='button'
                   onClick={handleConfirmBranch}
-                  disabled={confirmingBranch || !selectedBranch}
+                  disabled={
+                    confirmingBranch || !selectedBranch || !canManageIntegration
+                  }
                 >
                   {confirmingBranch ? 'Confirmando...' : 'Confirmar Filial'}
                 </Button>
@@ -179,14 +190,18 @@ export default function AwiseIntegrationContent({ company, onUpdate }: Props) {
           </div>
 
           <div className='flex gap-2'>
-            <Button variant='outline' onClick={openTokenModal}>
+            <Button
+              variant='outline'
+              onClick={openTokenModal}
+              disabled={!canManageIntegration}
+            >
               {awiseConfigured ? 'Atualizar Token' : 'Configurar Integração'}
             </Button>
             {(company.awise_company || company.awise_branch) && (
               <Button
                 variant='destructive'
                 onClick={openDisconnectModal}
-                disabled={disconnecting}
+                disabled={disconnecting || !canManageIntegration}
               >
                 {disconnecting ? 'Removendo...' : 'Remover Integração'}
               </Button>
