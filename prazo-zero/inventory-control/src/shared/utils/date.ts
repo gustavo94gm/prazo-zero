@@ -95,25 +95,28 @@ export function formatPostgresDateTime(pgDate: string): string {
   try {
     if (!pgDate) return '-';
 
-    if (!pgDate.includes('T')) return pgDate;
+    const isUTC = /(Z|\+00:00)$/.test(pgDate);
 
-    const [datePart, timePart] = pgDate.split('T');
+    const dateObj = new Date(pgDate);
+    if (isNaN(dateObj.getTime())) return pgDate;
 
-    const parts = datePart.split('-');
-    if (parts.length !== 3) return pgDate;
-    const [year, month, day] = parts;
-    const formattedDate = `${day}/${month}/${year}`;
+    const adjusted = isUTC
+      ? new Date(dateObj.getTime() - 3 * 60 * 60 * 1000)
+      : dateObj;
 
-    const timeMatch = timePart.match(/(\d{2}):(\d{2})/);
-    if (!timeMatch) return formattedDate;
+    const day = String(adjusted.getUTCDate()).padStart(2, '0');
+    const month = String(adjusted.getUTCMonth() + 1).padStart(2, '0');
+    const year = adjusted.getUTCFullYear();
+    const hours = String(adjusted.getUTCHours()).padStart(2, '0');
+    const minutes = String(adjusted.getUTCMinutes()).padStart(2, '0');
 
-    const hours = timeMatch[1];
-    const minutes = timeMatch[2];
-    const formattedTime = `${hours}:${minutes}`;
-
-    return `${formattedDate} ${formattedTime}`;
+    return `${day}/${month}/${year} ${hours}:${minutes}`;
   } catch (error) {
-    console.error('Erro ao formatar data e hora PostgreSQL:', error, pgDate);
+    console.error(
+      'Erro ao formatar data e hora PostgreSQL (Brasília):',
+      error,
+      pgDate
+    );
     return pgDate || '-';
   }
 }
