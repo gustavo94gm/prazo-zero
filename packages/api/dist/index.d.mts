@@ -77,6 +77,7 @@ interface Product {
     netWeight?: number;
     grossWeight?: number;
     purpose?: string;
+    observation?: string;
     metaProductId?: string;
     sendToEcommerce?: boolean;
     company?: string;
@@ -109,6 +110,7 @@ interface DirectAwiseProduct {
     netWeight: number;
     grossWeight: number;
     purpose: string;
+    observation?: string;
     metaProductId: string;
     variations: Record<string, string> | null;
     sendToEcommerce: boolean;
@@ -144,4 +146,15 @@ declare function fetchProducts(): Promise<Product[]>;
 
 declare function fetchAwiseProducts(companyId: string): Promise<Product[]>;
 
-export { type ApiBaseUrls, ApiError, type ApiResponse, type DirectAwiseApiResponse, type DirectAwiseProduct, type Inventory, type PaginatedResponse, type Product, type ProductListResponse, fetchAwiseProducts, fetchProducts, getApiBaseUrl, http, request, setApiBaseUrls, transformAwiseProducts };
+interface UpdateProductObservationRequest {
+    observation: string;
+}
+interface UpdateProductResponse {
+    success: boolean;
+    data: {
+        message: string;
+    };
+}
+declare function updateAwiseProductObservation(productId: string, companyId: string, observation: string): Promise<UpdateProductResponse>;
+
+export { type ApiBaseUrls, ApiError, type ApiResponse, type DirectAwiseApiResponse, type DirectAwiseProduct, type Inventory, type PaginatedResponse, type Product, type ProductListResponse, type UpdateProductObservationRequest, type UpdateProductResponse, fetchAwiseProducts, fetchProducts, getApiBaseUrl, http, request, setApiBaseUrls, transformAwiseProducts, updateAwiseProductObservation };

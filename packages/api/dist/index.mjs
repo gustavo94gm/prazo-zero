@@ -96,6 +96,7 @@ function transformAwiseProducts(awiseProducts) {
       brand: product.brand || product.purpose || "",
       weight: typeof product.netWeight === "number" ? product.netWeight : 0,
       custom_name: product.code || "",
+      observation: product.observation,
       variations: product.variations && typeof product.variations === "object" && product.variations !== null ? product.variations : void 0,
       attributes: product
     };
@@ -127,6 +128,28 @@ async function fetchAwiseProducts(companyId) {
   }
   return transformAwiseProducts(result.data);
 }
+
+// src/products/clients/awise-update.ts
+async function updateAwiseProductObservation(productId, companyId, observation) {
+  if (!productId) {
+    throw new Error("Product ID is required to update product.");
+  }
+  if (!companyId) {
+    throw new Error("Company ID is required to update product.");
+  }
+  const result = await http.patch(
+    `/products/${productId}`,
+    { observation },
+    {
+      baseUrlKey: "AWISE_SERVICE",
+      query: { company_id: companyId }
+    }
+  );
+  if (!result.success) {
+    throw new Error("Failed to update product observation");
+  }
+  return result;
+}
 export {
   ApiError,
   fetchAwiseProducts,
@@ -135,6 +158,7 @@ export {
   http,
   request,
   setApiBaseUrls,
-  transformAwiseProducts
+  transformAwiseProducts,
+  updateAwiseProductObservation
 };
 //# sourceMappingURL=index.mjs.map

@@ -35,6 +35,7 @@ export interface Product {
   netWeight?: number;
   grossWeight?: number;
   purpose?: string;
+  observation?: string;
   metaProductId?: string;
   sendToEcommerce?: boolean;
   company?: string;
@@ -68,6 +69,7 @@ export interface DirectAwiseProduct {
   netWeight: number;
   grossWeight: number;
   purpose: string;
+  observation?: string;
   metaProductId: string;
   variations: Record<string, string> | null;
   sendToEcommerce: boolean;

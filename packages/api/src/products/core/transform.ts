@@ -15,6 +15,7 @@ export function transformAwiseProducts(awiseProducts: DirectAwiseProduct[]): Pro
       brand: product.brand || product.purpose || '',
       weight: typeof product.netWeight === 'number' ? product.netWeight : 0,
       custom_name: product.code || '',
+      observation: product.observation,
       variations:
         product.variations && typeof product.variations === 'object' && product.variations !== null
           ? product.variations
