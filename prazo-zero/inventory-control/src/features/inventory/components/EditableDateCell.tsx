@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, startTransition } from 'react';
 import { Input } from '@prazo-zero/design-system';
 import { formatDate, toInputDate } from '@/shared/utils/date';
 
@@ -6,6 +6,7 @@ interface EditableDateCellProps {
   productId: string;
   initialValue?: string;
   onSave: (productId: string, date: string) => void;
+  error?: string;
 }
 
 function isEmptyDate(value?: string) {
@@ -18,6 +19,7 @@ export function EditableDateCell({
   productId,
   initialValue,
   onSave,
+  error,
 }: EditableDateCellProps) {
   const [value, setValue] = useState(() => {
     if (isEmptyDate(initialValue)) return '';
@@ -36,8 +38,9 @@ export function EditableDateCell({
   const handleBlur = () => {
     setIsEditing(false);
     if (value && value.trim() !== '') {
-      // Save in YYYY-MM-DD format (HTML input format)
-      onSave(productId, value);
+      startTransition(() => {
+        onSave(productId, value);
+      });
     }
   };
 
@@ -67,23 +70,30 @@ export function EditableDateCell({
   }
 
   return (
-    <div
-      onClick={() => setIsEditing(true)}
-      className='cursor-pointer hover:bg-accent hover:bg-opacity-50 rounded px-2 py-1 min-h-[32px] flex items-center transition-colors'
-      title='Clique para editar'
-      role='button'
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          setIsEditing(true);
-        }
-      }}
-    >
-      {!isEmptyDate(value) ? (
-        <span>{formatDate(value)}</span>
-      ) : (
-        <span className='text-muted-foreground italic'>
-          Clique para adicionar data
+    <div className='flex flex-col gap-1'>
+      <div
+        onClick={() => setIsEditing(true)}
+        className='cursor-pointer hover:bg-accent hover:bg-opacity-50 rounded px-2 py-1 min-h-[32px] flex items-center transition-colors'
+        title='Clique para editar'
+        role='button'
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            setIsEditing(true);
+          }
+        }}
+      >
+        {!isEmptyDate(value) ? (
+          <span>{formatDate(value)}</span>
+        ) : (
+          <span className='text-muted-foreground italic'>
+            Clique para adicionar data
+          </span>
+        )}
+      </div>
+      {error && (
+        <span className='text-xs text-red-500' title={error}>
+          Erro ao salvar
         </span>
       )}
     </div>

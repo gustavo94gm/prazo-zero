@@ -2,22 +2,29 @@ import type { Product } from '@/features/inventory/types';
 import { Badge } from '@prazo-zero/design-system';
 import type { BadgeProps } from '@prazo-zero/design-system';
 import { calculateDaysUntilExpiration } from '@/shared/utils/';
-import { useExpiryDateStore } from '@/features/inventory/store/expiry-date';
 
 interface DaysToExpireCellProps {
   product: Product;
 }
 
 export function DaysToExpireCell({ product }: DaysToExpireCellProps) {
-  const { getExpiryDate } = useExpiryDateStore();
+  const dateToUse =
+    product.observation ||
+    (product.inventories && product.inventories.length > 0
+      ? product.inventories.reduce((soonest, current) => {
+          if (!soonest.expiry_date) return current;
+          if (!current.expiry_date) return soonest;
+          return new Date(current.expiry_date) < new Date(soonest.expiry_date)
+            ? current
+            : soonest;
+        }).expiry_date
+      : undefined);
 
-  const savedDate = getExpiryDate(product.id);
-
-  if (!savedDate) {
+  if (!dateToUse) {
     return <span className='text-muted-foreground italic'>—</span>;
   }
 
-  const days = calculateDaysUntilExpiration(savedDate);
+  const days = calculateDaysUntilExpiration(dateToUse);
 
   let variant: BadgeProps['variant'] = 'product_expired_date_ok';
   let text = '';

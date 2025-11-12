@@ -33,6 +33,7 @@ export interface Product {
   netWeight?: number;
   grossWeight?: number;
   purpose?: string;
+  observation?: string;
   metaProductId?: string;
   sendToEcommerce?: boolean;
   company?: string;

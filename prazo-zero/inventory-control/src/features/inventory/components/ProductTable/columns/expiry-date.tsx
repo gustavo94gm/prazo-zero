@@ -2,14 +2,12 @@ import { createColumnHelper } from '@tanstack/react-table';
 import type { Product } from '@/features/inventory/types';
 import { SortButton } from '@/shared/components/data-table/SortButton';
 import { ExpiryDateCell } from '@/features/inventory/components/ProductTable/columns/ExpiryDateCell';
-import { useExpiryDateStore } from '@/features/inventory/store/expiry-date';
 
 const columnHelper = createColumnHelper<Product>();
 
 export const expiryDateColumn = columnHelper.accessor(
   (product) => {
-    const savedDate = useExpiryDateStore.getState().getExpiryDate(product.id);
-    if (savedDate) return savedDate;
+    if (product.observation) return product.observation;
 
     if (!product.inventories || product.inventories.length === 0)
       return undefined;
