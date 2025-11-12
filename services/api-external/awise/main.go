@@ -26,76 +26,81 @@ import (
 	"gorm.io/gorm"
 )
 
+// Base URL for Awise API
+const awiseBaseURL = "https://api.useawise.com"
+
 // RawProduct represents the raw structure from awise API
 type RawProduct struct {
-	ID                             string      `json:"id"`
-	Name                           string      `json:"name"`
-	Code                           string      `json:"code"`
-	BarCode                        string      `json:"barCode"`
-	Unit                           string      `json:"unit"`
-	Price                          string      `json:"price"`
-	Service                        bool        `json:"service"`
-	ImagesUrl                      []string    `json:"imagesUrl"`
-	NetWeight                      float64     `json:"netWeight"`
-	GrossWeight                    float64     `json:"grossWeight"`
-	Purpose                        string      `json:"purpose"`
-	MetaProductId                  string      `json:"metaProductId"`
-	Variations                     interface{} `json:"variations"`
-	SendToEcommerce                bool        `json:"sendToEcommerce"`
-	Company                        string      `json:"company"`
-	CreatedDateTime                string      `json:"createdDateTime"`
-	ChangedDateTime                string      `json:"changedDateTime"`
-	SupplierReferences             []interface{} `json:"supplierReferences"`
-	TotalImagesUrl                 int         `json:"totalImagesUrl"`
-	Margin                         string      `json:"margin"`
-	NuvemshopUnrecoverableSyncError bool       `json:"nuvemshopUnrecoverableSyncError"`
-	HasAvailableStock              bool        `json:"hasAvailableStock"`
-	IsBellowMinimumStock           bool        `json:"isBellowMinimumStock"`
-	IsBelowOrMinimumStock          bool        `json:"isBelowOrMinimumStock"`
-	IsAboveOrMaximumStock          bool        `json:"isAboveOrMaximumStock"`
-	CurrentStock                   string      `json:"currentStock"`
-	MaximumStock                   string      `json:"maximumStock"`
-	MinimumStock                   string      `json:"minimumStock"`
-	Brand                          string      `json:"brand"`
-	HtmlDescription                string      `json:"htmlDescription"`
-	MetaProductName                string      `json:"metaProductName"`
-	QuantityInSaleIntents          string      `json:"quantityInSaleIntents"`
+	ID                              string        `json:"id"`
+	Name                            string        `json:"name"`
+	Code                            string        `json:"code"`
+	BarCode                         string        `json:"barCode"`
+	Unit                            string        `json:"unit"`
+	Price                           string        `json:"price"`
+	Service                         bool          `json:"service"`
+	ImagesUrl                       []string      `json:"imagesUrl"`
+	NetWeight                       float64       `json:"netWeight"`
+	GrossWeight                     float64       `json:"grossWeight"`
+	Purpose                         string        `json:"purpose"`
+	Observation                     string        `json:"observation"`
+	MetaProductId                   string        `json:"metaProductId"`
+	Variations                      interface{}   `json:"variations"`
+	SendToEcommerce                 bool          `json:"sendToEcommerce"`
+	Company                         string        `json:"company"`
+	CreatedDateTime                 string        `json:"createdDateTime"`
+	ChangedDateTime                 string        `json:"changedDateTime"`
+	SupplierReferences              []interface{} `json:"supplierReferences"`
+	TotalImagesUrl                  int           `json:"totalImagesUrl"`
+	Margin                          string        `json:"margin"`
+	NuvemshopUnrecoverableSyncError bool          `json:"nuvemshopUnrecoverableSyncError"`
+	HasAvailableStock               bool          `json:"hasAvailableStock"`
+	IsBellowMinimumStock            bool          `json:"isBellowMinimumStock"`
+	IsBelowOrMinimumStock           bool          `json:"isBelowOrMinimumStock"`
+	IsAboveOrMaximumStock           bool          `json:"isAboveOrMaximumStock"`
+	CurrentStock                    string        `json:"currentStock"`
+	MaximumStock                    string        `json:"maximumStock"`
+	MinimumStock                    string        `json:"minimumStock"`
+	Brand                           string        `json:"brand"`
+	HtmlDescription                 string        `json:"htmlDescription"`
+	MetaProductName                 string        `json:"metaProductName"`
+	QuantityInSaleIntents           string        `json:"quantityInSaleIntents"`
 }
 
 // Product represents the transformed product structure with attributes mapped to direct fields
 type Product struct {
-	ID                             string      `json:"id"`
-	Name                           string      `json:"name"`
-	Code                           string      `json:"code"`
-	BarCode                        string      `json:"barCode"`
-	Unit                           string      `json:"unit"`
-	Price                          float64     `json:"price"`
-	Service                        bool        `json:"service"`
-	ImagesUrl                      []string    `json:"imagesUrl"`
+	ID                              string        `json:"id"`
+	Name                            string        `json:"name"`
+	Code                            string        `json:"code"`
+	BarCode                         string        `json:"barCode"`
+	Unit                            string        `json:"unit"`
+	Price                           float64       `json:"price"`
+	Service                         bool          `json:"service"`
+	ImagesUrl                       []string      `json:"imagesUrl"`
 	NetWeight                      float64     `json:"netWeight"`
 	GrossWeight                    float64     `json:"grossWeight"`
 	Purpose                        string      `json:"purpose"`
+	Observation                    string      `json:"observation"`
 	MetaProductId                  string      `json:"metaProductId"`
 	Variations                     interface{} `json:"variations"`
-	SendToEcommerce                bool        `json:"sendToEcommerce"`
-	Company                        string      `json:"company"`
-	CreatedDateTime                string      `json:"createdDateTime"`
-	ChangedDateTime                string      `json:"changedDateTime"`
-	SupplierReferences             []interface{} `json:"supplierReferences"`
-	TotalImagesUrl                 int         `json:"totalImagesUrl"`
-	Margin                         float64     `json:"margin"`
-	NuvemshopUnrecoverableSyncError bool       `json:"nuvemshopUnrecoverableSyncError"`
-	HasAvailableStock              bool        `json:"hasAvailableStock"`
-	IsBellowMinimumStock           bool        `json:"isBellowMinimumStock"`
-	IsBelowOrMinimumStock          bool        `json:"isBelowOrMinimumStock"`
-	IsAboveOrMaximumStock          bool        `json:"isAboveOrMaximumStock"`
-	CurrentStock                   float64     `json:"currentStock"`
-	MaximumStock                   float64     `json:"maximumStock"`
-	MinimumStock                   float64     `json:"minimumStock"`
-	Brand                          string      `json:"brand"`
-	HtmlDescription                string      `json:"htmlDescription"`
-	MetaProductName                string      `json:"metaProductName"`
-	QuantityInSaleIntents          float64     `json:"quantityInSaleIntents"`
+	SendToEcommerce                 bool          `json:"sendToEcommerce"`
+	Company                         string        `json:"company"`
+	CreatedDateTime                 string        `json:"createdDateTime"`
+	ChangedDateTime                 string        `json:"changedDateTime"`
+	SupplierReferences              []interface{} `json:"supplierReferences"`
+	TotalImagesUrl                  int           `json:"totalImagesUrl"`
+	Margin                          float64       `json:"margin"`
+	NuvemshopUnrecoverableSyncError bool          `json:"nuvemshopUnrecoverableSyncError"`
+	HasAvailableStock               bool          `json:"hasAvailableStock"`
+	IsBellowMinimumStock            bool          `json:"isBellowMinimumStock"`
+	IsBelowOrMinimumStock           bool          `json:"isBelowOrMinimumStock"`
+	IsAboveOrMaximumStock           bool          `json:"isAboveOrMaximumStock"`
+	CurrentStock                    float64       `json:"currentStock"`
+	MaximumStock                    float64       `json:"maximumStock"`
+	MinimumStock                    float64       `json:"minimumStock"`
+	Brand                           string        `json:"brand"`
+	HtmlDescription                 string        `json:"htmlDescription"`
+	MetaProductName                 string        `json:"metaProductName"`
+	QuantityInSaleIntents           float64       `json:"quantityInSaleIntents"`
 }
 
 // AwiseResponseNew represents the new response structure from awise API
@@ -111,6 +116,38 @@ type Response struct {
 	Message string      `json:"message,omitempty"`
 }
 
+// AwiseCredentials holds resolved credentials needed for external API calls
+type AwiseCredentials struct {
+	AuthToken string
+	Branch    string
+	Company   string
+}
+
+// resolveAwiseCredentials centralizes the logic to load and validate
+// credentials for a given company. Returns an error with proper context
+// that can be mapped to HTTP codes by the caller.
+func resolveAwiseCredentials(ctx context.Context, db *gorm.DB, companyID string, logger *zap.Logger) (*AwiseCredentials, error) {
+	cred, err := repository.FindAwiseCredentialsByCompanyID(ctx, db, companyID)
+	if err != nil {
+		logger.Error("failed to fetch awise credentials", zap.Error(err), zap.String("company_id", companyID))
+		return nil, fmt.Errorf("fetch_credentials: %w", err)
+	}
+	if cred == nil || !cred.Token.Valid {
+		return nil, fmt.Errorf("credentials_not_configured")
+	}
+
+	authToken := cred.Token.String
+	branch := ""
+	company := ""
+	if cred.Branch.Valid { branch = cred.Branch.String }
+	if cred.Company.Valid { company = cred.Company.String }
+	if branch == "" || company == "" {
+		return nil, fmt.Errorf("branch_or_company_missing")
+	}
+
+	return &AwiseCredentials{AuthToken: authToken, Branch: branch, Company: company}, nil
+}
+
 func getAwiseProducts(w http.ResponseWriter, r *http.Request, cfg *config.Config, db *gorm.DB, logger *zap.Logger) {
 	companyID := r.URL.Query().Get("company_id")
 	if companyID == "" {
@@ -118,57 +155,34 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request, cfg *config.Config
 		return
 	}
 
-	cred, err := repository.FindAwiseCredentialsByCompanyID(r.Context(), db, companyID)
+	creds, err := resolveAwiseCredentials(r.Context(), db, companyID, logger)
 	if err != nil {
-		logger.Error("failed to fetch awise credentials", zap.Error(err), zap.String("company_id", companyID))
-		http.Error(w, "failed to resolve awise credentials", http.StatusInternalServerError)
-		return
-	}
-	if cred == nil || !cred.Token.Valid {
-		http.Error(w, "no awise integration configured for company", http.StatusNotFound)
-		return
-	}
-	authToken := cred.Token.String
-	branch := ""
-	company := ""
-	if cred.Branch.Valid { branch = cred.Branch.String }
-	if cred.Company.Valid { company = cred.Company.String }
-	if branch == "" || company == "" {
-		http.Error(w, "awise branch/company missing for integration", http.StatusConflict)
+		switch err.Error() {
+		case "credentials_not_configured":
+			http.Error(w, "no awise integration configured for company", http.StatusNotFound)
+		case "branch_or_company_missing":
+			http.Error(w, "awise branch/company missing for integration", http.StatusConflict)
+		default:
+			http.Error(w, "failed to resolve awise credentials", http.StatusInternalServerError)
+		}
 		return
 	}
 
-	maskedToken := ""
-	if len(authToken) > 8 {
-		maskedToken = authToken[:4] + "..." + authToken[len(authToken)-4:]
-	} else if authToken != "" {
-		maskedToken = "****"
-	} else {
-		maskedToken = "<EMPTY>"
-	}
-	
-	logger.Info("awise credentials resolved",
-		zap.String("company_id", companyID),
-		zap.String("token_masked", maskedToken),
-		zap.String("branch", branch),
-		zap.String("company", company),
-	)
+	url := fmt.Sprintf("%s/products/list", awiseBaseURL)
 
-	url := "https://api.useawise.com/products/list"
-	
 	client := &http.Client{
 		Timeout: 30 * time.Second,
 	}
-	
+
 	requestBody := make(map[string]interface{})
-	
+
 	jsonData, err := json.Marshal(requestBody)
 	if err != nil {
 		log.Printf("Error marshaling request body: %v", err)
 		http.Error(w, "Error preparing request to awise API", http.StatusInternalServerError)
 		return
 	}
-	
+
 	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		log.Printf("Error creating request: %v", err)
@@ -176,9 +190,9 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request, cfg *config.Config
 		return
 	}
 
-	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", authToken))
-	req.Header.Add("X-Branch", branch)
-	req.Header.Add("X-Company", company)
+	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", creds.AuthToken))
+	req.Header.Add("X-Branch", creds.Branch)
+	req.Header.Add("X-Company", creds.Company)
 	req.Header.Add("Content-Type", "application/json")
 
 	resp, err := client.Do(req)
@@ -198,21 +212,20 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request, cfg *config.Config
 
 	if resp.StatusCode != http.StatusOK {
 		log.Printf("Awise API returned status code: %d, body: %s", resp.StatusCode, string(body))
-		
+
 		if resp.StatusCode == http.StatusUnauthorized {
+			masked := "<EMPTY>"
+			if len(creds.AuthToken) > 8 {
+				masked = creds.AuthToken[:8]
+			} else if creds.AuthToken != "" {
+				masked = "****"
+			}
 			log.Printf("[DEBUG 401] Headers sent - Authorization: Bearer %s..., X-Branch: %s, X-Company: %s",
-				func() string { 
-					if len(authToken) > 8 { 
-						return authToken[:8] 
-					} else if authToken != "" { 
-						return "****" 
-					}
-					return "<EMPTY>" 
-				}(),
-				branch,
-				company)
+				masked,
+				creds.Branch,
+				creds.Company)
 		}
-		
+
 		http.Error(w, fmt.Sprintf("Awise API returned error: %d", resp.StatusCode), resp.StatusCode)
 		return
 	}
@@ -242,32 +255,33 @@ func getAwiseProducts(w http.ResponseWriter, r *http.Request, cfg *config.Config
 
 func transformProduct(raw RawProduct) Product {
 	product := Product{
-		ID:                             raw.ID,
-		Name:                           raw.Name,
-		Code:                           raw.Code,
-		BarCode:                        raw.BarCode,
-		Unit:                           raw.Unit,
-		Service:                        raw.Service,
-		ImagesUrl:                      raw.ImagesUrl,
+		ID:                              raw.ID,
+		Name:                            raw.Name,
+		Code:                            raw.Code,
+		BarCode:                         raw.BarCode,
+		Unit:                            raw.Unit,
+		Service:                         raw.Service,
+		ImagesUrl:                       raw.ImagesUrl,
 		NetWeight:                      raw.NetWeight,
 		GrossWeight:                    raw.GrossWeight,
 		Purpose:                        raw.Purpose,
+		Observation:                    raw.Observation,
 		MetaProductId:                  raw.MetaProductId,
-		Variations:                     raw.Variations,
-		SendToEcommerce:                raw.SendToEcommerce,
-		Company:                        raw.Company,
-		CreatedDateTime:                raw.CreatedDateTime,
-		ChangedDateTime:                raw.ChangedDateTime,
-		SupplierReferences:             raw.SupplierReferences,
-		TotalImagesUrl:                 raw.TotalImagesUrl,
+		Variations:                      raw.Variations,
+		SendToEcommerce:                 raw.SendToEcommerce,
+		Company:                         raw.Company,
+		CreatedDateTime:                 raw.CreatedDateTime,
+		ChangedDateTime:                 raw.ChangedDateTime,
+		SupplierReferences:              raw.SupplierReferences,
+		TotalImagesUrl:                  raw.TotalImagesUrl,
 		NuvemshopUnrecoverableSyncError: raw.NuvemshopUnrecoverableSyncError,
-		HasAvailableStock:              raw.HasAvailableStock,
-		IsBellowMinimumStock:           raw.IsBellowMinimumStock,
-	IsBelowOrMinimumStock:          raw.IsBelowOrMinimumStock,
-		IsAboveOrMaximumStock:          raw.IsAboveOrMaximumStock,
-		Brand:                          raw.Brand,
-		HtmlDescription:                raw.HtmlDescription,
-		MetaProductName:                raw.MetaProductName,
+		HasAvailableStock:               raw.HasAvailableStock,
+		IsBellowMinimumStock:            raw.IsBellowMinimumStock,
+		IsBelowOrMinimumStock:           raw.IsBelowOrMinimumStock,
+		IsAboveOrMaximumStock:           raw.IsAboveOrMaximumStock,
+		Brand:                           raw.Brand,
+		HtmlDescription:                 raw.HtmlDescription,
+		MetaProductName:                 raw.MetaProductName,
 	}
 
 	price, err := parseFloat64(raw.Price)
@@ -309,11 +323,212 @@ func parseFloat64(s string) (float64, error) {
 	return f, err
 }
 
+// UpdateProductRequest represents the request body for updating a product
+type UpdateProductRequest struct {
+	Observation string `json:"observation"`
+}
+
+// AwiseAPIProduct represents the JSON:API format for awise product update
+type AwiseAPIProduct struct {
+	Data AwiseProductData `json:"data"`
+}
+
+type AwiseProductData struct {
+	ID         string                 `json:"id"`
+	Type       string                 `json:"type"`
+	Attributes AwiseProductAttributes `json:"attributes"`
+}
+
+type AwiseProductAttributes struct {
+	Name        string  `json:"name"`
+	Code        string  `json:"code,omitempty"`
+	Unit        string  `json:"unit"`
+	Price       float64 `json:"price"`
+	Observation string  `json:"observation"`
+}
+
+// AwiseProductGetResponse represents the response from GET /products/{id}
+type AwiseProductGetResponse struct {
+	Data struct {
+		ID         string `json:"id"`
+		Type       string `json:"type"`
+		Attributes struct {
+			Name        string  `json:"name"`
+			Code        string  `json:"code"`
+			Unit        string  `json:"unit"`
+			Price       float64 `json:"price"`
+			Observation string  `json:"observation"`
+		} `json:"attributes"`
+	} `json:"data"`
+}
+
+func updateAwiseProduct(w http.ResponseWriter, r *http.Request, db *gorm.DB, logger *zap.Logger) {
+	vars := mux.Vars(r)
+	productID := vars["id"]
+
+	if productID == "" {
+		http.Error(w, "product id is required", http.StatusBadRequest)
+		return
+	}
+
+	companyID := r.URL.Query().Get("company_id")
+	if companyID == "" {
+		http.Error(w, "company_id query param is required", http.StatusBadRequest)
+		return
+	}
+
+	var updateReq UpdateProductRequest
+	if err := json.NewDecoder(r.Body).Decode(&updateReq); err != nil {
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+
+    creds, err := resolveAwiseCredentials(r.Context(), db, companyID, logger)
+    if err != nil {
+        switch err.Error() {
+        case "credentials_not_configured":
+            http.Error(w, "no awise integration configured for company", http.StatusNotFound)
+        case "branch_or_company_missing":
+            http.Error(w, "awise branch/company missing for integration", http.StatusConflict)
+        default:
+            http.Error(w, "failed to resolve awise credentials", http.StatusInternalServerError)
+        }
+        return
+    }
+
+	logger.Info("updating awise product",
+		zap.String("product_id", productID),
+		zap.String("company_id", companyID),
+		zap.String("observation", updateReq.Observation),
+	)
+
+	getURL := fmt.Sprintf("%s/products/%s", awiseBaseURL, productID)
+	client := &http.Client{
+		Timeout: 30 * time.Second,
+	}
+
+	getReq, err := http.NewRequest("GET", getURL, nil)
+	if err != nil {
+		logger.Error("error creating GET request", zap.Error(err))
+		http.Error(w, "error creating request", http.StatusInternalServerError)
+		return
+	}
+
+	getReq.Header.Add("Authorization", fmt.Sprintf("Bearer %s", creds.AuthToken))
+	getReq.Header.Add("X-Branch", creds.Branch)
+	getReq.Header.Add("X-Company", creds.Company)
+	getReq.Header.Add("Accept", "application/vnd.api+json")
+
+	getResp, err := client.Do(getReq)
+	if err != nil {
+		logger.Error("error fetching product", zap.Error(err))
+		http.Error(w, "error fetching product from awise API", http.StatusInternalServerError)
+		return
+	}
+	defer getResp.Body.Close()
+
+	getBody, err := io.ReadAll(getResp.Body)
+	if err != nil {
+		logger.Error("error reading GET response", zap.Error(err))
+		http.Error(w, "error reading response from awise API", http.StatusInternalServerError)
+		return
+	}
+
+	if getResp.StatusCode != http.StatusOK {
+		logger.Error("awise API GET returned error",
+			zap.Int("status_code", getResp.StatusCode),
+			zap.String("body", string(getBody)),
+		)
+		http.Error(w, fmt.Sprintf("Failed to fetch product: %d", getResp.StatusCode), getResp.StatusCode)
+		return
+	}
+
+	var productData AwiseProductGetResponse
+	if err := json.Unmarshal(getBody, &productData); err != nil {
+		logger.Error("error parsing GET response", zap.Error(err))
+		http.Error(w, "error parsing product data", http.StatusInternalServerError)
+		return
+	}
+
+	patchURL := fmt.Sprintf("%s/products/%s", awiseBaseURL, productID)
+
+	// Evita limpar campo code caso venha vazio; só envia se não estiver vazio
+	codeValue := productData.Data.Attributes.Code
+	awisePayload := AwiseAPIProduct{
+		Data: AwiseProductData{
+			ID:   productID,
+			Type: "products",
+			Attributes: AwiseProductAttributes{
+				Name:        productData.Data.Attributes.Name,
+				Unit:        productData.Data.Attributes.Unit,
+				Price:       productData.Data.Attributes.Price,
+				Observation: updateReq.Observation,
+			},
+		},
+	}
+	if codeValue != "" {
+		awisePayload.Data.Attributes.Code = codeValue
+	}
+
+	jsonData, err := json.Marshal(awisePayload)
+	if err != nil {
+		logger.Error("error marshaling request body", zap.Error(err))
+		http.Error(w, "error preparing request to awise API", http.StatusInternalServerError)
+		return
+	}
+
+	req, err := http.NewRequest("PATCH", patchURL, bytes.NewBuffer(jsonData))
+	if err != nil {
+		logger.Error("error creating request", zap.Error(err))
+		http.Error(w, "error creating request", http.StatusInternalServerError)
+		return
+	}
+
+	req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", creds.AuthToken))
+	req.Header.Add("X-Branch", creds.Branch)
+	req.Header.Add("X-Company", creds.Company)
+	req.Header.Add("Content-Type", "application/vnd.api+json")
+	req.Header.Add("Accept", "application/vnd.api+json")
+
+	resp, err := client.Do(req)
+	if err != nil {
+		logger.Error("error making request", zap.Error(err))
+		http.Error(w, "error making request to awise API", http.StatusInternalServerError)
+		return
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		logger.Error("error reading response", zap.Error(err))
+		http.Error(w, "error reading response from awise API", http.StatusInternalServerError)
+		return
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		logger.Error("awise API returned error",
+			zap.Int("status_code", resp.StatusCode),
+			zap.String("body", string(body)),
+		)
+		http.Error(w, fmt.Sprintf("Awise API returned error: %d", resp.StatusCode), resp.StatusCode)
+		return
+	}
+
+	response := Response{
+		Success: true,
+		Data:    map[string]string{"message": "Product updated successfully"},
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(response)
+}
+
 func healthCheck(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{
-		"status": "healthy",
+		"status":  "healthy",
 		"service": "awise-api-external",
 	})
 }
@@ -353,6 +568,10 @@ func main() {
 		getAwiseProducts(w, r, &cfg, dbClient, logger)
 	}).Methods("GET", "OPTIONS")
 
+	r.HandleFunc("/api/awise/products/{id}", func(w http.ResponseWriter, r *http.Request) {
+		updateAwiseProduct(w, r, dbClient, logger)
+	}).Methods("PATCH", "OPTIONS")
+
 	c := cors.New(cors.Options{
 		AllowedOrigins: []string{
 			"http://localhost:4000",
@@ -379,7 +598,7 @@ func main() {
 		AllowCredentials: true,
 		MaxAge:           300, // 5 minutes
 	})
-	
+
 	handler := c.Handler(r)
 
 	server := &http.Server{
