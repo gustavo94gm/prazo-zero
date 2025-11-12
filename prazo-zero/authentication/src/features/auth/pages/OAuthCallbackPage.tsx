@@ -23,9 +23,9 @@ export function OAuthCallbackPage() {
 
         const response = await fetch(
           `${
-            process.env.NODE_ENV === 'production'
-              ? 'http://localhost:3001/api/v1/session/me'
-              : 'https://auth.prazozero.com.br/api/v1/session/me'
+            import.meta.env.MODE === 'production'
+              ? 'https://auth.prazozero.com.br/api/v1/session/me'
+              : 'http://localhost:3001/api/v1/session/me'
           }`,
           {
             headers: {
