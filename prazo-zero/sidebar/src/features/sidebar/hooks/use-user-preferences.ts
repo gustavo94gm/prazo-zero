@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getUserId, getAccessToken } from '@prazo-zero/session';
+import { getUserId } from '@prazo-zero/session';
 import type {
   UserPreferences,
   UpdateUserPreferencesRequest,
@@ -17,12 +17,6 @@ export function useUserPreferences() {
 
   const fetchPreferences = async () => {
     const userId = getUserId();
-    const token = getAccessToken();
-
-    if (!userId || !token) {
-      setError('Usuário não autenticado');
-      return;
-    }
 
     setLoading(true);
     setError(null);
@@ -32,9 +26,9 @@ export function useUserPreferences() {
         `${API_BASE_URL}/api/v1/users/${userId}/preferences`,
         {
           headers: {
-            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
+          credentials: 'include',
         }
       );
 
@@ -53,12 +47,6 @@ export function useUserPreferences() {
 
   const updatePreferences = async (updates: UpdateUserPreferencesRequest) => {
     const userId = getUserId();
-    const token = getAccessToken();
-
-    if (!userId || !token) {
-      setError('Usuário não autenticado');
-      return false;
-    }
 
     setLoading(true);
     setError(null);
@@ -69,10 +57,10 @@ export function useUserPreferences() {
         {
           method: 'PUT',
           headers: {
-            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(updates),
+          credentials: 'include',
         }
       );
 
