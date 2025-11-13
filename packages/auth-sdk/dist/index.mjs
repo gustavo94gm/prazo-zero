@@ -83,17 +83,11 @@ var AuthClient = class {
       throw new AuthNetworkError(error.message);
     }
   }
-  async signOut() {
-    try {
-      await this.request("/api/v1/auth/logout", { method: "POST" });
-    } catch (error) {
-      logger.error(
-        "Server-side logout failed. Clearing session locally anyway.",
-        error
-      );
-    } finally {
-      await sessionManager.clearSession();
-    }
+  signOut() {
+    const returnTo = window.location.origin;
+    const url = `${this.authServiceURL}/api/v1/auth/logout?return_to=${encodeURIComponent(returnTo)}`;
+    logger.debug(`Redirecting to logout: ${url}`);
+    window.location.href = url;
   }
   async checkEmail(email) {
     return this.request("/api/v1/auth/check-email", {
@@ -117,12 +111,9 @@ var AuthClient = class {
     });
   }
   async verifyMagicLink(token) {
-    const response = await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
+    await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
       method: "GET"
     });
-    if (response.session_data) {
-      sessionManager.setSession(response.session_data);
-    }
   }
   async sendOTP(data) {
     await this.request("/api/v1/auth/otp/generate", {
@@ -131,27 +122,19 @@ var AuthClient = class {
     });
   }
   async verifyOTP(data) {
-    const response = await this.request("/api/v1/auth/otp/verify", {
+    await this.request("/api/v1/auth/otp/verify", {
       method: "POST",
       body: JSON.stringify(data)
     });
-    logger.debug("OTP verification response:", response);
-    if (response.session_data) {
-      logger.debug("Storing session data:", response.session_data);
-      sessionManager.setSession(response.session_data);
-      logger.debug("Session stored successfully");
-    } else {
-      logger.error("No session_data in response");
-    }
+    logger.debug(
+      "OTP verification successful, session set via HTTPOnly cookie"
+    );
   }
   async refreshToken(refreshToken) {
-    const response = await this.request("/api/v1/auth/refresh", {
+    await this.request("/api/v1/auth/refresh", {
       method: "POST",
       body: JSON.stringify({ refresh_token: refreshToken })
     });
-    if (response.session_data) {
-      sessionManager.setSession(response.session_data);
-    }
   }
 };
 var createAuthClient = (options) => new AuthClient(options);

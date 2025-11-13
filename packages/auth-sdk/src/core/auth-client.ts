@@ -66,17 +66,13 @@ export class AuthClient {
     }
   }
 
-  async signOut(): Promise<void> {
-    try {
-      await this.request('/api/v1/auth/logout', { method: 'POST' });
-    } catch (error) {
-      logger.error(
-        'Server-side logout failed. Clearing session locally anyway.',
-        error
-      );
-    } finally {
-      await sessionManager.clearSession();
-    }
+  signOut(): void {
+    const returnTo = window.location.origin;
+    const url = `${this.authServiceURL}/api/v1/auth/logout?return_to=${encodeURIComponent(returnTo)}`;
+
+    logger.debug(`Redirecting to logout: ${url}`);
+
+    window.location.href = url;
   }
 
   async checkEmail(email: string): Promise<{ exists: boolean }> {
@@ -105,18 +101,13 @@ export class AuthClient {
   }
 
   async verifyMagicLink(token: string): Promise<void> {
-    const response = await this.request<{
-      access_token: string;
+    await this.request<{
       refresh_token: string;
       expires_in: number;
-      session_data: any;
+      message: string;
     }>(`/api/v1/auth/magic-link/callback?token=${token}`, {
       method: 'GET',
     });
-
-    if (response.session_data) {
-      sessionManager.setSession(response.session_data);
-    }
   }
 
   async sendOTP(data: { email: string }): Promise<void> {
@@ -127,41 +118,29 @@ export class AuthClient {
   }
 
   async verifyOTP(data: OTPInput): Promise<void> {
-    const response = await this.request<{
-      access_token: string;
+    await this.request<{
       refresh_token: string;
       expires_in: number;
-      session_data: any;
+      message: string;
     }>('/api/v1/auth/otp/verify', {
       method: 'POST',
       body: JSON.stringify(data),
     });
 
-    logger.debug('OTP verification response:', response);
-
-    if (response.session_data) {
-      logger.debug('Storing session data:', response.session_data);
-      sessionManager.setSession(response.session_data);
-      logger.debug('Session stored successfully');
-    } else {
-      logger.error('No session_data in response');
-    }
+    logger.debug(
+      'OTP verification successful, session set via HTTPOnly cookie'
+    );
   }
 
   async refreshToken(refreshToken: string): Promise<void> {
-    const response = await this.request<{
-      access_token: string;
+    await this.request<{
       refresh_token: string;
       expires_in: number;
-      session_data: any;
+      message: string;
     }>('/api/v1/auth/refresh', {
       method: 'POST',
       body: JSON.stringify({ refresh_token: refreshToken }),
     });
-
-    if (response.session_data) {
-      sessionManager.setSession(response.session_data);
-    }
   }
 }
 

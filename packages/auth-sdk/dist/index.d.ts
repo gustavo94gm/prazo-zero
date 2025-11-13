@@ -41,7 +41,7 @@ declare class AuthClient {
     private readonly authServiceURL;
     constructor(options: AuthClientOptions);
     private request;
-    signOut(): Promise<void>;
+    signOut(): void;
     checkEmail(email: string): Promise<{
         exists: boolean;
     }>;
