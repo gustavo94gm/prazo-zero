@@ -26,10 +26,6 @@ const defaultSessionManager = new SessionManager(DEFAULT_CONFIG);
 
 export type { SessionData, SessionConfig, CookieOptions, UserSession };
 
-export function setSession(sessionData: SessionData): void {
-  defaultSessionManager.setSession(sessionData);
-}
-
 export async function clearSession(): Promise<void> {
   defaultSessionManager.clearSession();
 }

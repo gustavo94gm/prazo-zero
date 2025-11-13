@@ -53,9 +53,12 @@ type SessionCallback = (session: UserSession | null) => void;
 declare class SessionManager {
     private config;
     private eventListeners;
-    private readonly storageKey;
     constructor(config: SessionConfig);
-    setSession(sessionData: SessionData): void;
+    /**
+     * Lê os dados da sessão do cookie HTTPOnly.
+     * O cookie é definido pelo backend com base64(JSON).
+     */
+    private readSessionFromCookie;
     clearSession(): void;
     isSessionValid(): boolean;
     getSessionData(): SessionData | null;
@@ -70,7 +73,6 @@ declare class SessionManager {
     off(event: SessionEvent, callback?: SessionCallback): void;
     private notifySessionChanged;
     getSession(): UserSession | null;
-    fetchSession(): Promise<UserSession | null>;
     getAuthHeaders(): Promise<Record<string, string>>;
 }
 
@@ -81,7 +83,6 @@ declare function deleteCookie(name: string, options?: Record<string, any>): void
 declare const DEFAULT_CONFIG: SessionConfig;
 declare const defaultSessionManager: SessionManager;
 
-declare function setSession(sessionData: SessionData): void;
 declare function clearSession(): Promise<void>;
 declare function isSessionValid(): boolean;
 declare function getSessionData(): SessionData | null;
@@ -96,4 +97,4 @@ declare function hasAnyRole(roles: string[]): boolean;
 
 declare function getAuthHeaders(): Promise<Record<string, string>>;
 
-export { type CookieOptions, DEFAULT_CONFIG, type SessionConfig, type SessionData, SessionManager, type UserSession, clearSession, deleteCookie, getAccessToken, getAuthHeaders, getBrowserCookie, getSessionData, getSessionId, getUserEmail, getUserFullName, getUserId, getUserRole, hasAnyRole, hasRole, isSessionValid, defaultSessionManager as sessionManager, setBrowserCookie, setSession };
+export { type CookieOptions, DEFAULT_CONFIG, type SessionConfig, type SessionData, SessionManager, type UserSession, clearSession, deleteCookie, getAccessToken, getAuthHeaders, getBrowserCookie, getSessionData, getSessionId, getUserEmail, getUserFullName, getUserId, getUserRole, hasAnyRole, hasRole, isSessionValid, defaultSessionManager as sessionManager, setBrowserCookie };

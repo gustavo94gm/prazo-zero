@@ -1,5 +1,5 @@
 import { SessionData, SessionConfig, UserSession } from './types';
-import { deleteCookie } from './cookie-utils';
+import { deleteCookie, getBrowserCookie } from './cookie-utils';
 
 type SessionEvent = 'onSessionChanged';
 type SessionCallback = (session: UserSession | null) => void;
@@ -7,51 +7,51 @@ type SessionCallback = (session: UserSession | null) => void;
 export class SessionManager {
   private config: SessionConfig;
   private eventListeners: Map<SessionEvent, Set<SessionCallback>> = new Map();
-  private readonly storageKey = 'session_data';
 
   constructor(config: SessionConfig) {
     this.config = config;
   }
 
-  public setSession(sessionData: SessionData): void {
+  /**
+   * Lê os dados da sessão do cookie HTTPOnly.
+   * O cookie é definido pelo backend com base64(JSON).
+   */
+  private readSessionFromCookie(): SessionData | null {
     if (typeof window === 'undefined') {
-      console.warn('setSession called outside browser environment');
-      return;
+      return null;
     }
 
     try {
-      localStorage.setItem(this.storageKey, JSON.stringify(sessionData));
+      const cookieValue = getBrowserCookie('session_data');
+      if (!cookieValue) {
+        return null;
+      }
 
-      window.dispatchEvent(
-        new StorageEvent('storage', {
-          key: this.storageKey,
-          newValue: JSON.stringify(sessionData),
-          url: window.location.href,
-        })
-      );
+      const jsonString = atob(cookieValue);
+      const sessionData = JSON.parse(jsonString) as SessionData;
 
-      this.notifySessionChanged();
+      if (
+        !sessionData.userId ||
+        !sessionData.email ||
+        !sessionData.role ||
+        !sessionData.expiresAt ||
+        !sessionData.issuedAt ||
+        !sessionData.sessionId
+      ) {
+        console.error('Invalid session data structure in cookie');
+        return null;
+      }
+
+      return sessionData;
     } catch (error) {
-      console.error('Failed to store session data:', error);
-      throw new Error('Failed to set session data');
+      console.error('Failed to read session data from cookie:', error);
+      return null;
     }
   }
 
   public clearSession(): void {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(this.storageKey);
-
-      window.dispatchEvent(
-        new StorageEvent('storage', {
-          key: this.storageKey,
-          newValue: null,
-          url: window.location.href,
-        })
-      );
-    }
-
-    deleteCookie(this.config.cookieName, this.config.cookieOptions);
-
+    const options = { ...this.config.cookieOptions, httpOnly: false };
+    deleteCookie('session_data', options);
     this.notifySessionChanged();
   }
 
@@ -70,35 +70,7 @@ export class SessionManager {
   }
 
   public getSessionData(): SessionData | null {
-    if (typeof window === 'undefined') {
-      return null;
-    }
-
-    try {
-      const data = localStorage.getItem(this.storageKey);
-      if (!data) {
-        return null;
-      }
-
-      const sessionData = JSON.parse(data) as SessionData;
-
-      if (
-        !sessionData.userId ||
-        !sessionData.email ||
-        !sessionData.role ||
-        !sessionData.expiresAt ||
-        !sessionData.issuedAt ||
-        !sessionData.sessionId
-      ) {
-        console.error('Invalid session data structure');
-        return null;
-      }
-
-      return sessionData;
-    } catch (error) {
-      console.error('Failed to parse session data:', error);
-      return null;
-    }
+    return this.readSessionFromCookie();
   }
 
   public getUserId(): string | null {
@@ -210,7 +182,7 @@ export class SessionManager {
       company: null,
       preferences: {},
       session: {
-        token: sessionData.accessToken || '',
+        token: '',
         refreshToken: '',
         expiresAt: new Date(sessionData.expiresAt * 1000),
         createdAt: new Date(sessionData.issuedAt * 1000),
@@ -222,27 +194,7 @@ export class SessionManager {
     return userSession;
   }
 
-  public async fetchSession(): Promise<UserSession | null> {
-    // This method would typically make an API call to refresh session data from the server
-    // For now, we'll return the local session data converted to UserSession format
-    // In a production environment, this should include proper error handling and network requests
-    return this.getSession();
-  }
-
   public async getAuthHeaders(): Promise<Record<string, string>> {
-    const sessionData = this.getSessionData();
-    if (!sessionData) {
-      return {};
-    }
-
-    const accessToken = sessionData.accessToken;
-
-    const headers: Record<string, string> = {};
-
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`;
-    }
-
-    return headers;
+    return {};
   }
 }
