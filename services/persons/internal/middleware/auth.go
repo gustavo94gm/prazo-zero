@@ -1,8 +1,6 @@
 package middleware
 
 import (
-	"strings"
-
 	"persons/internal/ports"
 
 	"github.com/gin-gonic/gin"
@@ -10,22 +8,15 @@ import (
 
 func AuthMiddleware(jwtService ports.JWTService) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
-		if authHeader == "" {
-			c.AbortWithStatusJSON(401, gin.H{"error": "missing authorization header"})
+		accessToken, err := c.Cookie("access_token")
+		if err != nil || accessToken == "" {
+			c.AbortWithStatusJSON(401, gin.H{"error": "authentication required"})
 			return
 		}
 
-		parts := strings.SplitN(authHeader, " ", 2)
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			c.AbortWithStatusJSON(401, gin.H{"error": "invalid authorization format"})
-			return
-		}
-
-		tokenString := parts[1]
-		userID, err := jwtService.ValidateToken(c.Request.Context(), tokenString)
+		userID, err := jwtService.ValidateToken(c.Request.Context(), accessToken)
 		if err != nil {
-			c.AbortWithStatusJSON(401, gin.H{"error": "invalid token"})
+			c.AbortWithStatusJSON(401, gin.H{"error": "invalid or expired token"})
 			return
 		}
 
