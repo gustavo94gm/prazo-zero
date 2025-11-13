@@ -29,6 +29,7 @@ MICROFRONTENDS=(
 TOTAL_STEPS=$((${#MICROFRONTENDS[@]} + 1))
 CURRENT_STEP=0
 START_TIME=$(date +%s)
+MODE="${1:-all}"
 
 print_header() {
   clear
@@ -83,6 +84,13 @@ print_section() {
   echo ""
 }
 
+print_usage() {
+  echo -e "${BOLD}Uso:${NC} ./dev.sh [frontend]"
+  echo ""
+  echo "Sem argumentos: instala deps dos micro-frontends e inicia todos os serviços (down/up)."
+  echo "frontend: remove node_modules, reinstala deps dos micro-frontends e dá restart apenas nos containers de frontend."
+}
+
 show_spinner() {
   local pid=$1
   local message=$2
@@ -134,18 +142,21 @@ install_dependencies() {
   fi
   
   cd "$path" || return 1
-  
-  print_status "info" "Executando pnpm install..."
+
+  print_status "info" "Removendo node_modules..."
+  sudo rm -rf node_modules
+
+  print_status "info" "Executando pnpm i..."
   echo ""
-  
-  pnpm install --silent > /tmp/pnpm_${microfrontend}.log 2>&1 &
+
+  pnpm i --silent > /tmp/pnpm_${microfrontend}.log 2>&1 &
   local pnpm_pid=$!
-  
+
   show_spinner $pnpm_pid "Instalando pacotes..."
-  
+
   wait $pnpm_pid
   local exit_code=$?
-  
+
   if [ $exit_code -eq 0 ]; then
     print_status "success" "Dependências instaladas com sucesso!"
   else
@@ -155,7 +166,7 @@ install_dependencies() {
     cat /tmp/pnpm_${microfrontend}.log
     return 1
   fi
-  
+
   sleep 0.5
 }
 
@@ -191,6 +202,33 @@ start_docker_compose() {
   sleep 0.5
 }
 
+restart_frontend_containers() {
+  CURRENT_STEP=$((CURRENT_STEP + 1))
+
+  print_header
+  print_progress_bar $CURRENT_STEP $TOTAL_STEPS
+  print_section "Reiniciando containers de Frontend"
+
+  cd "$PROJECT_ROOT" || return 1
+
+  print_status "info" "Reiniciando containers: ${MICROFRONTENDS[*]}"
+  echo ""
+
+  docker-compose -f docker-compose-dev.yml restart ${MICROFRONTENDS[*]}
+  local exit_code=$?
+
+  echo ""
+
+  if [ $exit_code -eq 0 ]; then
+    print_status "success" "Containers de frontend reiniciados com sucesso!"
+  else
+    print_status "error" "Falha ao reiniciar containers de frontend"
+    return 1
+  fi
+
+  sleep 0.5
+}
+
 print_summary() {
   local end_time=$(date +%s)
   local duration=$((end_time - START_TIME))
@@ -223,6 +261,16 @@ print_summary() {
 main() {
   print_header
   
+  case "$MODE" in
+    all|"" ) MODE="all" ;;
+    frontend ) MODE="frontend" ;;
+    * )
+      print_status "error" "Parâmetro inválido: $MODE"
+      print_usage
+      exit 1
+      ;;
+  esac
+  
   echo -e "${BOLD}Verificando requisitos...${NC}"
   echo ""
   
@@ -239,8 +287,12 @@ main() {
   for microfrontend in "${MICROFRONTENDS[@]}"; do
     install_dependencies "$microfrontend" || exit 1
   done
-  
-  start_docker_compose || exit 1
+
+  if [ "$MODE" = "frontend" ]; then
+    restart_frontend_containers || exit 1
+  else
+    start_docker_compose || exit 1
+  fi
   
   print_summary
 }
