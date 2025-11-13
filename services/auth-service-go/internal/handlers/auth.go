@@ -98,7 +98,12 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 	})
 }
 func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL string) {
-	isSecure := strings.HasPrefix(appURL, "https")
+	isSecure := strings.HasPrefix(appURL, "https") || c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https"
+
+	sameSite := http.SameSiteLaxMode
+	if isSecure {
+		sameSite = http.SameSiteNoneMode
+	}
 
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "access_token",
@@ -108,7 +113,7 @@ func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL
 		Domain:   "",
 		Secure:   isSecure,
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: sameSite,
 	})
 
 	sessionData := SessionData{
@@ -146,7 +151,7 @@ func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL
 		Domain:   "",
 		Secure:   isSecure,
 		HttpOnly: false,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: sameSite,
 	})
 }
 

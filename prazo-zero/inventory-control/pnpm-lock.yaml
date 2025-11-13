@@ -2494,13 +2494,10 @@ snapshots:
 
   '@prazo-zero/api@file:../../packages/api':
     dependencies:
-      '@prazo-zero/session': file:../../packages/session
       '@types/node': 24.10.0
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
       zod: 4.1.12
-    transitivePeerDependencies:
-      - debug
 
   '@prazo-zero/design-system@file:../../packages/design-system(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)':
     dependencies:

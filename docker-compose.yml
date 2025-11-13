@@ -326,14 +326,11 @@ services:
     build:
       context: .
       dockerfile: prazo-zero/authentication/Dockerfile
-      args:
-        - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     container_name: prazo-zero-authentication
     ports:
       - '4001:4001'
     environment:
       - NODE_ENV=production
-      - VITE_AUTH_SERVICE_URL=${VITE_AUTH_SERVICE_URL}
     restart: unless-stopped
     networks:
       - coolify
