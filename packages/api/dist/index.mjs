@@ -3,7 +3,6 @@ var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { en
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
 // src/http/client.ts
-import { getAccessToken } from "@prazo-zero/session";
 var ApiError = class extends Error {
   constructor(message, status, data) {
     super(message);
@@ -44,17 +43,16 @@ function buildUrl(pathOrUrl, opts) {
   return url.toString();
 }
 async function request(pathOrUrl, options = {}) {
-  const token = getAccessToken();
   const headers = {
     "Content-Type": "application/json",
-    ...token ? { Authorization: `Bearer ${token}` } : {},
     ...options.headers ?? {}
   };
   const url = buildUrl(pathOrUrl, options);
   const response = await fetch(url, {
     method: options.method ?? "GET",
     headers,
-    body: options.body ? JSON.stringify(options.body) : void 0
+    body: options.body ? JSON.stringify(options.body) : void 0,
+    credentials: options.credentials ?? "include"
   });
   const contentType = response.headers.get("Content-Type") || "";
   const isJson = contentType.includes("application/json");

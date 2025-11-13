@@ -35,7 +35,6 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 
 // src/http/client.ts
-var import_session = require("@prazo-zero/session");
 var ApiError = class extends Error {
   constructor(message, status, data) {
     super(message);
@@ -76,17 +75,16 @@ function buildUrl(pathOrUrl, opts) {
   return url.toString();
 }
 async function request(pathOrUrl, options = {}) {
-  const token = (0, import_session.getAccessToken)();
   const headers = {
     "Content-Type": "application/json",
-    ...token ? { Authorization: `Bearer ${token}` } : {},
     ...options.headers ?? {}
   };
   const url = buildUrl(pathOrUrl, options);
   const response = await fetch(url, {
     method: options.method ?? "GET",
     headers,
-    body: options.body ? JSON.stringify(options.body) : void 0
+    body: options.body ? JSON.stringify(options.body) : void 0,
+    credentials: options.credentials ?? "include"
   });
   const contentType = response.headers.get("Content-Type") || "";
   const isJson = contentType.includes("application/json");

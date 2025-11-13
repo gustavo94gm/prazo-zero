@@ -1,4 +1,3 @@
-import { getAccessToken } from '@prazo-zero/session';
 import type { ApiBaseUrls } from '../types';
 
 export class ApiError<T = unknown> extends Error {
@@ -49,7 +48,8 @@ function buildUrl(pathOrUrl: string, opts?: RequestOptions): string {
     return pathOrUrl;
   }
 
-  const base = opts?.baseUrl ?? (opts?.baseUrlKey ? getApiBaseUrl(opts.baseUrlKey) : '');
+  const base =
+    opts?.baseUrl ?? (opts?.baseUrlKey ? getApiBaseUrl(opts.baseUrlKey) : '');
   const full = `${base}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
 
   const url = new URL(full, window?.location?.origin);
@@ -68,10 +68,8 @@ export async function request<TResponse = unknown, TBody = unknown>(
   pathOrUrl: string,
   options: RequestOptions<TBody> = {}
 ): Promise<TResponse> {
-  const token = getAccessToken();
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers ?? {}),
   };
 
@@ -81,6 +79,7 @@ export async function request<TResponse = unknown, TBody = unknown>(
     method: options.method ?? 'GET',
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,
+    credentials: options.credentials ?? 'include',
   });
 
   const contentType = response.headers.get('Content-Type') || '';
@@ -90,11 +89,12 @@ export async function request<TResponse = unknown, TBody = unknown>(
     let errorPayload: unknown = undefined;
     try {
       errorPayload = isJson ? await response.json() : await response.text();
-    } catch (_) {
-    }
+    } catch (_) {}
 
     const message =
-      (typeof errorPayload === 'object' && errorPayload && 'message' in errorPayload
+      (typeof errorPayload === 'object' &&
+      errorPayload &&
+      'message' in errorPayload
         ? String((errorPayload as any).message)
         : undefined) || `HTTP error! status: ${response.status}`;
 
@@ -109,14 +109,27 @@ export async function request<TResponse = unknown, TBody = unknown>(
 }
 
 export const http = {
-  get: <T = unknown>(path: string, opts: Omit<RequestOptions, 'method' | 'body'> = {}) =>
-    request<T>(path, { ...opts, method: 'GET' }),
-  post: <T = unknown, B = unknown>(path: string, body?: B, opts: Omit<RequestOptions<B>, 'method'> = {}) =>
-    request<T, B>(path, { ...opts, method: 'POST', body }),
-  put: <T = unknown, B = unknown>(path: string, body?: B, opts: Omit<RequestOptions<B>, 'method'> = {}) =>
-    request<T, B>(path, { ...opts, method: 'PUT', body }),
-  patch: <T = unknown, B = unknown>(path: string, body?: B, opts: Omit<RequestOptions<B>, 'method'> = {}) =>
-    request<T, B>(path, { ...opts, method: 'PATCH', body }),
-  delete: <T = unknown>(path: string, opts: Omit<RequestOptions, 'method' | 'body'> = {}) =>
-    request<T>(path, { ...opts, method: 'DELETE' }),
+  get: <T = unknown>(
+    path: string,
+    opts: Omit<RequestOptions, 'method' | 'body'> = {}
+  ) => request<T>(path, { ...opts, method: 'GET' }),
+  post: <T = unknown, B = unknown>(
+    path: string,
+    body?: B,
+    opts: Omit<RequestOptions<B>, 'method'> = {}
+  ) => request<T, B>(path, { ...opts, method: 'POST', body }),
+  put: <T = unknown, B = unknown>(
+    path: string,
+    body?: B,
+    opts: Omit<RequestOptions<B>, 'method'> = {}
+  ) => request<T, B>(path, { ...opts, method: 'PUT', body }),
+  patch: <T = unknown, B = unknown>(
+    path: string,
+    body?: B,
+    opts: Omit<RequestOptions<B>, 'method'> = {}
+  ) => request<T, B>(path, { ...opts, method: 'PATCH', body }),
+  delete: <T = unknown>(
+    path: string,
+    opts: Omit<RequestOptions, 'method' | 'body'> = {}
+  ) => request<T>(path, { ...opts, method: 'DELETE' }),
 };
