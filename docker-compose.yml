@@ -223,6 +223,7 @@ services:
         - SERVER_READ_TIMEOUT=${SERVER_READ_TIMEOUT:-30s}
         - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
         - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
+        - JWT_SECRET=${JWT_SECRET}
     container_name: prazo-zero-awise-service
     expose:
       - '3003'
@@ -234,6 +235,7 @@ services:
       - JAEGER_AGENT_PORT=4318
       - JAEGER_SAMPLER_TYPE=const
       - JAEGER_SAMPLER_PARAM=1
+      - JWT_SECRET=${JWT_SECRET}
     volumes:
       - awise-service-go-cache:/go/pkg/mod
       - /tmp:/tmp
