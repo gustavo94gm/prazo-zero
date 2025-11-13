@@ -16,13 +16,11 @@ type Config struct {
 	Port                     string        `mapstructure:"PORT"`
 	Host                     string        `mapstructure:"HOST"`
 	DBSource                 string        `mapstructure:"DB_SOURCE"`
+	JWTSecret                string        `mapstructure:"JWT_SECRET"`
 	JaegerAgentHost          string        `mapstructure:"JAEGER_AGENT_HOST"`
 	JaegerAgentPort          string        `mapstructure:"JAEGER_AGENT_PORT"`
 	JaegerSamplerType        string        `mapstructure:"JAEGER_SAMPLER_TYPE"`
 	JaegerSamplerParam       float64       `mapstructure:"JAEGER_SAMPLER_PARAM"`
-	AwiseAuthToken           string        `mapstructure:"AWISE_AUTH_TOKEN"`
-	AwiseBranch              string        `mapstructure:"AWISE_BRANCH"`
-	AwiseCompany             string        `mapstructure:"AWISE_COMPANY"`
 	ServerReadTimeout        time.Duration `mapstructure:"SERVER_READ_TIMEOUT"`
 	ServerWriteTimeout       time.Duration `mapstructure:"SERVER_WRITE_TIMEOUT"`
 	ServerIdleTimeout        time.Duration `mapstructure:"SERVER_IDLE_TIMEOUT"`
@@ -54,9 +52,7 @@ func LoadConfig(path string) (config Config, err error) {
 	config.JaegerAgentPort = viper.GetString("JAEGER_AGENT_PORT")
 	config.JaegerSamplerType = viper.GetString("JAEGER_SAMPLER_TYPE")
 	config.JaegerSamplerParam = viper.GetFloat64("JAEGER_SAMPLER_PARAM")
-	config.AwiseAuthToken = viper.GetString("AWISE_AUTH_TOKEN")
-	config.AwiseBranch = viper.GetString("AWISE_BRANCH")
-	config.AwiseCompany = viper.GetString("AWISE_COMPANY")
+	config.JWTSecret = viper.GetString("JWT_SECRET")
 
 	if config.Port == "" {
 		config.Port = "3003"
@@ -98,48 +94,5 @@ func LoadConfig(path string) (config Config, err error) {
 		config.ServerIdleTimeout = 120 * time.Second
 	}
 
-	config.UserCredentialsMap = initializeUserCredentialsMap()
-
 	return config, nil
-}
-
-func initializeUserCredentialsMap() map[string]AwiseCredentials {
-	userMap := make(map[string]AwiseCredentials)
-
-	defaultCreds := AwiseCredentials{
-		AuthToken: viper.GetString("AWISE_AUTH_TOKEN"),
-		Branch:    viper.GetString("AWISE_BRANCH"),
-		Company:   viper.GetString("AWISE_COMPANY"),
-	}
-
-	clientNames := []string{"OLIVEIRA", "MUELLER"}
-	
-	for _, name := range clientNames {
-		email := viper.GetString("AWISE_EMAIL_" + name)
-		if email == "" {
-			continue
-		}
-		
-		authToken := viper.GetString("AWISE_AUTH_TOKEN_" + name)
-		branch := viper.GetString("AWISE_BRANCH_" + name)
-		company := viper.GetString("AWISE_COMPANY_" + name)
-		
-		if authToken == "" {
-			authToken = defaultCreds.AuthToken
-		}
-		if branch == "" {
-			branch = defaultCreds.Branch
-		}
-		if company == "" {
-			company = defaultCreds.Company
-		}
-		
-		userMap[email] = AwiseCredentials{
-			AuthToken: authToken,
-			Branch:    branch,
-			Company:   company,
-		}
-	}
-
-	return userMap
 }

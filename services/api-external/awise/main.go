@@ -564,11 +564,14 @@ func main() {
 		logger.Fatal("failed to init database", zap.Error(dbErr))
 	}
 
-	r.HandleFunc("/api/awise/products", func(w http.ResponseWriter, r *http.Request) {
+	authProtected := r.PathPrefix("/api/awise").Subrouter()
+	authProtected.Use(middleware.AuthMiddleware(&cfg))
+
+	authProtected.HandleFunc("/products", func(w http.ResponseWriter, r *http.Request) {
 		getAwiseProducts(w, r, &cfg, dbClient, logger)
 	}).Methods("GET", "OPTIONS")
 
-	r.HandleFunc("/api/awise/products/{id}", func(w http.ResponseWriter, r *http.Request) {
+	authProtected.HandleFunc("/products/{id}", func(w http.ResponseWriter, r *http.Request) {
 		updateAwiseProduct(w, r, dbClient, logger)
 	}).Methods("PATCH", "OPTIONS")
 
