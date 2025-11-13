@@ -271,10 +271,6 @@ function getUserFullName() {
 function getSessionId() {
   return defaultSessionManager.getSessionId();
 }
-function getAccessToken() {
-  const sessionData = defaultSessionManager.getSessionData();
-  return sessionData?.accessToken || null;
-}
 function hasRole(role) {
   return defaultSessionManager.hasRole(role);
 }
@@ -289,7 +285,6 @@ export {
   SessionManager,
   clearSession,
   deleteCookie,
-  getAccessToken,
   getAuthHeaders,
   getBrowserCookie,
   getSessionData,

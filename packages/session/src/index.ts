@@ -58,11 +58,6 @@ export function getSessionId(): string | null {
   return defaultSessionManager.getSessionId();
 }
 
-export function getAccessToken(): string | null {
-  const sessionData = defaultSessionManager.getSessionData();
-  return sessionData?.accessToken || null;
-}
-
 export function hasRole(role: string): boolean {
   return defaultSessionManager.hasRole(role);
 }

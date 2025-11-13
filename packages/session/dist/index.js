@@ -26,7 +26,6 @@ __export(index_exports, {
   SessionManager: () => SessionManager,
   clearSession: () => clearSession,
   deleteCookie: () => deleteCookie,
-  getAccessToken: () => getAccessToken,
   getAuthHeaders: () => getAuthHeaders,
   getBrowserCookie: () => getBrowserCookie,
   getSessionData: () => getSessionData,
@@ -312,10 +311,6 @@ function getUserFullName() {
 function getSessionId() {
   return defaultSessionManager.getSessionId();
 }
-function getAccessToken() {
-  const sessionData = defaultSessionManager.getSessionData();
-  return sessionData?.accessToken || null;
-}
 function hasRole(role) {
   return defaultSessionManager.hasRole(role);
 }
@@ -331,7 +326,6 @@ async function getAuthHeaders() {
   SessionManager,
   clearSession,
   deleteCookie,
-  getAccessToken,
   getAuthHeaders,
   getBrowserCookie,
   getSessionData,

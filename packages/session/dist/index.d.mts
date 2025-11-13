@@ -91,10 +91,9 @@ declare function getUserEmail(): string | null;
 declare function getUserRole(): string | null;
 declare function getUserFullName(): string | null;
 declare function getSessionId(): string | null;
-declare function getAccessToken(): string | null;
 declare function hasRole(role: string): boolean;
 declare function hasAnyRole(roles: string[]): boolean;
 
 declare function getAuthHeaders(): Promise<Record<string, string>>;
 
-export { type CookieOptions, DEFAULT_CONFIG, type SessionConfig, type SessionData, SessionManager, type UserSession, clearSession, deleteCookie, getAccessToken, getAuthHeaders, getBrowserCookie, getSessionData, getSessionId, getUserEmail, getUserFullName, getUserId, getUserRole, hasAnyRole, hasRole, isSessionValid, defaultSessionManager as sessionManager, setBrowserCookie };
+export { type CookieOptions, DEFAULT_CONFIG, type SessionConfig, type SessionData, SessionManager, type UserSession, clearSession, deleteCookie, getAuthHeaders, getBrowserCookie, getSessionData, getSessionId, getUserEmail, getUserFullName, getUserId, getUserRole, hasAnyRole, hasRole, isSessionValid, defaultSessionManager as sessionManager, setBrowserCookie };
