@@ -10,7 +10,7 @@ import {
 import { Badge } from '@prazo-zero/design-system';
 import { UserAvatar, UserInfo } from '@/features/sidebar/components/NavUser';
 import { UserPreferencesDialog } from './UserPreferencesDialog';
-import { clearSession } from '@prazo-zero/session';
+import { authClient } from '@/lib/auth-client';
 
 interface UserDropdownMenuProps {
   isMobile: boolean;
@@ -29,9 +29,8 @@ export function UserDropdownMenu({
 }: UserDropdownMenuProps) {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
-  const handleLogout = async () => {
-    await clearSession();
-    window.location.href = '/sign-in';
+  const handleLogout = () => {
+    authClient.signOut();
   };
 
   return (

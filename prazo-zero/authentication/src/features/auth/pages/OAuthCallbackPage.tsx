@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { sessionManager } from '@prazo-zero/session';
 import { Button, Card } from '@prazo-zero/design-system';
 import { H3, P } from '@/components/Typography';
-import type { SessionData } from '@prazo-zero/session';
 
 export function OAuthCallbackPage() {
   const [searchParams] = useSearchParams();
@@ -13,51 +12,17 @@ export function OAuthCallbackPage() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        const accessToken = searchParams.get('access_token');
-        const refreshToken = searchParams.get('refresh_token');
+        const status = searchParams.get('status');
 
-        if (!accessToken || !refreshToken) {
-          setError('Tokens de autenticação não encontrados');
+        if (status !== 'success') {
+          setError('Falha na autenticação. Tente novamente.');
           return;
         }
 
-        const response = await fetch(
-          `${
-            import.meta.env.MODE === 'production'
-              ? 'https://auth.prazozero.com.br/api/v1/session/me'
-              : 'http://localhost:3001/api/v1/session/me'
-          }`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-            credentials: 'include',
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            `Falha ao buscar dados do usuário: ${response.status}`
-          );
+        if (!sessionManager.isSessionValid()) {
+          setError('Sessão não foi criada. Tente novamente.');
+          return;
         }
-
-        const userData = await response.json();
-        const sessionData: SessionData = {
-          userId: userData.user?.id || userData.id,
-          email: userData.user?.email || userData.email,
-          role: 'user',
-          firstName:
-            userData.user?.name?.split(' ')[0] || userData.name?.split(' ')[0],
-          lastName:
-            userData.user?.name?.split(' ').slice(1).join(' ') ||
-            userData.name?.split(' ').slice(1).join(' '),
-          accessToken: accessToken,
-          expiresAt: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60, // 7 dias em segundos
-          issuedAt: Math.floor(Date.now() / 1000),
-          sessionId: crypto.randomUUID(),
-        };
-
-        sessionManager.setSession(sessionData);
 
         await new Promise((resolve) => setTimeout(resolve, 100));
 
