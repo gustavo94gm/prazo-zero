@@ -158,12 +158,72 @@ func (h *SessionHandler) Logout(c *gin.Context) {
 		}
 	}
 
-	// Invalidar o token/refresh token
-	// Por enquanto, só retorna sucesso
-	middleware.RecordAuthEvent("logout", true)
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Logout successful",
+	isSecure := c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https"
+	expired := time.Unix(0, 0)
+
+	sameSite := http.SameSiteLaxMode
+	if isSecure {
+		sameSite = http.SameSiteNoneMode
+	}
+
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "access_token",
+		Value:    "",
+		Path:     "/",
+		Domain:   "",
+		Expires:  expired,
+		MaxAge:   -1,
+		Secure:   isSecure,
+		HttpOnly: true,
+		SameSite: sameSite,
 	})
+
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "session_data",
+		Value:    "",
+		Path:     "/",
+		Domain:   "",
+		Expires:  expired,
+		MaxAge:   -1,
+		Secure:   isSecure,
+		HttpOnly: false,
+		SameSite: sameSite,
+	})
+
+	middleware.RecordAuthEvent("logout", true)
+
+	if returnTo := c.Query("return_to"); returnTo != "" {
+		if h.isValidRedirectURL(returnTo) {
+			c.Redirect(http.StatusTemporaryRedirect, returnTo)
+			return
+		}
+		h.logger.Warn("invalid_redirect_url_in_logout",
+			zap.String("return_to", returnTo),
+		)
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Logout successful"})
+}
+
+func (h *SessionHandler) isValidRedirectURL(redirectURL string) bool {
+	if len(redirectURL) > 0 && redirectURL[0] == '/' && (len(redirectURL) == 1 || redirectURL[1] != '/') {
+		return true
+	}
+
+	trustedOrigins := []string{
+		"http://localhost:4000",
+		"https://app.prazozero.com.br",
+	}
+
+	for _, origin := range trustedOrigins {
+		if len(redirectURL) >= len(origin) && redirectURL[:len(origin)] == origin {
+			if len(redirectURL) == len(origin) || redirectURL[len(origin)] == '/' || redirectURL[len(origin)] == '?' || redirectURL[len(origin)] == '#' {
+				return true
+			}
+		}
+	}
+
+	return false
 }
 
 func (h *SessionHandler) GetPreferences(c *gin.Context) {

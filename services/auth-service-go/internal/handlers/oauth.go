@@ -68,20 +68,14 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 
 	middleware.RecordAuthEvent("google_login", true)
 
-	c.SetCookie(
-		"access_token",
-		accessToken,
-		3600*24,
-		"/",
-		"",
-		false,
-		true,
-	)
+	setAuthSessionCookie(c, user, accessToken, h.frontendURL)
 
 	c.SetCookie("oauth_state", "", -1, "/", "", false, true)
 
-	redirectURL := h.frontendURL + "/auth/callback?access_token=" + accessToken + "&refresh_token=" + refreshToken
+	redirectURL := h.frontendURL + "/auth/callback?status=success"
 	c.Redirect(http.StatusTemporaryRedirect, redirectURL)
+	
+	_ = refreshToken
 }
 
 func generateRandomState() (string, error) {

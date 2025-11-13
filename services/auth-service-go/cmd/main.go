@@ -106,6 +106,8 @@ func main() {
 		auth.GET("/google/login", oauthHandler.GoogleLogin)
 		auth.GET("/google/callback", oauthHandler.GoogleCallback)
 
+		auth.GET("/logout", sessionHandler.Logout)
+
 		auth.POST("/check-email", generalRateLimiter.Middleware(), authHandler.CheckEmail)
 
 		auth.POST("/magic-link", authRateLimiter.Middleware(), authHandler.GenerateMagicLink)
@@ -122,7 +124,6 @@ func main() {
 	{
 		session.GET("/me", sessionHandler.GetMe)
 		session.POST("/activity", sessionHandler.UpdateActivity)
-		session.POST("/logout", sessionHandler.Logout)
 		session.GET("/preferences", sessionHandler.GetPreferences)
 		session.PUT("/preferences", sessionHandler.UpdatePreferences)
 	}

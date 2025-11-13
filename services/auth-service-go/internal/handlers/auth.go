@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"auth-service-go/internal/config"
@@ -77,43 +78,31 @@ func (h *AuthHandler) GenerateMagicLink(c *gin.Context) {
 
 // SessionData represents the structure of session data stored in the cookie
 type SessionData struct {
-	UserID      string `json:"userId"`
-	Email       string `json:"email"`
-	Role        string `json:"role"`
-	FirstName   string `json:"firstName,omitempty"`
-	LastName    string `json:"lastName,omitempty"`
-	AccessToken string `json:"accessToken"`
-	ExpiresAt   int64  `json:"expiresAt"` // Unix timestamp
-	IssuedAt    int64  `json:"issuedAt"`  // Unix timestamp
-	SessionID   string `json:"sessionId"`
+	UserID    string `json:"userId"`
+	Email     string `json:"email"`
+	Role      string `json:"role"`
+	FirstName string `json:"firstName,omitempty"`
+	LastName  string `json:"lastName,omitempty"`
+	ExpiresAt int64  `json:"expiresAt"` // Unix timestamp
+	IssuedAt  int64  `json:"issuedAt"`  // Unix timestamp
+	SessionID string `json:"sessionId"`
 }
 
 func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User, accessToken, refreshToken string) {
-	sessionData := SessionData{
-		UserID:      user.ID.String(),
-		Email:       user.Email,
-		Role:        "user",
-		FirstName:   user.Name,
-		LastName:    "",
-		AccessToken: accessToken,
-		ExpiresAt:   time.Now().Add(24 * time.Hour).Unix(),
-		IssuedAt:    time.Now().Unix(),
-		SessionID:   uuid.New().String(),
-	}
+	setAuthSessionCookie(c, user, accessToken, h.cfg.AppURL)
 
-	sessionJSON, err := json.Marshal(sessionData)
-	if err != nil {
-		h.errorHandler.HandleError(c, err, "serialize_session_data")
-		return
-	}
-
-	serializedSession := base64.StdEncoding.EncodeToString(sessionJSON)
-
-	isSecure := h.isSecureConnection()
+	c.JSON(http.StatusOK, gin.H{
+		"refresh_token": refreshToken,
+		"expires_in":    3600 * 24,
+		"message":       "Authentication successful",
+	})
+}
+func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL string) {
+	isSecure := strings.HasPrefix(appURL, "https")
 
 	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "auth-session",
-		Value:    serializedSession,
+		Name:     "access_token",
+		Value:    accessToken,
 		MaxAge:   3600 * 24,
 		Path:     "/",
 		Domain:   "",
@@ -122,16 +111,43 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 		SameSite: http.SameSiteLaxMode,
 	})
 
-	c.JSON(http.StatusOK, gin.H{
-		"access_token":  accessToken,
-		"refresh_token": refreshToken,
-		"expires_in":    3600 * 24,
-		"session_data":  sessionData,
-	})
-}
+	sessionData := SessionData{
+		UserID:    user.ID.String(),
+		Email:     user.Email,
+		Role:      "user",
+		FirstName: user.Name,
+		LastName:  "",
+		ExpiresAt: time.Now().Add(24 * time.Hour).Unix(),
+		IssuedAt:  time.Now().Unix(),
+		SessionID: uuid.New().String(),
+	}
 
-func (h *AuthHandler) isSecureConnection() bool {
-	return h.cfg.AppURL != "" && len(h.cfg.AppURL) >= 5 && h.cfg.AppURL[:5] == "https"
+	sessionJSON, err := json.Marshal(sessionData)
+	if err != nil {
+		logger, exists := c.Get("logger")
+		if exists {
+			if zapLogger, ok := logger.(*zap.Logger); ok {
+				zapLogger.Error("failed to marshal session data", zap.Error(err))
+			}
+		}
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
+			"error": "failed to set session cookie",
+		})
+		return
+	}
+
+	serializedSession := base64.StdEncoding.EncodeToString(sessionJSON)
+
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "session_data",
+		Value:    serializedSession,
+		MaxAge:   3600 * 24,
+		Path:     "/",
+		Domain:   "",
+		Secure:   isSecure,
+		HttpOnly: false,
+		SameSite: http.SameSiteLaxMode,
+	})
 }
 
 func (h *AuthHandler) VerifyMagicLink(c *gin.Context) {
