@@ -105,12 +105,17 @@ func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL
 		sameSite = http.SameSiteNoneMode
 	}
 
+	cookieDomain := ""
+	if strings.Contains(appURL, "app.prazozero.com.br") {
+		cookieDomain = ".prazozero.com.br"
+	}
+
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "access_token",
 		Value:    accessToken,
 		MaxAge:   3600 * 24,
 		Path:     "/",
-		Domain:   "",
+		Domain:   cookieDomain,
 		Secure:   isSecure,
 		HttpOnly: true,
 		SameSite: sameSite,
@@ -148,7 +153,7 @@ func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL
 		Value:    serializedSession,
 		MaxAge:   3600 * 24,
 		Path:     "/",
-		Domain:   "",
+		Domain:   cookieDomain,
 		Secure:   isSecure,
 		HttpOnly: false,
 		SameSite: sameSite,
