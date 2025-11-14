@@ -1,11 +1,9 @@
 package handlers
 
 import (
-	"context"
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 
@@ -18,7 +16,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type AuthHandler struct {
@@ -26,17 +23,17 @@ type AuthHandler struct {
 	jwtService   ports.JWTService
 	cfg          *config.Config
 	errorHandler *ErrorHandler
-	db           *gorm.DB
+	companyRepo  ports.CompanySettingsRepository
 	logger       *zap.Logger
 }
 
-func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config, db *gorm.DB, logger *zap.Logger) *AuthHandler {
+func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config, companyRepo ports.CompanySettingsRepository, logger *zap.Logger) *AuthHandler {
 	return &AuthHandler{
 		authService:  authService,
 		jwtService:   jwtService,
 		cfg:          cfg,
 		errorHandler: NewErrorHandler(logger),
-		db:           db,
+		companyRepo:  companyRepo,
 		logger:      logger,
 	}
 }
@@ -98,7 +95,15 @@ type SessionData struct {
 }
 
 func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User, accessToken, refreshToken string) {
-	companyID, notificationDays := h.fetchUserCompanySettings(c.Request.Context(), user.ID.String())
+	companyID, notificationDays, err := h.companyRepo.GetUserCompanySettings(c.Request.Context(), user.ID.String())
+	if err != nil {
+		h.logger.Warn("failed to fetch company settings, using defaults",
+			zap.String("user_id", user.ID.String()),
+			zap.Error(err),
+		)
+		companyID = ""
+		notificationDays = 7
+	}
 	h.logger.Info("auth cookie data resolved",
 		zap.String("user_id", user.ID.String()),
 		zap.String("company_id", companyID),
@@ -111,100 +116,6 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 		"expires_in":    3600 * 24,
 		"message":       "Authentication successful",
 	})
-}
-
-func (h *AuthHandler) fetchUserCompanySettings(ctx context.Context, userID string) (string, int) {
-	var memberRow struct {
-		ID       string
-		Settings []byte
-	}
-	memberErr := h.db.WithContext(ctx).Raw(`
-		SELECT c.id::text AS id, c.settings
-		FROM tenants.companies c
-		INNER JOIN tenants.company_members m ON m.company_id = c.id
-		WHERE m.user_id = ?
-		LIMIT 1
-	`, userID).Scan(&memberRow).Error
-
-	var ownerRow struct {
-		ID       string
-		Settings []byte
-	}
-	ownerErr := h.db.WithContext(ctx).Raw(`
-		SELECT c.id::text AS id, c.settings
-		FROM tenants.companies c
-		WHERE c.owner_id = ?
-		LIMIT 1
-	`, userID).Scan(&ownerRow).Error
-
-	extractDays := func(raw []byte) (int, bool) {
-		if len(raw) == 0 {
-			return 0, false
-		}
-		var settings map[string]interface{}
-		if err := json.Unmarshal(raw, &settings); err != nil {
-			return 0, false
-		}
-		v, ok := settings["notification_days_before_expiry"]
-		if !ok {
-			return 0, false
-		}
-		switch t := v.(type) {
-		case float64:
-			return int(t), true
-		case int:
-			return t, true
-		case string:
-			if parsed, err := strconv.Atoi(t); err == nil {
-				return parsed, true
-			}
-		}
-		return 0, false
-	}
-
-	memberDays, memberHas := extractDays(memberRow.Settings)
-	ownerDays, ownerHas := extractDays(ownerRow.Settings)
-
-	// Seleção de prioridade: membro com valor -> owner com valor -> membro sem valor -> owner sem valor -> nenhum
-	var companyID string
-	var notificationDays int
-	var source string
-	if memberRow.ID != "" && memberHas {
-		companyID = memberRow.ID
-		notificationDays = memberDays
-		source = "member_with_value"
-	} else if ownerRow.ID != "" && ownerHas {
-		companyID = ownerRow.ID
-		notificationDays = ownerDays
-		source = "owner_with_value"
-	} else if memberRow.ID != "" {
-		companyID = memberRow.ID
-		notificationDays = 7
-		source = "member_default"
-	} else if ownerRow.ID != "" {
-		companyID = ownerRow.ID
-		notificationDays = 7
-		source = "owner_default"
-	} else {
-		companyID = ""
-		notificationDays = 7
-		source = "none"
-	}
-
-	h.logger.Info("resolved company settings",
-		zap.String("user_id", userID),
-		zap.String("member_company_id", memberRow.ID),
-		zap.String("owner_company_id", ownerRow.ID),
-		zap.Bool("member_has_value", memberHas),
-		zap.Bool("owner_has_value", ownerHas),
-		zap.String("selected_source", source),
-		zap.String("selected_company_id", companyID),
-		zap.Int("notification_days_before_expiry", notificationDays),
-		zap.Error(memberErr),
-		zap.Error(ownerErr),
-	)
-
-	return companyID, notificationDays
 }
 
 func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL, companyID string, notificationDays int) {

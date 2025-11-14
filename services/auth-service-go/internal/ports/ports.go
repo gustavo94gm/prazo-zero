@@ -51,3 +51,7 @@ type OAuthService interface {
 	GetGoogleLoginURL(state string) string
 	HandleGoogleCallback(ctx context.Context, code string) (*domain.User, error)
 }
+
+type CompanySettingsRepository interface {
+	GetUserCompanySettings(ctx context.Context, userID string) (companyID string, notificationDays int, err error)
+}

@@ -81,8 +81,9 @@ func main() {
 	authService := services.NewAuthService(userRepo, tokenRepo, emailService, logger)
 	oauthService := services.NewGoogleOAuthService(cfg, userRepo, logger)
 
-	authHandler := handlers.NewAuthHandler(authService, jwtService, &cfg, db, logger)
-	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService, cfg.FrontendURL, db, logger)
+	companySettingsRepo := repositories.NewGormCompanySettingsRepository(db)
+	authHandler := handlers.NewAuthHandler(authService, jwtService, &cfg, companySettingsRepo, logger)
+	oauthHandler := handlers.NewOAuthHandler(oauthService, jwtService, cfg.FrontendURL, companySettingsRepo, logger)
 	sessionHandler := handlers.NewSessionHandler(userRepo, jwtService, logger)
 
 	authRateLimiter := middleware.NewRateLimiter(rate.Every(time.Minute), 5)     // 5 por minuto
