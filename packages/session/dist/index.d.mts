@@ -8,6 +8,8 @@ interface SessionData {
     expiresAt: number;
     issuedAt: number;
     sessionId: string;
+    companyId?: string;
+    notificationDaysBeforeExpiry?: number;
 }
 interface User {
     id: string;
@@ -27,12 +29,17 @@ interface Session {
     ipAddress?: string;
     userAgent?: string;
 }
+interface CompanySettings {
+    notificationDaysBeforeExpiry?: number;
+    [key: string]: any;
+}
 interface UserSession {
     user: User;
     company: any;
     preferences: any;
     session: Session;
     permissions: string[];
+    companySettings?: CompanySettings;
 }
 interface CookieOptions {
     domain?: string;
@@ -67,6 +74,8 @@ declare class SessionManager {
     getUserRole(): string | null;
     getUserFullName(): string | null;
     getSessionId(): string | null;
+    getCompanyId(): string | null;
+    getNotificationDaysBeforeExpiry(): number;
     hasRole(role: string): boolean;
     hasAnyRole(roles: string[]): boolean;
     on(event: SessionEvent, callback: SessionCallback): void;

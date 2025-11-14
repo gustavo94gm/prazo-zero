@@ -8,6 +8,8 @@ export interface SessionData {
   expiresAt: number; // Unix timestamp
   issuedAt: number; // Unix timestamp
   sessionId: string;
+  companyId?: string;
+  notificationDaysBeforeExpiry?: number;
 }
 
 export interface User {
@@ -30,12 +32,18 @@ export interface Session {
   userAgent?: string;
 }
 
+export interface CompanySettings {
+  notificationDaysBeforeExpiry?: number;
+  [key: string]: any;
+}
+
 export interface UserSession {
   user: User;
   company: any;
   preferences: any;
   session: Session;
   permissions: string[];
+  companySettings?: CompanySettings;
 }
 
 export interface CookieOptions {

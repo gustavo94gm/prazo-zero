@@ -115,6 +115,16 @@ export class SessionManager {
     return sessionData?.sessionId || null;
   }
 
+  public getCompanyId(): string | null {
+    const sessionData = this.getSessionData();
+    return sessionData?.companyId || null;
+  }
+
+  public getNotificationDaysBeforeExpiry(): number {
+    const sessionData = this.getSessionData();
+    return sessionData?.notificationDaysBeforeExpiry ?? 7;
+  }
+
   public hasRole(role: string): boolean {
     const userRole = this.getUserRole();
     return userRole === role;
@@ -179,7 +189,7 @@ export class SessionManager {
         createdAt: new Date(sessionData.issuedAt * 1000).toISOString(),
         updatedAt: new Date(sessionData.issuedAt * 1000).toISOString(),
       },
-      company: null,
+      company: sessionData.companyId ? { id: sessionData.companyId } : null,
       preferences: {},
       session: {
         token: '',
@@ -189,6 +199,9 @@ export class SessionManager {
         lastActivity: new Date(sessionData.issuedAt * 1000),
       },
       permissions: [],
+      companySettings: {
+        notificationDaysBeforeExpiry: sessionData.notificationDaysBeforeExpiry,
+      },
     };
 
     return userSession;

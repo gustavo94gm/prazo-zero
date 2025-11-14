@@ -140,6 +140,11 @@ var SessionManager = class {
       }
       const jsonString = atob(cookieValue);
       const sessionData = JSON.parse(jsonString);
+      console.log("[SessionManager] readSessionFromCookie:", {
+        cookieValue: cookieValue.substring(0, 50) + "...",
+        parsed: sessionData,
+        notificationDaysBeforeExpiry: sessionData.notificationDaysBeforeExpiry
+      });
       if (!sessionData.userId || !sessionData.email || !sessionData.role || !sessionData.expiresAt || !sessionData.issuedAt || !sessionData.sessionId) {
         console.error("Invalid session data structure in cookie");
         return null;
@@ -203,6 +208,21 @@ var SessionManager = class {
     const sessionData = this.getSessionData();
     return sessionData?.sessionId || null;
   }
+  getCompanyId() {
+    const sessionData = this.getSessionData();
+    return sessionData?.companyId || null;
+  }
+  getNotificationDaysBeforeExpiry() {
+    const sessionData = this.getSessionData();
+    const days = sessionData?.notificationDaysBeforeExpiry ?? 7;
+    console.log("[SessionManager] getNotificationDaysBeforeExpiry:", {
+      sessionData,
+      notificationDaysBeforeExpiry: sessionData?.notificationDaysBeforeExpiry,
+      returnValue: days,
+      cookieRaw: typeof window !== "undefined" ? document.cookie : "N/A"
+    });
+    return days;
+  }
   hasRole(role) {
     const userRole = this.getUserRole();
     return userRole === role;
@@ -257,7 +277,7 @@ var SessionManager = class {
         createdAt: new Date(sessionData.issuedAt * 1e3).toISOString(),
         updatedAt: new Date(sessionData.issuedAt * 1e3).toISOString()
       },
-      company: null,
+      company: sessionData.companyId ? { id: sessionData.companyId } : null,
       preferences: {},
       session: {
         token: "",
@@ -266,7 +286,10 @@ var SessionManager = class {
         createdAt: new Date(sessionData.issuedAt * 1e3),
         lastActivity: new Date(sessionData.issuedAt * 1e3)
       },
-      permissions: []
+      permissions: [],
+      companySettings: {
+        notificationDaysBeforeExpiry: sessionData.notificationDaysBeforeExpiry
+      }
     };
     return userSession;
   }
