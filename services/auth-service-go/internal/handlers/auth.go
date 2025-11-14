@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,6 +18,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 type AuthHandler struct {
@@ -23,14 +26,18 @@ type AuthHandler struct {
 	jwtService   ports.JWTService
 	cfg          *config.Config
 	errorHandler *ErrorHandler
+	db           *gorm.DB
+	logger       *zap.Logger
 }
 
-func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config, logger *zap.Logger) *AuthHandler {
+func NewAuthHandler(authService ports.AuthService, jwtService ports.JWTService, cfg *config.Config, db *gorm.DB, logger *zap.Logger) *AuthHandler {
 	return &AuthHandler{
 		authService:  authService,
 		jwtService:   jwtService,
 		cfg:          cfg,
 		errorHandler: NewErrorHandler(logger),
+		db:           db,
+		logger:      logger,
 	}
 }
 
@@ -78,18 +85,26 @@ func (h *AuthHandler) GenerateMagicLink(c *gin.Context) {
 
 // SessionData represents the structure of session data stored in the cookie
 type SessionData struct {
-	UserID    string `json:"userId"`
-	Email     string `json:"email"`
-	Role      string `json:"role"`
-	FirstName string `json:"firstName,omitempty"`
-	LastName  string `json:"lastName,omitempty"`
-	ExpiresAt int64  `json:"expiresAt"` // Unix timestamp
-	IssuedAt  int64  `json:"issuedAt"`  // Unix timestamp
-	SessionID string `json:"sessionId"`
+	UserID                       string `json:"userId"`
+	Email                        string `json:"email"`
+	Role                         string `json:"role"`
+	FirstName                    string `json:"firstName,omitempty"`
+	LastName                     string `json:"lastName,omitempty"`
+	ExpiresAt                    int64  `json:"expiresAt"` // Unix timestamp
+	IssuedAt                     int64  `json:"issuedAt"`  // Unix timestamp
+	SessionID                    string `json:"sessionId"`
+	CompanyID                    string `json:"companyId,omitempty"`
+	NotificationDaysBeforeExpiry int    `json:"notificationDaysBeforeExpiry,omitempty"`
 }
 
 func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User, accessToken, refreshToken string) {
-	setAuthSessionCookie(c, user, accessToken, h.cfg.AppURL)
+	companyID, notificationDays := h.fetchUserCompanySettings(c.Request.Context(), user.ID.String())
+	h.logger.Info("auth cookie data resolved",
+		zap.String("user_id", user.ID.String()),
+		zap.String("company_id", companyID),
+		zap.Int("notification_days_before_expiry", notificationDays),
+	)
+	setAuthSessionCookie(c, user, accessToken, h.cfg.AppURL, companyID, notificationDays)
 
 	c.JSON(http.StatusOK, gin.H{
 		"refresh_token": refreshToken,
@@ -97,7 +112,102 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 		"message":       "Authentication successful",
 	})
 }
-func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL string) {
+
+func (h *AuthHandler) fetchUserCompanySettings(ctx context.Context, userID string) (string, int) {
+	var memberRow struct {
+		ID       string
+		Settings []byte
+	}
+	memberErr := h.db.WithContext(ctx).Raw(`
+		SELECT c.id::text AS id, c.settings
+		FROM tenants.companies c
+		INNER JOIN tenants.company_members m ON m.company_id = c.id
+		WHERE m.user_id = ?
+		LIMIT 1
+	`, userID).Scan(&memberRow).Error
+
+	var ownerRow struct {
+		ID       string
+		Settings []byte
+	}
+	ownerErr := h.db.WithContext(ctx).Raw(`
+		SELECT c.id::text AS id, c.settings
+		FROM tenants.companies c
+		WHERE c.owner_id = ?
+		LIMIT 1
+	`, userID).Scan(&ownerRow).Error
+
+	extractDays := func(raw []byte) (int, bool) {
+		if len(raw) == 0 {
+			return 0, false
+		}
+		var settings map[string]interface{}
+		if err := json.Unmarshal(raw, &settings); err != nil {
+			return 0, false
+		}
+		v, ok := settings["notification_days_before_expiry"]
+		if !ok {
+			return 0, false
+		}
+		switch t := v.(type) {
+		case float64:
+			return int(t), true
+		case int:
+			return t, true
+		case string:
+			if parsed, err := strconv.Atoi(t); err == nil {
+				return parsed, true
+			}
+		}
+		return 0, false
+	}
+
+	memberDays, memberHas := extractDays(memberRow.Settings)
+	ownerDays, ownerHas := extractDays(ownerRow.Settings)
+
+	// Seleção de prioridade: membro com valor -> owner com valor -> membro sem valor -> owner sem valor -> nenhum
+	var companyID string
+	var notificationDays int
+	var source string
+	if memberRow.ID != "" && memberHas {
+		companyID = memberRow.ID
+		notificationDays = memberDays
+		source = "member_with_value"
+	} else if ownerRow.ID != "" && ownerHas {
+		companyID = ownerRow.ID
+		notificationDays = ownerDays
+		source = "owner_with_value"
+	} else if memberRow.ID != "" {
+		companyID = memberRow.ID
+		notificationDays = 7
+		source = "member_default"
+	} else if ownerRow.ID != "" {
+		companyID = ownerRow.ID
+		notificationDays = 7
+		source = "owner_default"
+	} else {
+		companyID = ""
+		notificationDays = 7
+		source = "none"
+	}
+
+	h.logger.Info("resolved company settings",
+		zap.String("user_id", userID),
+		zap.String("member_company_id", memberRow.ID),
+		zap.String("owner_company_id", ownerRow.ID),
+		zap.Bool("member_has_value", memberHas),
+		zap.Bool("owner_has_value", ownerHas),
+		zap.String("selected_source", source),
+		zap.String("selected_company_id", companyID),
+		zap.Int("notification_days_before_expiry", notificationDays),
+		zap.Error(memberErr),
+		zap.Error(ownerErr),
+	)
+
+	return companyID, notificationDays
+}
+
+func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL, companyID string, notificationDays int) {
 	isSecure := strings.HasPrefix(appURL, "https") || c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https"
 
 	sameSite := http.SameSiteLaxMode
@@ -122,14 +232,16 @@ func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL
 	})
 
 	sessionData := SessionData{
-		UserID:    user.ID.String(),
-		Email:     user.Email,
-		Role:      "user",
-		FirstName: user.Name,
-		LastName:  "",
-		ExpiresAt: time.Now().Add(24 * time.Hour).Unix(),
-		IssuedAt:  time.Now().Unix(),
-		SessionID: uuid.New().String(),
+		UserID:                       user.ID.String(),
+		Email:                        user.Email,
+		Role:                         "user",
+		FirstName:                    user.Name,
+		LastName:                     "",
+		ExpiresAt:                    time.Now().Add(24 * time.Hour).Unix(),
+		IssuedAt:                     time.Now().Unix(),
+		SessionID:                    uuid.New().String(),
+		CompanyID:                    companyID,
+		NotificationDaysBeforeExpiry: notificationDays,
 	}
 
 	sessionJSON, err := json.Marshal(sessionData)
@@ -264,4 +376,4 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 
 	middleware.RecordAuthEvent("token_refresh", true)
 	h.setAuthCookieAndResponse(c, user, accessToken, newRefreshToken)
-}
+	}

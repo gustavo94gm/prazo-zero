@@ -24,6 +24,7 @@ import type { Company } from '@/types/company';
 import type { Member } from '@/types/member';
 import type { Invite } from '@/types/invite';
 import AwiseIntegrationContent from '@/components/company/awise-integration-content';
+import ExpiryNotificationSettings from '@/components/company/expiry-notification-settings';
 import { useCurrentUserId } from '@/hooks/useCurrentUserId';
 
 export default function Dashboard() {
@@ -294,6 +295,19 @@ export default function Dashboard() {
                   />
                 </CardContent>
               </Card>
+            </div>
+
+            <div className='md:col-span-2 space-y-4'>
+              <h2 className='text-2xl font-semibold'>
+                Configurações de Notificações e Avisos
+              </h2>
+              <ExpiryNotificationSettings
+                company={selectedCompany}
+                onUpdate={async (id, updates) => {
+                  await updateCompany(id, updates);
+                }}
+                canManageSettings={!!isOwner}
+              />
             </div>
           </>
         )}

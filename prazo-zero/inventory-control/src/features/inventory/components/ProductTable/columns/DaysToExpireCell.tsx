@@ -2,12 +2,14 @@ import type { Product } from '@/features/inventory/types';
 import { Badge } from '@prazo-zero/design-system';
 import type { BadgeProps } from '@prazo-zero/design-system';
 import { calculateDaysUntilExpiration } from '@/shared/utils/';
+import { useNotificationDaysBeforeExpiry } from '@/hooks/useNotificationDaysBeforeExpiry';
 
 interface DaysToExpireCellProps {
   product: Product;
 }
 
 export function DaysToExpireCell({ product }: DaysToExpireCellProps) {
+  const notificationDaysBeforeExpiry = useNotificationDaysBeforeExpiry();
   const dateToUse =
     product.observation ||
     (product.inventories && product.inventories.length > 0
@@ -37,9 +39,11 @@ export function DaysToExpireCell({ product }: DaysToExpireCellProps) {
     variant = 'product_expired_date_danger';
     text = 'Vence hoje';
   } else {
-    if (days <= 7) {
+    const warningThreshold = Math.ceil(notificationDaysBeforeExpiry * 2);
+
+    if (days <= notificationDaysBeforeExpiry) {
       variant = 'product_expired_date_danger';
-    } else if (days <= 15) {
+    } else if (days <= warningThreshold) {
       variant = 'product_expired_date_warning';
     } else {
       variant = 'product_expired_date_ok';

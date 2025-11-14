@@ -19,7 +19,7 @@ export function useCompanies(companyId?: string) {
         setCompanies(companiesData);
       } catch (err) {
         console.error(err);
-        const errorMessage = 'Falha ao buscar empresa';
+        const errorMessage = 'Falha ao buscar empresas';
         setError(errorMessage);
         toast.error(errorMessage);
       } finally {
@@ -96,7 +96,7 @@ export function useCompanies(companyId?: string) {
     try {
       await api.delete(`/companies/${id}`);
       setCompanies((prev) => prev.filter((c) => c.id !== id));
-      toast.success('Company deleted successfully');
+      toast.success('Empresa deletada com sucesso');
     } catch (err) {
       console.error(err);
       const errorMessage = 'Falha ao deletar empresa';

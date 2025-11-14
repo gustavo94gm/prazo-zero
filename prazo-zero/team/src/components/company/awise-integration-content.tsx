@@ -14,12 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@prazo-zero/design-system';
-import type { Company } from '@/types/company';
+import type { Company, CompanySettings } from '@/types/company';
 import { toast } from 'sonner';
 
 type Updates = {
   name?: string;
-  settings?: unknown;
+  settings?: CompanySettings;
   awise_api_token?: string | null;
   awise_company?: string | null;
   awise_branch?: string | null;
@@ -43,12 +43,12 @@ export default function AwiseIntegrationContent({
   );
 
   const awiseBranches: string[] = useMemo(() => {
-    const list = (company as any)?.settings?.awise_branches;
-    return Array.isArray(list) ? (list as string[]) : [];
+    const list = company?.settings?.awise_branches;
+    return Array.isArray(list) ? list : [];
   }, [company]);
 
   const hasMultipleBranches = awiseBranches.length > 1;
-  const processing = Boolean((company as any)?.settings?.awise_processing);
+  const processing = Boolean(company?.settings?.awise_processing);
 
   const [selectedBranch, setSelectedBranch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
