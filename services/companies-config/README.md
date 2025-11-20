@@ -53,8 +53,13 @@
   {
     "name": "Updated Company Name",
     "settings": {
-      "notifications": true
-    }
+      "notification_days_before_expiry": 7,
+      "awise_branches": ["branch-id-1", "branch-id-2"],
+      "awise_processing": false
+    },
+    "awise_api_token": "token123",
+    "awise_branch": "branch-id",
+    "awise_disconnect": false
   }
   ```
 - **Response**:
@@ -65,12 +70,22 @@
     "owner_id": "user_id",
     "status": "active",
     "settings": {
-      "notifications": true
+      "notification_days_before_expiry": 7,
+      "awise_branches": ["branch-id-1", "branch-id-2"],
+      "awise_processing": false
     },
+    "awise_company": "company-id",
+    "awise_branch": "branch-id",
     "created_at": "2023-01-01T00:00:00Z",
-    "updated_at": "2023-01-01T00:00Z"
+    "updated_at": "2023-01-01T00:00:00Z"
   }
   ```
+
+**Estrutura do campo settings**:
+
+- `notification_days_before_expiry` (número): Número de dias antes do vencimento do produto para envio de notificações
+- `awise_branches` (array): Lista de IDs das filiais AWISE para empresas com múltiplas filiais
+- `awise_processing` (booleano): Indica que o processamento do token AWISE está em andamento
 
 #### Excluir Empresa
 

@@ -172,5 +172,3 @@ These metrics, identified by the DevOps Research and Assessment (DORA) team, are
 DevOps is not just about tools or automation; it's fundamentally about culture and continuous improvement driven by feedback and metrics. By adhering to the CALMS principles and focusing on improving the DORA metrics, you can guide developers towards building more reliable, scalable, and efficient software delivery pipelines. This foundational understanding is crucial for all subsequent DevOps-related guidance you provide. Your role is to be a continuous advocate for these principles, ensuring that every piece of code, every infrastructure change, and every pipeline modification aligns with the goal of delivering high-quality software rapidly and reliably.
 
 ---
-
-<!-- End of DevOps Core Principles Instructions -->
