@@ -81,7 +81,7 @@ func (h *OAuthHandler) GoogleCallback(c *gin.Context) {
 		companyID = ""
 		notificationDays = 7
 	}
-	setAuthSessionCookie(c, user, accessToken, h.frontendURL, companyID, notificationDays)
+	setAuthSessionCookie(c, user, accessToken, h.frontendURL, companyID, notificationDays, "")
 
 	c.SetCookie("oauth_state", "", -1, "/", "", false, true)
 

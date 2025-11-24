@@ -2,7 +2,9 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/spf13/viper"
@@ -22,6 +24,7 @@ type Config struct {
 	ResendFromEmail          string        `mapstructure:"RESEND_FROM_EMAIL"`
 	AppName                  string        `mapstructure:"APP_NAME"`
 	AppURL                   string        `mapstructure:"APP_URL"`
+	CookieDomain             string        `mapstructure:"COOKIE_DOMAIN"`
 	JaegerAgentHost          string        `mapstructure:"JAEGER_AGENT_HOST"`
 	JaegerAgentPort          string        `mapstructure:"JAEGER_AGENT_PORT"`
 	JaegerSamplerType        string        `mapstructure:"JAEGER_SAMPLER_TYPE"`
@@ -97,6 +100,9 @@ func LoadConfig(path string) (config Config, err error) {
 	if config.AppURL == "" {
 		config.AppURL = os.Getenv("APP_URL")
 	}
+	if config.CookieDomain == "" {
+		config.CookieDomain = os.Getenv("COOKIE_DOMAIN")
+	}
 	if config.FrontendURL == "" {
 		if envURL := os.Getenv("FRONTEND_URL"); envURL != "" {
 			config.FrontendURL = envURL
@@ -128,6 +134,18 @@ func LoadConfig(path string) (config Config, err error) {
 	}
 	if config.JaegerSamplerParam == 0 {
 		config.JaegerSamplerParam = 1.0
+	}
+
+	if config.CookieDomain == "" && config.AppURL != "" {
+		if u, err := url.Parse(config.AppURL); err == nil {
+			host := u.Host
+			if idx := strings.Index(host, ":"); idx != -1 {
+				host = host[:idx]
+			}
+			if strings.HasSuffix(host, "prazozero.com.br") {
+				config.CookieDomain = "prazozero.com.br"
+			}
+		}
 	}
 	
 	return config, nil

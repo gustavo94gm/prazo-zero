@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -109,7 +110,7 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 		zap.String("company_id", companyID),
 		zap.Int("notification_days_before_expiry", notificationDays),
 	)
-	setAuthSessionCookie(c, user, accessToken, h.cfg.AppURL, companyID, notificationDays)
+	setAuthSessionCookie(c, user, accessToken, h.cfg.AppURL, companyID, notificationDays, h.cfg.CookieDomain)
 
 	c.JSON(http.StatusOK, gin.H{
 		"refresh_token": refreshToken,
@@ -118,7 +119,7 @@ func (h *AuthHandler) setAuthCookieAndResponse(c *gin.Context, user *domain.User
 	})
 }
 
-func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL, companyID string, notificationDays int) {
+func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL, companyID string, notificationDays int, cookieDomain string) {
 	isSecure := strings.HasPrefix(appURL, "https") || c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https"
 
 	sameSite := http.SameSiteLaxMode
@@ -126,9 +127,16 @@ func setAuthSessionCookie(c *gin.Context, user *domain.User, accessToken, appURL
 		sameSite = http.SameSiteNoneMode
 	}
 
-	cookieDomain := ""
-	if strings.Contains(appURL, "app.prazozero.com.br") {
-		cookieDomain = ".prazozero.com.br"
+	if cookieDomain == "" && appURL != "" {
+		if u, err := url.Parse(appURL); err == nil {
+			host := u.Host
+			if idx := strings.Index(host, ":"); idx != -1 {
+				host = host[:idx]
+			}
+			if strings.HasSuffix(host, "prazozero.com.br") {
+				cookieDomain = "prazozero.com.br"
+			}
+		}
 	}
 
 	http.SetCookie(c.Writer, &http.Cookie{
