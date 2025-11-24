@@ -406,6 +406,27 @@ services:
       - 'traefik.http.routers.home.tls=true'
       - 'traefik.http.services.home.loadbalancer.server.port=4003'
 
+  donations:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/donations/Dockerfile
+    container_name: prazo-zero-donations
+    ports:
+      - '4006:4006'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.donations.entryPoints=https'
+      - 'traefik.http.routers.donations.rule=Host(`donations.prazozero.com.br`)'
+      - 'traefik.http.routers.donations.service=donations'
+      - 'traefik.http.routers.donations.tls=true'
+      - 'traefik.http.services.donations.loadbalancer.server.port=4006'
+
   root-config:
     build:
       context: .
