@@ -28,7 +28,6 @@ const cards: CardInfo[] = [
     titulo: 'Doe',
     descricao:
       'Escolha produtos para doação, sem custos, diretamente para o Mesa Brasil',
-    emBreve: true,
   },
   {
     href: '/',
