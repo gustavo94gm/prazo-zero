@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"auth-service-go/internal/config"
 	"auth-service-go/internal/domain"
 	"auth-service-go/internal/middleware"
 	"auth-service-go/internal/ports"
@@ -17,14 +18,16 @@ type SessionHandler struct {
 	jwtService   ports.JWTService
 	errorHandler *ErrorHandler
 	logger       *zap.Logger
+	cfg          *config.Config
 }
 
-func NewSessionHandler(userRepo ports.UserRepository, jwtService ports.JWTService, logger *zap.Logger) *SessionHandler {
+func NewSessionHandler(userRepo ports.UserRepository, jwtService ports.JWTService, cfg *config.Config, logger *zap.Logger) *SessionHandler {
 	return &SessionHandler{
 		userRepo:     userRepo,
 		jwtService:   jwtService,
 		errorHandler: NewErrorHandler(logger),
 		logger:       logger.With(zap.String("handler", "session")),
+		cfg:          cfg,
 	}
 }
 
@@ -166,29 +169,34 @@ func (h *SessionHandler) Logout(c *gin.Context) {
 		sameSite = http.SameSiteNoneMode
 	}
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "access_token",
-		Value:    "",
-		Path:     "/",
-		Domain:   "",
-		Expires:  expired,
-		MaxAge:   -1,
-		Secure:   isSecure,
-		HttpOnly: true,
-		SameSite: sameSite,
-	})
+	cookieDomain := ""
+	if h.cfg != nil {
+		cookieDomain = h.cfg.CookieDomain
+	}
 
-	http.SetCookie(c.Writer, &http.Cookie{
-		Name:     "session_data",
-		Value:    "",
-		Path:     "/",
-		Domain:   "",
-		Expires:  expired,
-		MaxAge:   -1,
-		Secure:   isSecure,
-		HttpOnly: false,
-		SameSite: sameSite,
-	})
+	clear := func(name, domain string, httpOnly bool) {
+		http.SetCookie(c.Writer, &http.Cookie{
+			Name:     name,
+			Value:    "",
+			Path:     "/",
+			Domain:   domain,
+			Expires:  expired,
+			MaxAge:   -1,
+			Secure:   isSecure,
+			HttpOnly: httpOnly,
+			SameSite: sameSite,
+		})
+	}
+
+	clear("access_token", "", true)
+	clear("session_data", "", false)
+
+	if cookieDomain != "" {
+		clear("access_token", cookieDomain, true)
+		clear("session_data", cookieDomain, false)
+		clear("access_token", "."+cookieDomain, true)
+		clear("session_data", "."+cookieDomain, false)
+	}
 
 	middleware.RecordAuthEvent("logout", true)
 
