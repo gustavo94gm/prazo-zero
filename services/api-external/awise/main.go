@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -367,8 +368,16 @@ func updateAwiseProduct(w http.ResponseWriter, r *http.Request, db *gorm.DB, log
 	productID := vars["id"]
 
 	if productID == "" {
-		http.Error(w, "product id is required", http.StatusBadRequest)
-		return
+		segments := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		if len(segments) >= 3 && segments[len(segments)-2] == "products" {
+			productID = segments[len(segments)-1]
+		}
+		if productID == "" {
+			logger.Warn("product id missing after mux Vars and fallback", zap.String("path", r.URL.Path))
+			http.Error(w, "product id is required", http.StatusBadRequest)
+			return
+		}
+		logger.Debug("product id recovered via fallback", zap.String("product_id", productID), zap.String("path", r.URL.Path))
 	}
 
 	companyID := r.URL.Query().Get("company_id")
