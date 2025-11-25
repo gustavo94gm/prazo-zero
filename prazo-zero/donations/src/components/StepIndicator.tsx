@@ -54,7 +54,7 @@ export default function StepIndicator({ currentStep }: StepIndicatorProps) {
             {index < steps.length - 1 && (
               <div
                 className={cn(
-                  'flex-1 h-0.5 mx-2 transition-all',
+                  'flex-1 h-0.5 mx-2 transition-all mb-5',
                   currentStep > step.number ? 'bg-green-600' : 'bg-gray-200'
                 )}
               />

@@ -38,7 +38,6 @@ export default function Donations() {
 
   const handleConfirmDonation = async () => {
     setLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
     setLoading(false);
     setCurrentStep(5);
   };
@@ -63,7 +62,7 @@ export default function Donations() {
             </h1>
           </div>
           <p className='text-gray-600'>
-            Os produtos doados serão entregues diretamente para o SESC Mesa
+            Nesse painel, você pode doar produtos diretamente para o SESC Mesa
             Brasil. Se você tiver dúvidas sobre o processo de doação, entre em
             contato conosco.
           </p>

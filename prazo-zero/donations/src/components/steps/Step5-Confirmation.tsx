@@ -38,12 +38,8 @@ export default function Confirmation({
 
         <div className='text-sm text-gray-600 space-y-1'>
           <p>
-            A equipe de{' '}
-            <span className='font-medium'>{donorInfo.marketName}</span> entrará
+            A equipe do Prazo-zero e Mesa Brasil entrará
             em contato em breve para coordenar a retirada dos produtos.
-          </p>
-          <p className='text-xs text-gray-500 pt-2'>
-            Sua generosidade faz a diferença na vida de muitas pessoas.
           </p>
         </div>
 

@@ -54,11 +54,6 @@ export default function CheckoutReview({
                   <div className='font-medium text-sm'>
                     {item.product.display_name || item.product.name}
                   </div>
-                  {item.product.brand && (
-                    <div className='text-xs text-gray-500'>
-                      {item.product.brand}
-                    </div>
-                  )}
                 </div>
                 <div className='text-sm font-medium'>
                   {item.quantity} {item.product.unit}
