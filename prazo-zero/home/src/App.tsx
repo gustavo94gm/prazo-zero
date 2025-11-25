@@ -24,7 +24,7 @@ const cards: CardInfo[] = [
     descricao: 'Gerencie todos os seus produtos cadastrados em nosso sistema',
   },
   {
-    href: '/',
+    href: '/donations',
     titulo: 'Doe',
     descricao:
       'Escolha produtos para doação, sem custos, diretamente para o Mesa Brasil',
