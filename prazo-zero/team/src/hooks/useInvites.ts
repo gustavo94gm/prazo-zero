@@ -12,7 +12,9 @@ export function useInvites(companyId?: string, inviteToken?: string) {
     const fetchInvites = async () => {
       if (companyId) {
         try {
-          const response = await api.get(`/companies/${companyId}/invites`);
+          const response = await api.get(`/companies/${companyId}/invites`, {
+            params: { status: 'pending' },
+          });
           setInvites(response.data.data);
         } catch (err) {
           console.error(err);
@@ -60,7 +62,8 @@ export function useInvites(companyId?: string, inviteToken?: string) {
   const acceptInvite = async (token: string) => {
     try {
       await api.post(`/invites/${token}/accept`);
-      toast.success('Invite accepted successfully');
+      setInvites((prev) => prev.filter((i) => i.inviteToken !== token && i.id !== token));
+      toast.success('Convite aceito com sucesso');
     } catch (err) {
       console.error(err);
       const errorMessage = 'Falha ao aceitar convite';

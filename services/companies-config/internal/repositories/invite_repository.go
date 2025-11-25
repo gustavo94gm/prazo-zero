@@ -16,6 +16,7 @@ type InviteRepository interface {
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.CompanyInvite, error)
 	GetByToken(ctx context.Context, token string) (*domain.CompanyInvite, error)
 	GetByCompanyID(ctx context.Context, companyID uuid.UUID, page, limit int, status string) ([]*domain.CompanyInvite, int64, error)
+	GetByEmail(ctx context.Context, email string, status string) ([]*domain.CompanyInvite, error)
 	Update(ctx context.Context, invite *domain.CompanyInvite) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	DeleteExpired(ctx context.Context) error
@@ -72,6 +73,19 @@ func (r *gormInviteRepository) GetByCompanyID(ctx context.Context, companyID uui
 
 func (r *gormInviteRepository) Update(ctx context.Context, invite *domain.CompanyInvite) error {
 	return r.db.WithContext(ctx).Save(invite).Error
+}
+
+func (r *gormInviteRepository) GetByEmail(ctx context.Context, email string, status string) ([]*domain.CompanyInvite, error) {
+	var invites []*domain.CompanyInvite
+	query := r.db.WithContext(ctx).Model(&domain.CompanyInvite{}).Where("email = ?", email)
+	if status != "" {
+		query = query.Where("status = ?", status)
+	}
+	err := query.Order("created_at DESC").Find(&invites).Error
+	if err != nil {
+		return nil, err
+	}
+	return invites, nil
 }
 
 func (r *gormInviteRepository) Delete(ctx context.Context, id uuid.UUID) error {

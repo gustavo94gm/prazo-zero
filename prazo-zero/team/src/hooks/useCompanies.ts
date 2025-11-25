@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import api from '@/lib/api-client';
 import type { Company } from '@/types/company';
 import { toast } from 'sonner';
@@ -9,45 +9,47 @@ export function useCompanies(companyId?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchCompanies = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await api.get('/companies/me');
+      const companiesData = Array.isArray(response.data)
+        ? response.data
+        : response.data.data || [];
+      setCompanies(companiesData);
+    } catch (err) {
+      console.error(err);
+      const errorMessage = 'Falha ao buscar empresas';
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const fetchCompany = useCallback(async () => {
+    if (!companyId) return;
+    setLoading(true);
+    try {
+      const response = await api.get(`/companies/${companyId}`);
+      setCompany(response.data);
+    } catch (err) {
+      console.error(err);
+      const errorMessage = 'Falha ao buscar empresa';
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [companyId]);
+
   useEffect(() => {
-    const fetchCompanies = async () => {
-      try {
-        const response = await api.get('/companies/me');
-        const companiesData = Array.isArray(response.data)
-          ? response.data
-          : response.data.data || [];
-        setCompanies(companiesData);
-      } catch (err) {
-        console.error(err);
-        const errorMessage = 'Falha ao buscar empresas';
-        setError(errorMessage);
-        toast.error(errorMessage);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    const fetchCompany = async () => {
-      if (!companyId) return;
-      try {
-        const response = await api.get(`/companies/${companyId}`);
-        setCompany(response.data);
-      } catch (err) {
-        console.error(err);
-        const errorMessage = 'Falha ao buscar empresa';
-        setError(errorMessage);
-        toast.error(errorMessage);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (companyId) {
       fetchCompany();
     } else {
       fetchCompanies();
     }
-  }, [companyId]);
+  }, [companyId, fetchCompany, fetchCompanies]);
 
   const createCompany = async (name: string) => {
     try {
@@ -111,6 +113,7 @@ export function useCompanies(companyId?: string) {
     company,
     loading,
     error,
+    refresh: fetchCompanies,
     createCompany,
     updateCompany,
     deleteCompany,

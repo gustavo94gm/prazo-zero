@@ -65,7 +65,7 @@ func main() {
 	// Handlers
 	companyHandler := handlers.NewCompanyHandler(companyService, logger)
 	memberHandler := handlers.NewMemberHandler(memberService, logger)
-	inviteHandler := handlers.NewInviteHandler(inviteService, logger)
+	inviteHandler := handlers.NewInviteHandler(inviteService, companyRepo, memberRepo, logger)
 
 	r := gin.New()
 	r.Use(middleware.PrometheusMiddleware())
@@ -104,6 +104,9 @@ func main() {
 		invites.Use(middleware.AuthMiddleware(jwtService))
 		{
 			invites.POST("/:token/accept", inviteHandler.AcceptInvite)
+			invites.GET("/mine", inviteHandler.ListMyInvites)
+			invites.POST("/id/:invite_id/accept", inviteHandler.AcceptInviteByID)
+			invites.POST("/id/:invite_id/decline", inviteHandler.DeclineInvite)
 		}
 	}
 

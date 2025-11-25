@@ -17,6 +17,7 @@ type MemberRepository interface {
 	Update(ctx context.Context, member *domain.CompanyMember) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	ExistsByCompanyAndUser(ctx context.Context, companyID uuid.UUID, userID string) (bool, error)
+	GetByCompanyAndUser(ctx context.Context, companyID uuid.UUID, userID string) (*domain.CompanyMember, error)
 }
 
 type gormMemberRepository struct {
@@ -73,4 +74,13 @@ func (r *gormMemberRepository) ExistsByCompanyAndUser(ctx context.Context, compa
 		Where("company_id = ? AND user_id = ?", companyID, userID).
 		Count(&count).Error
 	return count > 0, err
+}
+
+func (r *gormMemberRepository) GetByCompanyAndUser(ctx context.Context, companyID uuid.UUID, userID string) (*domain.CompanyMember, error) {
+	var member domain.CompanyMember
+	err := r.db.WithContext(ctx).Where("company_id = ? AND user_id = ?", companyID, userID).First(&member).Error
+	if err == gorm.ErrRecordNotFound {
+		return nil, apperrors.ErrMemberNotFound
+	}
+	return &member, err
 }

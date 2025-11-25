@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useCompanies } from '@/hooks/useCompanies';
+import { useMyInvites } from '@/hooks/useMyInvites';
 import { useMembers } from '@/hooks/useMembers';
 import { useInvites } from '@/hooks/useInvites';
 import { useActiveCompany } from '@/hooks/useActiveCompany';
 import { CompanyList } from '@/components/company/company-list';
 import { MemberList } from '@/components/members/member-list';
 import { InviteList } from '@/components/invites/invite-list';
+import { MyInvitesList } from '@/components/invites/my-invites-list';
 import { CompanyCreateModal } from '@/components/company/company-create-modal';
 import { CompanyEditModal } from '@/components/company/company-edit-modal';
 import { CompanyDeleteModal } from '@/components/company/company-delete-modal';
@@ -31,6 +33,7 @@ export default function Dashboard() {
   const {
     companies,
     loading: companiesLoading,
+    refresh: refreshCompanies,
     createCompany,
     deleteCompany,
     updateCompany,
@@ -47,11 +50,15 @@ export default function Dashboard() {
           setSelectedCompanyId(activeCompanyId);
           return;
         }
+        setActiveCompanyId(null);
       }
 
       const firstCompany = companies[0];
       setSelectedCompanyId(firstCompany.id);
       setActiveCompanyId(firstCompany.id);
+    } else {
+      setSelectedCompanyId('');
+      setActiveCompanyId(null);
     }
   }, [activeCompanyId, companies, setActiveCompanyId]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -72,6 +79,7 @@ export default function Dashboard() {
   const {
     members,
     loading: membersLoading,
+    refresh: refreshMembers,
     updateMember,
     removeMember,
   } = useMembers(companyId);
@@ -81,6 +89,28 @@ export default function Dashboard() {
     createInvite,
     revokeInvite,
   } = useInvites(companyId);
+  const {
+    invites: myInvites,
+    loading: myInvitesLoading,
+    acceptInvite: acceptMyInvite,
+    declineInvite: declineMyInvite,
+  } = useMyInvites();
+
+  useEffect(() => {
+    const handleInviteAccepted = (e: Event) => {
+      const detail = (e as CustomEvent).detail as { companyId?: string };
+      refreshCompanies();
+      if (detail?.companyId && !selectedCompanyId) {
+        setSelectedCompanyId(detail.companyId);
+        setActiveCompanyId(detail.companyId);
+      }
+      if (detail?.companyId && detail.companyId === selectedCompanyId) {
+        refreshMembers();
+      }
+    };
+    window.addEventListener('company-invite-accepted', handleInviteAccepted);
+    return () => window.removeEventListener('company-invite-accepted', handleInviteAccepted);
+  }, [refreshCompanies, refreshMembers, selectedCompanyId, setActiveCompanyId]);
 
   const handleEdit = (company: Company) => {
     setEditingCompany(company);
@@ -213,7 +243,18 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <div className='grid gap-6 md:grid-cols-2'>
+      {!myInvitesLoading && myInvites.length > 0 && (
+        <div className='space-y-6'>
+          <MyInvitesList
+            invites={myInvites}
+            loading={myInvitesLoading}
+            onAccept={(invite) => acceptMyInvite(invite.id)}
+            onDecline={(invite) => declineMyInvite(invite.id)}
+          />
+        </div>
+      )}
+
+      <div className='grid gap-6 md:grid-cols-2 mt-6'>
         <div className='md:col-span-2 space-y-4'>
           <div className='flex items-center justify-between'>
             <h2 className='text-2xl font-semibold'>Suas Empresas</h2>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const ACTIVE_COMPANY_KEY = 'prazo-zero:active-company-id';
 
@@ -25,6 +25,20 @@ export function useActiveCompany() {
       console.error('Failed to save active company to localStorage:', error);
     }
   };
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === ACTIVE_COMPANY_KEY) {
+        try {
+          setActiveCompanyIdState(e.newValue);
+        } catch {
+          setActiveCompanyIdState(null);
+        }
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   return { activeCompanyId, setActiveCompanyId };
 }

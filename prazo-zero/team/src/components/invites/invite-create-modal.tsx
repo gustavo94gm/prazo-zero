@@ -59,10 +59,6 @@ export function InviteCreateModal({
                 required
                 disabled={isSending}
               />
-              <p className='text-xs text-muted-foreground'>
-                Um convite será enviado para este email para se juntar à
-                empresa.
-              </p>
             </div>
           </div>
           <DialogFooter>

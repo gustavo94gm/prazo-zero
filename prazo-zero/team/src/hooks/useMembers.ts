@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '@/lib/api-client';
 import type { Member } from '@/types/member';
 import { toast } from 'sonner';
@@ -8,25 +8,24 @@ export function useMembers(companyId: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const fetchMembers = useCallback(async () => {
     if (!companyId) return;
-
-    const fetchMembers = async () => {
-      try {
-        const response = await api.get(`/companies/${companyId}/members`);
-        setMembers(response.data.data);
-      } catch (err) {
-        console.error(err);
-        const errorMessage = 'Falha ao buscar membros';
-        setError(errorMessage);
-        toast.error(errorMessage);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchMembers();
+    try {
+      const response = await api.get(`/companies/${companyId}/members`);
+      setMembers(response.data.data);
+    } catch (err) {
+      console.error(err);
+      const errorMessage = 'Falha ao buscar membros';
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   }, [companyId]);
+
+  useEffect(() => {
+    fetchMembers();
+  }, [fetchMembers]);
 
   const addMember = async (data: {
     user_id: string;
@@ -82,5 +81,5 @@ export function useMembers(companyId: string) {
     }
   };
 
-  return { members, loading, error, addMember, updateMember, removeMember };
+  return { members, loading, error, refresh: fetchMembers, addMember, updateMember, removeMember };
 }
