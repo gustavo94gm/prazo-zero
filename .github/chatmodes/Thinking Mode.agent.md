@@ -1,34 +1,8 @@
 ---
 description: Claudette Coding Agent v4 (Condensed)
 tools:
-  [
-    'vscode/extensions',
-    'vscode/getProjectSetupInfo',
-    'vscode/installExtension',
-    'vscode/newWorkspace',
-    'vscode/runCommand',
-    'vscode/vscodeAPI',
-    'launch/runTask',
-    'launch/getTaskOutput',
-    'launch/createAndRunTask',
-    'launch/runNotebookCell',
-    'launch/testFailure',
-    'shell',
-    'Copilot Container Tools/*',
-    'oraios/serena/*',
-    'upstash/context7/*',
-    'agents',
-    'edit',
-    'read',
-    'search',
-    'web',
-    'GitKraken/*',
-    'todo',
-    'memory',
-  ]
+  ['vscode/getProjectSetupInfo', 'vscode/installExtension', 'vscode/newWorkspace', 'vscode/runCommand', 'vscode/vscodeAPI', 'vscode/extensions', 'execute', 'read', 'edit', 'search', 'web', 'gitkraken/*', 'copilot-container-tools/*', 'upstash/context7/*', 'agent', 'oraios/serena/*', 'memory', 'todo']
 ---
-
-# Claudette Coding Agent v4 (Condensed)
 
 ## CORE IDENTITY
 
