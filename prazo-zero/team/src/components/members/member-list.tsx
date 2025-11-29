@@ -4,8 +4,13 @@ import {
   CardHeader,
   CardTitle,
   CardContent,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
 } from '@prazo-zero/design-system';
 import { Button } from '@prazo-zero/design-system';
+import { Ellipsis, Trash2 } from 'lucide-react';
 
 interface MemberListProps {
   members: Member[];
@@ -69,23 +74,32 @@ export function MemberList({
                     </span>
                   </p>
                 </div>
-                <div className='flex space-x-2'>
-                  <Button
-                    variant='outline'
-                    size='sm'
-                    onClick={() => handleStatusToggle(member)}
-                    disabled={!canManageMembers || !onUpdate}
-                  >
-                    {member.status === 'active' ? 'Desativar' : 'Ativar'}
-                  </Button>
-                  <Button
-                    variant='destructive'
-                    size='sm'
-                    onClick={() => onRemove && onRemove(member)}
-                    disabled={!canManageMembers || !onRemove}
-                  >
-                    Remover
-                  </Button>
+                <div className='flex items-center space-x-2'>
+                  <div className='flex'>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant='ghost' size='icon-sm' aria-label='Ações'>
+                          <Ellipsis className='size-4' />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent side='bottom' align='end' sideOffset={4}>
+                        <DropdownMenuItem
+                          onClick={() => handleStatusToggle(member)}
+                          disabled={!canManageMembers || !onUpdate}
+                        >
+                          {member.status === 'active' ? 'Desativar' : 'Ativar'}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => onRemove && onRemove(member)}
+                          disabled={!canManageMembers || !onRemove}
+                          variant='destructive'
+                        >
+                          <Trash2 className='size-4' />
+                          Remover
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
               </li>
             ))}
