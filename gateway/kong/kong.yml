@@ -1,0 +1,182 @@
+_format_version: '3.0'
+
+services:
+  - name: auth-service
+    url: http://auth-service:8080
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 100
+          hour: 1000
+
+  - name: product-service
+    host: product-service
+    port: 3003
+    protocol: http
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 500
+          hour: 5000
+          limit_by: consumer
+          policy: local
+
+  - name: persons-config-service
+    url: http://persons-config:8080/api
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 500
+          hour: 5000
+          limit_by: consumer
+          policy: local
+
+  - name: inventory-control-frontend
+    url: http://inventory-control:4001
+
+  - name: authentication-frontend
+    url: http://authentication:4000
+
+  - name: sidebar-frontend
+    url: http://sidebar:5173
+
+  - name: team-frontend
+    url: http://team:4004
+
+  - name: awise-service
+    url: http://awise-service:3003
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 200
+          hour: 2000
+          limit_by: consumer
+          policy: local
+
+routes:
+  - name: auth-routes
+    service: auth-service
+    paths:
+      - /api/v1/auth/
+    strip_path: false
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - 'http://localhost:4000'
+            - 'http://localhost:4001'
+            - 'http://localhost:4002'
+            - 'http://localhost:4003'
+            - 'http://localhost:4004'
+            - 'http://localhost:5173'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+          credentials: true
+          headers:
+            - 'Authorization'
+            - 'Content-Type'
+          exposed_headers:
+            - 'Authorization'
+            - 'set-auth-jwt'
+
+  - name: session-routes
+    service: auth-service
+    paths:
+      - /api/v1/session/
+    strip_path: false
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - 'http://localhost:4000'
+            - 'http://localhost:4001'
+            - 'http://localhost:4002'
+            - 'http://localhost:4003'
+            - 'http://localhost:4004'
+            - 'http://localhost:5173'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+          credentials: true
+          headers:
+            - 'Authorization'
+            - 'Content-Type'
+            - 'Cookie'
+          exposed_headers:
+            - 'Authorization'
+            - 'Set-Cookie'
+
+  - name: product-routes
+    service: product-service
+    paths:
+      - /api/v1/products
+    strip_path: false
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - 'http://localhost:4002'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+          credentials: true
+          headers:
+            - 'Authorization'
+            - 'Content-Type'
+
+  - name: persons-config-routes
+    service: persons-config-service
+    paths:
+      - /api/v1/persons-config/
+    strip_path: true
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - 'http://localhost:4002'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+          credentials: true
+          headers:
+            - 'Authorization'
+            - 'Content-Type'
+
+  - name: inventory-control-routes
+    service: inventory-control-frontend
+    paths:
+      - /inventory
+    strip_path: false
+
+  - name: authentication-routes
+    service: authentication-frontend
+    paths:
+      - /auth
+    strip_path: false
+
+  - name: sidebar-routes
+    service: sidebar-frontend
+    paths:
+      - /sidebar
+    strip_path: false
+
+  - name: team-routes
+    service: team-frontend
+    paths:
+      - /team
+    strip_path: false
+
+  - name: awise-routes
+    service: awise-service
+    paths:
+      - /api/awise
+    strip_path: false
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - 'http://localhost:4002'
+            - 'http://localhost:4001'
+            - 'http://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+            - 'https://s8gwgcgss48w4kcskgsg004c.91.108.125.137.sslip.io'
+          credentials: true
+          headers:
+            - 'Authorization'
+            - 'Content-Type'

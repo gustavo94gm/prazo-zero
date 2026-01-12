@@ -1,0 +1,13 @@
+Código de Verificação - {{.AppName}}
+
+Olá!
+
+Seu código de verificação é: {{.OTP}}
+
+IMPORTANTE:
+- Este código é válido por apenas 5 minutos
+- Só pode ser usado uma vez
+- Digite este código na tela de login para acessar sua conta
+- Se você não solicitou este código, ignore este email
+
+Este email foi enviado para: {{.Email}}

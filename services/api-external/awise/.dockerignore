@@ -1,0 +1,9 @@
+# .git
+# .gitignore
+# README.md
+# Dockerfile
+# Dockerfile.dev
+# .dockerignore
+# *.env
+# !*.env.example
+# .air.toml

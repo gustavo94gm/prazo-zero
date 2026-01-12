@@ -1,0 +1,269 @@
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+// src/core/auth-client.ts
+import { sessionManager } from "@prazo-zero/session";
+
+// src/core/logger.ts
+var isDevelopment = process.env.NODE_ENV === "development";
+var logger = {
+  debug: (...args) => {
+    if (isDevelopment) {
+      console.log("[AuthSDK]", ...args);
+    }
+  },
+  warn: (...args) => {
+    if (isDevelopment) {
+      console.warn("[AuthSDK]", ...args);
+    }
+  },
+  error: (...args) => {
+    console.error("[AuthSDK]", ...args);
+  }
+};
+
+// src/core/errors.ts
+var AuthApiError = class extends Error {
+  constructor(message, status, data) {
+    super(message);
+    __publicField(this, "status");
+    __publicField(this, "data");
+    this.name = "AuthApiError";
+    this.status = status;
+    this.data = data;
+  }
+};
+var AuthNetworkError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "AuthNetworkError";
+  }
+};
+
+// src/core/auth-client.ts
+var AuthClient = class {
+  constructor(options) {
+    __publicField(this, "authServiceURL");
+    this.authServiceURL = options.authServiceURL || options.baseURL;
+  }
+  async request(endpoint, options = {}) {
+    const url = `${this.authServiceURL}${endpoint}`;
+    logger.debug(`Requesting ${options.method || "GET"} ${url}`);
+    const authHeaders = await sessionManager.getAuthHeaders();
+    const config = {
+      ...options,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders,
+        ...options.headers
+      }
+    };
+    try {
+      const response = await fetch(url, config);
+      logger.debug(`Response from ${url}: ${response.status}`);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new AuthApiError(
+          errorData.message || `HTTP Error: ${response.status}`,
+          response.status,
+          errorData
+        );
+      }
+      if (response.status === 204) {
+        return void 0;
+      }
+      return await response.json();
+    } catch (error) {
+      if (error instanceof AuthApiError) {
+        throw error;
+      }
+      logger.error("Network request failed:", error);
+      throw new AuthNetworkError(error.message);
+    }
+  }
+  signOut() {
+    const returnTo = window.location.origin;
+    const url = `${this.authServiceURL}/api/v1/auth/logout?return_to=${encodeURIComponent(returnTo)}`;
+    logger.debug(`Redirecting to logout: ${url}`);
+    window.location.href = url;
+  }
+  async checkEmail(email) {
+    return this.request("/api/v1/auth/check-email", {
+      method: "POST",
+      body: JSON.stringify({ email })
+    });
+  }
+  signInWithProvider(provider) {
+    window.location.href = `${this.authServiceURL}/api/v1/auth/${provider}/login`;
+  }
+  async sendMagicLink(data) {
+    await this.request("/api/v1/auth/magic-link", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  }
+  async signUp(data) {
+    await this.request("/api/v1/auth/magic-link", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  }
+  async verifyMagicLink(token) {
+    await this.request(`/api/v1/auth/magic-link/callback?token=${token}`, {
+      method: "GET"
+    });
+  }
+  async sendOTP(data) {
+    await this.request("/api/v1/auth/otp/generate", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  }
+  async verifyOTP(data) {
+    await this.request("/api/v1/auth/otp/verify", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+    logger.debug(
+      "OTP verification successful, session set via HTTPOnly cookie"
+    );
+  }
+  async refreshToken(refreshToken) {
+    await this.request("/api/v1/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+  }
+};
+var createAuthClient = (options) => new AuthClient(options);
+
+// src/core/types.ts
+import { z } from "zod";
+var magicLinkSchema = z.object({
+  email: z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido"),
+  name: z.string().optional()
+});
+var otpSchema = z.object({
+  email: z.email("Por favor, insira um endere\xE7o de e-mail v\xE1lido"),
+  otp: z.string().length(6, "O c\xF3digo OTP deve ter 6 d\xEDgitos")
+});
+
+// src/react/AuthProvider.tsx
+import { createContext, useState, useEffect, useMemo } from "react";
+import { sessionManager as sessionManager2 } from "@prazo-zero/session";
+import { jsx } from "react/jsx-runtime";
+var AuthContext = createContext(null);
+function AuthProvider({ children, authClient }) {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    const initializeAuth = async () => {
+      let maxRetries = 3;
+      let retryCount = 0;
+      let session = null;
+      let lastError = null;
+      while (retryCount <= maxRetries) {
+        try {
+          console.log(
+            `Attempting to initialize session (attempt ${retryCount + 1}/${maxRetries + 1})`
+          );
+          session = sessionManager2.getSession();
+          console.log(
+            "Session initialization successful:",
+            session ? "User found" : "No user"
+          );
+          break;
+        } catch (error) {
+          lastError = error instanceof Error ? error : new Error(String(error));
+          console.error(
+            `Session initialization attempt ${retryCount + 1} failed:`,
+            error
+          );
+          retryCount++;
+          if (retryCount <= maxRetries) {
+            const delay = Math.pow(2, retryCount) * 100;
+            console.log(`Retrying in ${delay}ms...`);
+            await new Promise((resolve) => setTimeout(resolve, delay));
+          }
+        }
+      }
+      if (session) {
+        setUser(session.user);
+      } else {
+        setUser(null);
+        if (lastError) {
+          console.error(
+            "Session initialization failed after all retries:",
+            lastError
+          );
+        }
+      }
+      setIsLoading(false);
+    };
+    initializeAuth();
+    const handleSessionChange = (session) => {
+      console.log(
+        "Session changed event received:",
+        session ? "User found" : "No user"
+      );
+      setUser(session?.user ?? null);
+    };
+    sessionManager2.on("onSessionChanged", handleSessionChange);
+    return () => {
+      sessionManager2.off("onSessionChanged");
+    };
+  }, []);
+  const signOut = async () => {
+    await authClient.signOut();
+  };
+  const value = useMemo(
+    () => ({
+      user,
+      isLoading,
+      isAuthenticated: !!user,
+      authClient,
+      signOut
+    }),
+    [user, isLoading, authClient]
+  );
+  return /* @__PURE__ */ jsx(AuthContext.Provider, { value, children });
+}
+
+// src/react/hooks.ts
+import { useContext } from "react";
+function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth deve ser usado dentro de um AuthProvider");
+  }
+  return context;
+}
+function useUser() {
+  const { user } = useAuth();
+  return user;
+}
+function useIsAuthenticated() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated;
+}
+function useAuthLoading() {
+  const { isLoading } = useAuth();
+  return isLoading;
+}
+export {
+  AuthApiError,
+  AuthClient,
+  AuthContext,
+  AuthNetworkError,
+  AuthProvider,
+  createAuthClient,
+  magicLinkSchema,
+  otpSchema,
+  useAuth,
+  useAuthLoading,
+  useIsAuthenticated,
+  useUser
+};
+//# sourceMappingURL=index.mjs.map

@@ -1,28 +1,496 @@
-version: '3.8'
-
 services:
-  app:
-    container_name: prazo-zero-app
-    build:
-      context: .
-      dockerfile: Dockerfile
+  # kong:
+  #   image: kong:latest
+  #   container_name: prazo-zero-kong
+  #   restart: unless-stopped
+  #   ports:
+  #     - '8082:8082'
+  #     - '8001:8001'
+  #     - '8443:8443'
+  #     - '8444:8444'
+  #   environment:
+  #     KONG_DATABASE: 'off'
+  #     KONG_DECLARATIVE_CONFIG: '/opt/kong.yml'
+  #     KONG_PROXY_ACCESS_LOG: '/dev/stdout'
+  #     KONG_ADMIN_ACCESS_LOG: '/dev/stdout'
+  #     KONG_PROXY_ERROR_LOG: '/dev/stderr'
+  #     KONG_ADMIN_ERROR_LOG: '/dev/stderr'
+  #     KONG_PROXY_LISTEN: '0.0.0.0:8082'
+  #     KONG_ADMIN_LISTEN: '0.0.0.0:8001'
+  #     KONG_ADMIN_GUI_URL: 'http://localhost:8002'
+  #     KONG_NGINX_HTTP_RESOLVER: '8.8.8.8'
+  #     KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: '16k'
+  #     KONG_NGINX_PROXY_PROXY_BUFFERS: '4 16k'
+  #     KONG_NGINX_ADMIN_PROXY_BUFFER_SIZE: '16k'
+  #     KONG_NGINX_ADMIN_PROXY_BUFFERS: '4 16k'
+  #     KONG_NGINX_USER: 'root'
+  #     KONG_ADMIN_GUI_LISTEN: '0.0.0.0:8002'
+  #     KONG_PROXY_LISTEN_SSL: '0.0.0.0:8443'
+  #     KONG_ADMIN_LISTEN_SSL: '0.0.0.0:8444'
+  #     KONG_CLUSTER_MTLS: 'shared'
+  #     KONG_CLUSTER_CONTROL_PLANE: ''
+  #     KONG_CLUSTER_SERVER_NAME: ''
+  #     KONG_LUA_SSL_TRUSTED_CERTIFICATE: '/etc/ssl/certs/ca-certificates.crt'
+  #   volumes:
+  #     - type: bind
+  #       source: ./gateway/kong/kong.yml
+  #       target: /opt/kong.yml
+  #       read_only: true
+  #     - type: bind
+  #       source: ./gateway/kong/entrypoint.sh
+  #       target: /entrypoint.sh
+  #       read_only: true
+  #   user: '0:0'
+  #   command: sh /entrypoint.sh
+  #   healthcheck:
+  #     test: ['CMD', 'kong', 'health']
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 30s
+  #   networks:
+  #     - prazo-zero-network
+  #   labels:
+  #     - 'traefik.enable=true'
+  #     - 'traefik.http.routers.kong.rule=Host(`gateway.prazo-zero.localhost`)'
+  #     - 'traefik.http.routers.kong.service=kong-service'
+  #     - 'traefik.http.services.kong-service.loadbalancer.server.port=8082'
+  #     - 'traefik.http.services.kong-service.loadbalancer.server.scheme=http'
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: prazo-zero-jaeger
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - '16686:16686'
+      - '4317:4317'
+      - '4318:4318'
+      - '14268:14268'
     environment:
-      - NODE_ENV=production
-      - NEXT_TELEMETRY_DISABLED=1
-      - HOSTNAME=0.0.0.0
-      - PORT=3000
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.jaeger.entryPoints=https'
+      - 'traefik.http.routers.jaeger.rule=Host(`jaeger.prazozero.com.br`)'
+      - 'traefik.http.services.jaeger.loadbalancer.server.port=16686'
+      - 'traefik.http.routers.jaeger.tls=true'
+      - 'traefik.http.routers.jaeger.service=jaeger'
+      - 'traefik.http.routers.jaeger.middlewares=jaeger-auth'
+      - 'traefik.http.middlewares.jaeger-auth.basicauth.users=admin:$$2y$$05$$onumjtniKBP5DT6zNHpXZuGm3yZPl2vHugrVSrH3C4Z7xgCK/KR82'
+
+  auth-service:
+    build:
+      context: ./services/auth-service-go
+      dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+        - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+        - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
+        - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET}
+        - GOOGLE_OAUTH_REDIRECT_URL=${GOOGLE_OAUTH_REDIRECT_URL}
+        - RESEND_API_KEY=${RESEND_API_KEY}
+        - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
+        - APP_NAME=${APP_NAME}
+        - APP_URL=${APP_URL}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - FRONTEND_URL=${FRONTEND_URL}
+        - PORT=3001
+    container_name: prazo-zero-auth-service
+    expose:
+      - '3001'
+    environment:
+      - GO_ENV=production
+      - HOST=0.0.0.0
+      - DB_SOURCE=${DB_SOURCE}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+      - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET}
+      - GOOGLE_OAUTH_REDIRECT_URL=${GOOGLE_OAUTH_REDIRECT_URL}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
+      - APP_NAME=${APP_NAME}
+      - APP_URL=${APP_URL}
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+      - FRONTEND_URL=${FRONTEND_URL}
+      - PORT=3001
+    volumes:
+      - auth-service-go-cache:/go/pkg/mod
+      - tmp:/tmp
+    restart: unless-stopped
+    networks:
+      - default
+      - database_network
+      - coolify
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --timeout=5 -O /dev/null http://localhost:3001/health || exit 1',
+        ]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 10s
+      retries: 5
+      start_period: 40s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.auth-service.entryPoints=https'
+      - 'traefik.http.routers.auth-service.rule=Host(`auth.prazozero.com.br`)'
+      - 'traefik.http.routers.auth-service.service=auth-service'
+      - 'traefik.http.routers.auth-service.tls=true'
+      - 'traefik.http.services.auth-service.loadbalancer.server.port=3001'
+
+  persons-service:
+    build:
+      context: ./services/persons
+      dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+        - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=3002
+    container_name: prazo-zero-persons-service
+    expose:
+      - '3002'
+    environment:
+      - GO_ENV=production
+      - HOST=0.0.0.0
+      - DB_SOURCE=${DB_SOURCE}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ACCESS_TOKEN_TTL=${JWT_ACCESS_TOKEN_TTL}
+      - JWT_REFRESH_TOKEN_TTL=${JWT_REFRESH_TOKEN_TTL}
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+      - PORT=3002
+    volumes:
+      - persons-service-go-cache:/go/pkg/mod
+      - tmp:/tmp
+    restart: unless-stopped
     networks:
-      - prazo-zero-network
-    
+      - default
+      - database_network
+      - coolify
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --timeout=5 -O /dev/null http://localhost:3002/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.persons-service.entryPoints=https'
+      - 'traefik.http.routers.persons-service.rule=Host(`persons.prazozero.com.br`)'
+      - 'traefik.http.routers.persons-service.service=persons-service'
+      - 'traefik.http.routers.persons-service.tls=true'
+      - 'traefik.http.services.persons-service.loadbalancer.server.port=3002'
+
+  awise-service:
+    build:
+      context: ./services/api-external/awise
+      dockerfile: Dockerfile
+      args:
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=3003
+        - HOST=${HOST:-0.0.0.0}
+        - SERVER_READ_TIMEOUT=${SERVER_READ_TIMEOUT:-30s}
+        - SERVER_WRITE_TIMEOUT=${SERVER_WRITE_TIMEOUT:-30s}
+        - SERVER_IDLE_TIMEOUT=${SERVER_IDLE_TIMEOUT:-120s}
+        - JWT_SECRET=${JWT_SECRET}
+    container_name: prazo-zero-awise-service
+    expose:
+      - '3003'
+    environment:
+      - GO_ENV=production
+      - PORT=3003
+      - HOST=0.0.0.0
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - awise-service-go-cache:/go/pkg/mod
+      - /tmp:/tmp
+    restart: unless-stopped
+    networks:
+      - default
+      - database_network
+      - coolify
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --timeout=5 -O /dev/null http://localhost:3003/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.awise-service.entryPoints=https'
+      - 'traefik.http.routers.awise-service.rule=Host(`awise.prazozero.com.br`)'
+      - 'traefik.http.routers.awise-service.service=awise-service'
+      - 'traefik.http.routers.awise-service.tls=true'
+      - 'traefik.http.services.awise-service.loadbalancer.server.port=3003'
+
+  companies-service:
+    build:
+      context: ./services/companies-config
+      dockerfile: Dockerfile
+      args:
+        - DB_SOURCE=${DB_SOURCE}
+        - JWT_SECRET=${JWT_SECRET}
+        - INVITE_EXPIRY_HOURS=${INVITE_EXPIRY_HOURS}
+        - JAEGER_AGENT_HOST=${JAEGER_AGENT_HOST}
+        - JAEGER_AGENT_PORT=${JAEGER_AGENT_PORT}
+        - JAEGER_SAMPLER_TYPE=${JAEGER_SAMPLER_TYPE}
+        - JAEGER_SAMPLER_PARAM=${JAEGER_SAMPLER_PARAM}
+        - PORT=3000
+        - HOST=${HOST:-0.0.0.0}
+        - RESEND_API_KEY=${RESEND_API_KEY}
+        - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
+    container_name: prazo-zero-companies-service
+    expose:
+      - '3000'
+    environment:
+      - GO_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - JAEGER_AGENT_HOST=jaeger
+      - JAEGER_AGENT_PORT=4318
+      - JAEGER_SAMPLER_TYPE=const
+      - JAEGER_SAMPLER_PARAM=1
+      - DB_SOURCE=${DB_SOURCE}
+      - JWT_SECRET=${JWT_SECRET}
+      - INVITE_EXPIRY_HOURS=${INVITE_EXPIRY_HOURS}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL}
+    volumes:
+      - companies-service-go-cache:/go/pkg/mod
+      - /tmp:/tmp
+    restart: unless-stopped
+    networks:
+      - default
+      - database_network
+      - coolify
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --timeout=5 -O /dev/null http://localhost:3000/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.companies-service.entryPoints=https'
+      - 'traefik.http.routers.companies-service.rule=Host(`companies.prazozero.com.br`)'
+      - 'traefik.http.routers.companies-service.service=companies-service'
+      - 'traefik.http.routers.companies-service.tls=true'
+      - 'traefik.http.services.companies-service.loadbalancer.server.port=3000'
+
+  authentication:
+    build:
+      context: .
+      dockerfile: prazo-zero/authentication/Dockerfile
+    container_name: prazo-zero-authentication
+    ports:
+      - '4001:4001'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.authentication.entryPoints=https'
+      - 'traefik.http.routers.authentication.rule=Host(`authentication.prazozero.com.br`)'
+      - 'traefik.http.routers.authentication.service=authentication'
+      - 'traefik.http.routers.authentication.tls=true'
+      - 'traefik.http.services.authentication.loadbalancer.server.port=4001'
+
+  inventory-control:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/inventory-control/Dockerfile
+    container_name: prazo-zero-inventory-control
+    ports:
+      - '4004:4004'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.inventory-control.entryPoints=https'
+      - 'traefik.http.routers.inventory-control.rule=Host(`inventory.prazozero.com.br`)'
+      - 'traefik.http.routers.inventory-control.service=inventory-control'
+      - 'traefik.http.routers.inventory-control.tls=true'
+      - 'traefik.http.services.inventory-control.loadbalancer.server.port=4004'
+
+  sidebar:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/sidebar/Dockerfile
+    container_name: prazo-zero-sidebar
+    ports:
+      - '4002:4002'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.sidebar.entryPoints=https'
+      - 'traefik.http.routers.sidebar.rule=Host(`sidebar.prazozero.com.br`)'
+      - 'traefik.http.routers.sidebar.service=sidebar'
+      - 'traefik.http.routers.sidebar.tls=true'
+      - 'traefik.http.services.sidebar.loadbalancer.server.port=4002'
+
+  home:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/home/Dockerfile
+    container_name: prazo-zero-home
+    ports:
+      - '4003:4003'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.home.entryPoints=https'
+      - 'traefik.http.routers.home.rule=Host(`home.prazozero.com.br`)'
+      - 'traefik.http.routers.home.service=home'
+      - 'traefik.http.routers.home.tls=true'
+      - 'traefik.http.services.home.loadbalancer.server.port=4003'
+
+  donations:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/donations/Dockerfile
+    container_name: prazo-zero-donations
+    ports:
+      - '4006:4006'
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.donations.entryPoints=https'
+      - 'traefik.http.routers.donations.rule=Host(`donations.prazozero.com.br`)'
+      - 'traefik.http.routers.donations.service=donations'
+      - 'traefik.http.routers.donations.tls=true'
+      - 'traefik.http.services.donations.loadbalancer.server.port=4006'
+
+  root-config:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/root-config/Dockerfile
+    container_name: prazo-zero-root-config
+    ports:
+      - '4000:4000'
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.root-config.entryPoints=https'
+      - 'traefik.http.routers.root-config.rule=Host(`prazozero.com.br`)'
+      - 'traefik.http.routers.root-config.service=root-config'
+      - 'traefik.http.routers.root-config.tls=true'
+      - 'traefik.http.services.root-config.loadbalancer.server.port=4000'
+
+  team:
+    build:
+      context: .
+      dockerfile: ./prazo-zero/team/Dockerfile
+    container_name: prazo-zero-team
+    ports:
+      - '4005:4005'
+    environment:
+      - NODE_ENV=production
+      - PORT=4005
+      - HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - coolify
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.team.entryPoints=https'
+      - 'traefik.http.routers.team.rule=Host(`team.prazozero.com.br`)'
+      - 'traefik.http.routers.team.service=team'
+      - 'traefik.http.routers.team.tls=true'
+      - 'traefik.http.services.team.loadbalancer.server.port=4005'
+
 networks:
-  prazo-zero-network:
+  default:
     driver: bridge
+  database_network:
+    external: true
+    name: ${DATABASE_NETWORK:-coolify}
+  coolify:
+    external: true
+    name: coolify
+
+volumes:
+  auth-service-go-cache:
+    driver: local
+  persons-service-go-cache:
+    driver: local
+  tmp:
+    driver: local
+  awise-service-go-cache:
+    driver: local
+  companies-service-go-cache:
+    driver: local
